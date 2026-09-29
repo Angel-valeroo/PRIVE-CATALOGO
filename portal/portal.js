@@ -436,15 +436,17 @@
     const progress = progressCopy(totals.perfumes);
     const cutoff = formatCutoff(state.order.cutoff_at);
     const cycle = state.order.cycle_name || 'Próximo corte PRIVÉ';
+    const extraordinary = state.order.cycle_type === 'extraordinary';
+    const cycleReason = String(state.order.cycle_reason || '').trim();
     const editable = orderIsEditable();
 
     applyStateBadge(els.orderStateBadge);
     applyStateBadge(els.cartStateBadge);
-    els.orderCycleLabel.textContent = cycle;
+    els.orderCycleLabel.textContent = extraordinary ? `${cycle} · EXTRAORDINARIO` : cycle;
     const uiStatus = normalizedOrderStatus();
     els.orderCutoffLabel.textContent = uiStatus === 'Pedido cerrado'
       ? `Pedido enviado${state.order.folio ? ` · ${state.order.folio}` : ''}. Solo PRIVÉ puede reabrirlo antes del cierre del corte.`
-      : `${cutoff ? `Corte: ${cutoff}. ` : ''}Tus cambios se guardan automáticamente.`;
+      : `${cutoff ? `Corte: ${cutoff}. ` : ''}${extraordinary && cycleReason ? `Motivo: ${cycleReason}. ` : ''}Tus cambios se guardan automáticamente.`;
 
     els.discountMessage.textContent = progress.message;
     els.discountCounter.textContent = progress.counter;
@@ -456,7 +458,7 @@
     els.floatingPerfumes.textContent = totals.perfumes;
     els.floatingSamples.textContent = totals.samples;
 
-    els.cartCycleText.textContent = `${cycle}${cutoff ? ` · Corte ${cutoff}` : ''}`;
+    els.cartCycleText.textContent = `${extraordinary ? `${cycle} · EXTRAORDINARIO` : cycle}${cutoff ? ` · Corte ${cutoff}` : ''}${extraordinary && cycleReason ? ` · ${cycleReason}` : ''}`;
     els.cartDiscountMessage.textContent = progress.message;
     els.cartDiscountCounter.textContent = progress.counter;
     els.cartDiscountProgress.style.width = `${progress.percent}%`;

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=2.9">
+  <link rel="stylesheet" href="./admin.css?v=3.0">
 </head>
 <body>
   <main class="admin-shell">
@@ -77,7 +77,7 @@
             <h2>Cortes de pedido</h2>
             <p class="muted">Consulta cada corte, revisa sus pedidos y descarga el consolidado para proveedor.</p>
           </div>
-          <button id="refreshBtn" class="btn btn-ghost" type="button">Actualizar</button>
+          <div class="section-actions"><button id="newExtraCycleBtn" class="btn btn-primary" type="button">+ Corte extraordinario</button><button id="refreshBtn" class="btn btn-ghost" type="button">Actualizar</button></div>
         </div>
 
         <div class="toolbar">
@@ -290,7 +290,39 @@
     </section>
 
 
-
+    <div id="extraCycleModal" class="admin-modal" hidden>
+      <div class="admin-modal-backdrop" data-close-extra-cycle-modal></div>
+      <section class="admin-modal-card admin-modal-card-small" role="dialog" aria-modal="true" aria-labelledby="extraCycleModalTitle">
+        <div class="admin-modal-head">
+          <div>
+            <p class="eyebrow">CORTE ESPECIAL</p>
+            <h2 id="extraCycleModalTitle">Crear corte extraordinario</h2>
+            <p class="muted">Se comportará como un corte normal, sin modificar los cortes regulares.</p>
+          </div>
+          <button id="closeExtraCycleModal" class="modal-close" type="button" aria-label="Cerrar">×</button>
+        </div>
+        <form id="extraCycleForm" class="perfume-admin-form">
+          <label>
+            Fecha del pedido / surtido
+            <input id="extraCycleOrderDay" type="date" required>
+          </label>
+          <label>
+            Cierre del corte
+            <input id="extraCycleCutoff" type="datetime-local" required>
+          </label>
+          <label>
+            Motivo <small>Opcional. Si lo escribes, los distribuidores lo verán en el portal.</small>
+            <input id="extraCycleReason" type="text" maxlength="240" placeholder="Ej. Proveedor cerrado lunes y martes">
+          </label>
+          <p class="order-tool-warning">Los pedidos de este corte contarán en Top más vendidos, historial, reportes y pendientes de entrega igual que cualquier corte regular.</p>
+          <p id="extraCycleError" class="form-error"></p>
+          <div class="admin-modal-actions">
+            <button class="btn btn-ghost" type="button" data-close-extra-cycle-modal>Cancelar</button>
+            <button id="confirmExtraCycleBtn" class="btn btn-primary" type="submit">Crear corte</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <div id="orderMoveModal" class="admin-modal" hidden>
       <div class="admin-modal-backdrop" data-close-order-move-modal></div>
@@ -478,6 +510,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=2.8" defer></script>
+  <script src="./admin.js?v=3.0" defer></script>
 </body>
 </html>

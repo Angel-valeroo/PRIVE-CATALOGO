@@ -50,10 +50,11 @@
     setupError: $('#setupError'), projectUrlInput: $('#projectUrlInput'), publishableKeyInput: $('#publishableKeyInput'), loginForm: $('#loginForm'),
     emailInput: $('#emailInput'), passwordInput: $('#passwordInput'), loginBtn: $('#loginBtn'), loginError: $('#loginError'),
     changeConfigBtn: $('#changeConfigBtn'), logoutBtn: $('#logoutBtn'), sessionBadge: $('#sessionBadge'), refreshBtn: $('#refreshBtn'),
-    cyclesList: $('#cyclesList'), cyclesCount: $('#cyclesCount'), cycleSearchInput: $('#cycleSearchInput'),
+    cyclesList: $('#cyclesList'), cyclesCount: $('#cyclesCount'), cycleSearchInput: $('#cycleSearchInput'), newExtraCycleBtn: $('#newExtraCycleBtn'),
     ordersSection: $('#ordersSection'), cyclesSection: $('#cyclesSection'), historySection: $('#historySection'), detailSection: $('#detailSection'),
     historyRefreshBtn: $('#historyRefreshBtn'), historySearchInput: $('#historySearchInput'), historyList: $('#historyList'), historyCount: $('#historyCount'),
     ordersCycleTitle: $('#ordersCycleTitle'), ordersCycleMeta: $('#ordersCycleMeta'), cycleDownloadActions: $('#cycleDownloadActions'),
+    extraCycleModal: $('#extraCycleModal'), extraCycleForm: $('#extraCycleForm'), closeExtraCycleModal: $('#closeExtraCycleModal'), extraCycleOrderDay: $('#extraCycleOrderDay'), extraCycleCutoff: $('#extraCycleCutoff'), extraCycleReason: $('#extraCycleReason'), extraCycleError: $('#extraCycleError'), confirmExtraCycleBtn: $('#confirmExtraCycleBtn'),
     ordersList: $('#ordersList'), backToCycles: $('#backToCycles'), backToOrders: $('#backToOrders'), detailTitle: $('#detailTitle'),
     detailMeta: $('#detailMeta'), detailDownloadActions: $('#detailDownloadActions'), detailSummary: $('#detailSummary'),
     detailTableBody: $('#detailTableBody'), nextCycleName: $('#nextCycleName'), nextCycleCutoff: $('#nextCycleCutoff'),
@@ -1750,7 +1751,7 @@
     if (state.filter === 'closed' && cutoff >= now) return false;
     const query = state.cycleSearch.trim().toLowerCase();
     if (!query) return true;
-    const haystack = `${cycle.cycle_name || ''} ${formatDate(cycle.order_day)} ${formatDateTime(cycle.cutoff_at)}`.toLowerCase();
+    const haystack = `${cycle.cycle_name || ''} ${cycle.cycle_type || ''} ${cycle.reason || ''} ${formatDate(cycle.order_day)} ${formatDateTime(cycle.cutoff_at)}`.toLowerCase();
     return haystack.includes(query);
   }
 
@@ -1764,10 +1765,15 @@
     }
     els.cyclesList.innerHTML = visible.map(cycle => {
       const status = cycleStatus(cycle);
+      const extraordinary = cycle.cycle_type === 'extraordinary';
       return `
-      <article class="cycle-card" data-cycle-id="${esc(cycle.cycle_id)}">
+      <article class="cycle-card ${extraordinary ? 'is-extraordinary' : ''}" data-cycle-id="${esc(cycle.cycle_id)}">
         <div class="card-top">
-          <div><h3 class="card-title">${esc(cycle.cycle_name)}</h3><p class="card-sub">Pedido: ${esc(formatDate(cycle.order_day))}<br>Corte: ${esc(formatDateTime(cycle.cutoff_at))}</p></div>
+          <div>
+            <h3 class="card-title">${esc(cycle.cycle_name)}</h3>
+            <p class="card-sub">Pedido: ${esc(formatDate(cycle.order_day))}<br>Corte: ${esc(formatDateTime(cycle.cutoff_at))}</p>
+            ${extraordinary ? `<div class="cycle-kind-row"><span class="cycle-kind-badge extraordinary">Extraordinario</span></div>${cycle.reason ? `<p class="cycle-reason">${esc(cycle.reason)}</p>` : ''}` : ''}
+          </div>
           <span class="status-pill ${status.className}">${status.label}</span>
         </div>
         <div class="stats-row">
@@ -1779,6 +1785,63 @@
         <div class="card-actions"><button class="btn btn-primary" type="button" data-action="open-cycle">Ver pedidos</button></div>
       </article>`;
     }).join('');
+  }
+
+  function localDateTimeInputValue(date) {
+    const pad = value => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function openExtraCycleModal() {
+    if (!els.extraCycleModal) return;
+    const now = new Date();
+    const cutoff = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+    cutoff.setMinutes(Math.ceil(cutoff.getMinutes() / 5) * 5, 0, 0);
+    const orderDay = new Date(cutoff);
+    orderDay.setDate(orderDay.getDate() + 1);
+    els.extraCycleCutoff.value = localDateTimeInputValue(cutoff);
+    els.extraCycleOrderDay.value = localDateTimeInputValue(orderDay).slice(0,10);
+    els.extraCycleReason.value = '';
+    els.extraCycleError.textContent = '';
+    els.extraCycleModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeExtraCycleModal() {
+    if (!els.extraCycleModal) return;
+    els.extraCycleModal.hidden = true;
+    els.extraCycleError.textContent = '';
+    document.body.style.overflow = '';
+  }
+
+  async function createExtraCycle() {
+    const cutoffValue = els.extraCycleCutoff.value;
+    const orderDay = els.extraCycleOrderDay.value;
+    if (!cutoffValue || !orderDay) { els.extraCycleError.textContent = 'Completa la fecha de pedido y el cierre.'; return; }
+    const cutoff = new Date(cutoffValue);
+    if (Number.isNaN(cutoff.getTime()) || cutoff.getTime() <= Date.now()) { els.extraCycleError.textContent = 'El cierre debe estar en el futuro.'; return; }
+    const reason = els.extraCycleReason.value.trim() || null;
+    if (!window.confirm(`¿Crear un corte extraordinario que cierre ${formatDateTime(cutoff.toISOString())}?\n\nEl corte regular continuará existiendo por separado.`)) return;
+    els.confirmExtraCycleBtn.disabled = true;
+    setLoading(true, 'Creando corte extraordinario…');
+    try {
+      const rows = await rpc('admin_create_extraordinary_cycle', {
+        p_order_day: orderDay,
+        p_cutoff_at: cutoff.toISOString(),
+        p_reason: reason
+      });
+      closeExtraCycleModal();
+      state.cycles = [];
+      await loadCycles();
+      const created = Array.isArray(rows) ? rows[0] : rows;
+      toast(`Corte extraordinario creado${created?.cycle_name ? `: ${created.cycle_name}` : ''}.`);
+    } catch (error) {
+      els.extraCycleError.textContent = friendlyNetworkError(error).message;
+      toast(els.extraCycleError.textContent, true);
+    } finally {
+      els.confirmExtraCycleBtn.disabled = false;
+      setLoading(false);
+    }
   }
 
   async function loadCycles() {
@@ -2622,6 +2685,12 @@
     showPanelSection(state.detailOrigin === 'history' ? 'history' : 'orders');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+
+
+  if (els.newExtraCycleBtn) els.newExtraCycleBtn.addEventListener('click', openExtraCycleModal);
+  if (els.closeExtraCycleModal) els.closeExtraCycleModal.addEventListener('click', closeExtraCycleModal);
+  if (els.extraCycleModal) els.extraCycleModal.querySelectorAll('[data-close-extra-cycle-modal]').forEach(node => node.addEventListener('click', closeExtraCycleModal));
+  if (els.extraCycleForm) els.extraCycleForm.addEventListener('submit', event => { event.preventDefault(); createExtraCycle(); });
 
   async function init() {
     // El panel administrativo comparte la misma sesión del Portal PRIVÉ.
