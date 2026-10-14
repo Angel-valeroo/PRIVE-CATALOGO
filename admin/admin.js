@@ -361,8 +361,9 @@
   }
 
   function catalogMatches(item) {
-    if (state.catalogFilter === 'available' && item.availability_status !== 'available') return false;
-    if (state.catalogFilter === 'out_of_stock' && item.availability_status !== 'out_of_stock') return false;
+    if (state.catalogFilter === 'available' && !(item.active !== false && item.availability_status === 'available')) return false;
+    if (state.catalogFilter === 'out_of_stock' && !(item.active !== false && item.availability_status === 'out_of_stock')) return false;
+    if (state.catalogFilter === 'removed' && item.active !== false) return false;
     if (state.catalogFilter === 'basic' && item.profile_status !== 'basic') return false;
     if (state.catalogFilter === 'basic_missing_source' && !(item.profile_status === 'basic' && !item.source_url)) return false;
     return catalogSearchScore(item) >= 0;
@@ -384,21 +385,23 @@
     }
     els.catalogAdminList.innerHTML = list.map(item => {
       const image = catalogImageUrl(item);
+      const inCatalog = item.active !== false;
       const available = item.availability_status !== 'out_of_stock';
       return `
-        <article class="catalog-admin-card" data-catalog-id="${esc(item.id)}">
+        <article class="catalog-admin-card ${inCatalog ? '' : 'is-removed'}" data-catalog-id="${esc(item.id)}">
           <div class="catalog-admin-image">${image ? `<img src="${esc(image)}" alt="${esc(item.name)}" loading="lazy" onerror="this.remove();">` : '<span>PRIVÉ</span>'}</div>
           <div class="catalog-admin-main">
             <h3>${esc(item.name || 'Sin nombre')}</h3>
             <p class="catalog-admin-meta">${esc(item.designer || 'Sin diseñador')} · ${esc(item.category || 'Sin categoría')}<br><span class="catalog-admin-code">${esc(item.code || 'Sin clave')}</span></p>
             <div class="catalog-admin-badges">
-              <span class="status-pill ${available ? 'status-stock' : 'status-out'}">${catalogStatusLabel(item.availability_status)}</span>
+              ${inCatalog ? `<span class="status-pill ${available ? 'status-stock' : 'status-out'}">${catalogStatusLabel(item.availability_status)}</span>` : '<span class="status-pill status-removed">FUERA DEL CATÁLOGO</span>'}
               <span class="status-pill ${item.profile_status === 'basic' ? 'status-basic' : 'status-enriched'}">${item.profile_status === 'basic' ? 'FICHA BÁSICA' : 'ENRIQUECIDA'}</span>
               ${item.profile_status === 'basic' ? `<span class="status-pill ${item.source_url ? 'status-source-linked' : 'status-source-missing'}">${item.source_url ? 'URL VINCULADA' : 'SIN URL'}</span>` : ''}
             </div>
             <div class="catalog-admin-actions">
               <button class="btn btn-ghost" type="button" data-catalog-action="edit">Editar</button>
-              <button class="btn ${available ? 'btn-warning' : 'btn-primary'}" type="button" data-catalog-action="availability" data-next-status="${available ? 'out_of_stock' : 'available'}">${available ? 'Marcar agotado' : 'Marcar disponible'}</button>
+              ${inCatalog ? `<button class="btn ${available ? 'btn-warning' : 'btn-primary'}" type="button" data-catalog-action="availability" data-next-status="${available ? 'out_of_stock' : 'available'}">${available ? 'Marcar agotado' : 'Marcar disponible'}</button>` : ''}
+              <button class="btn ${inCatalog ? 'btn-danger-soft' : 'btn-ghost'}" type="button" data-catalog-action="catalog-active" data-next-active="${inCatalog ? 'false' : 'true'}">${inCatalog ? 'Eliminar del catálogo' : 'Restaurar al catálogo'}</button>
             </div>
           </div>
         </article>`;
@@ -1143,6 +1146,24 @@
       item.availability_status = nextStatus;
       renderAdminCatalog();
       toast(nextStatus === 'out_of_stock' ? 'Perfume marcado como agotado.' : 'Perfume disponible nuevamente.');
+    } catch (error) {
+      toast(friendlyNetworkError(error).message, true);
+    } finally { setLoading(false); }
+  }
+
+
+  async function changePerfumeCatalogActive(item, nextActive) {
+    const restoring = Boolean(nextActive);
+    const message = restoring
+      ? `¿Restaurar ${item.name} al catálogo? Volverá a aparecer para clientes y distribuidores.`
+      : `¿Eliminar ${item.name} del catálogo?\n\nDejará de aparecer para clientes y distribuidores, pero conservaremos su historial de pedidos para no romper reportes anteriores.`;
+    if (!window.confirm(message)) return;
+    setLoading(true, restoring ? 'Restaurando perfume…' : 'Eliminando del catálogo…');
+    try {
+      await rpc('admin_set_perfume_catalog_active', { p_perfume_id: item.id, p_active: restoring });
+      item.active = restoring;
+      renderAdminCatalog();
+      toast(restoring ? 'Perfume restaurado al catálogo.' : 'Perfume eliminado del catálogo. Su historial se conserva.');
     } catch (error) {
       toast(friendlyNetworkError(error).message, true);
     } finally { setLoading(false); }
@@ -2317,6 +2338,7 @@
     if (!item) return;
     if (btn.dataset.catalogAction === 'edit') openPerfumeModal(item);
     if (btn.dataset.catalogAction === 'availability') changePerfumeAvailability(item, btn.dataset.nextStatus);
+    if (btn.dataset.catalogAction === 'catalog-active') changePerfumeCatalogActive(item, btn.dataset.nextActive === 'true');
   });
 
 

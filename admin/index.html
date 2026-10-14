@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=3.0">
+  <link rel="stylesheet" href="./admin.css?v=24.0">
 </head>
 <body>
   <main class="admin-shell">
@@ -135,6 +135,7 @@
             <button class="filter-pill is-active" type="button" data-catalog-filter="all">Todos</button>
             <button class="filter-pill" type="button" data-catalog-filter="available">Disponibles</button>
             <button class="filter-pill" type="button" data-catalog-filter="out_of_stock">Agotados</button>
+            <button class="filter-pill" type="button" data-catalog-filter="removed">Fuera del catálogo</button>
             <button class="filter-pill" type="button" data-catalog-filter="basic">Ficha básica</button>
             <button class="filter-pill" type="button" data-catalog-filter="basic_missing_source">Básicas sin URL</button>
           </div>
@@ -510,6 +511,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=3.0" defer></script>
+  <script src="./admin.js?v=24.0" defer></script>
 </body>
 </html>

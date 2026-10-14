@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07090d">
+  <title>Descubre lo nuevo · PRIVÉ</title>
+  <meta name="description" content="Todas las nuevas fragancias agregadas a PRIVÉ durante este mes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./nuevos.css?v=24.0">
+</head>
+<body>
+  <main class="new-page">
+    <header class="new-hero">
+      <a class="new-back" href="/?entry=catalog" aria-label="Volver al catálogo">← <span>Catálogo</span></a>
+      <div class="new-brand"><p>PERFUMERÍA PRIVÉ</p><strong>PRIVÉ</strong></div>
+      <div class="new-intro">
+        <p class="new-kicker">RECIÉN LLEGADOS A LA COLECCIÓN</p>
+        <h1>Descubre lo nuevo</h1>
+        <p id="newMonth" class="new-month">Cargando incorporaciones del mes…</p>
+        <p class="new-explainer">Todas las fragancias incorporadas a nuestro catálogo durante este mes, reunidas en un solo lugar.</p>
+      </div>
+      <div class="new-spark" aria-hidden="true">✦</div>
+    </header>
+
+    <section class="new-content" aria-labelledby="newTitle">
+      <div class="new-tabs" id="newTabs" role="tablist" aria-label="Filtrar nuevos perfumes por categoría">
+        <button type="button" data-scope="Todos" class="is-active" role="tab" aria-selected="true">Todos</button>
+        <button type="button" data-scope="Caballero" role="tab" aria-selected="false">Caballero</button>
+        <button type="button" data-scope="Dama" role="tab" aria-selected="false">Dama</button>
+        <button type="button" data-scope="Unisex" role="tab" aria-selected="false">Unisex</button>
+      </div>
+
+      <div class="new-heading-row">
+        <div><p class="new-section-label">NUEVAS INCORPORACIONES</p><h2 id="newTitle">Lo último en PRIVÉ</h2></div>
+        <span id="newCount" class="new-count">Cargando…</span>
+      </div>
+
+      <div id="newGrid" class="new-grid" aria-live="polite">
+        <p class="new-loading">Buscando lo nuevo del mes…</p>
+      </div>
+    </section>
+  </main>
+  <script src="./nuevos.js?v=24.0" defer></script>
+</body>
+</html>

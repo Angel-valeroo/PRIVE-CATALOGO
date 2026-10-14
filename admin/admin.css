@@ -376,3 +376,10 @@ body::after{
 /* S23 · cortes extraordinarios */
 .section-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.cycle-kind-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}.cycle-kind-badge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.cycle-kind-badge.extraordinary{color:#f5d98c;background:rgba(201,164,88,.14);border:1px solid rgba(201,164,88,.32)}.cycle-reason{margin:0;color:#c8c1b1;font-size:.7rem;line-height:1.45}.cycle-card.is-extraordinary{border-color:rgba(201,164,88,.32);box-shadow:inset 0 0 0 1px rgba(201,164,88,.05)}
 @media(max-width:620px){.section-actions{width:100%;justify-content:stretch}.section-actions .btn{flex:1 1 150px}.cycles-section .section-heading{align-items:stretch}}
+
+
+/* S24 · eliminar/restaurar perfumes del catálogo sin romper historial */
+.catalog-admin-card.is-removed{opacity:.72;border-color:rgba(239,141,141,.22);background:linear-gradient(150deg,#171417,#0e0f13)}
+.catalog-admin-card.is-removed .catalog-admin-image{filter:grayscale(.72);opacity:.66}
+.catalog-admin-card.is-removed h3{text-decoration:line-through;text-decoration-color:rgba(239,141,141,.45)}
+.status-removed{background:rgba(239,141,141,.11);color:#ffc2c2;border:1px solid rgba(239,141,141,.3)}
