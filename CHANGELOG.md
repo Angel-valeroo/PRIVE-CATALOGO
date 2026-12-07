@@ -1,3 +1,7 @@
+## S25 V1.2 · Carga de imágenes móvil
+- Mantiene la carga de tarjetas visibles durante el desplazamiento; reduce únicamente la precarga fuera de pantalla.
+- Recupera la precarga normal al detener el scroll (250 ms), conserva límite de memoria y evita liberar imágenes en cada descarga.
+
 ## S25 V1.1 · Estabilidad móvil y totales PDF
 - Limita imágenes retenidas y descargas durante scroll rápido en móvil.
 - Buscador opaco sin etiqueta duplicada recortada.

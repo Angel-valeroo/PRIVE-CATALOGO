@@ -18,8 +18,8 @@ const CATALOG_INITIAL_BATCH_SIZE = IS_MOBILE_CATALOG ? 48 : 72;
 const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 28 : 180;
 const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 2 : 11;
 const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "650px 0px" : "1200px 0px";
-const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 2 : 5;
-const CATALOG_IDLE_DELAY = IS_MOBILE_CATALOG ? 950 : 500;
+const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 3 : 5;
+const CATALOG_IDLE_DELAY = IS_MOBILE_CATALOG ? 250 : 500;
 
 const DISCOVERY_GROUPS = [
   { label: "Género", type: "category", featured: true, values: ["Caballero", "Dama", "Unisex"] },
@@ -409,8 +409,7 @@ function pumpCatalogImageQueue() {
         image.dataset.loadState = "idle";
       }
     }
-    releaseFarCatalogImages();
-    if (catalogScrollBusy) return;
+    // Keep visible cards loading even during momentum scrolling.
   }
   catalogImageQueue.sort((a, b) => imageDistanceFromViewport(a.image) - imageDistanceFromViewport(b.image));
   while (catalogImageActiveLoads < CATALOG_IMAGE_CONCURRENCY && catalogImageQueue.length) {
@@ -420,6 +419,11 @@ function pumpCatalogImageQueue() {
       continue;
     }
     const { image, card, perfume, generation } = task;
+    if (IS_MOBILE_CATALOG && catalogScrollBusy && imageDistanceFromViewport(image) > 180) {
+      catalogImageQueued.delete(image);
+      image.dataset.loadState = "idle";
+      continue;
+    }
     catalogImageActiveLoads += 1;
     image.dataset.loaded = "true";
     image.dataset.loadState = "loading";
@@ -455,10 +459,9 @@ function queueCatalogImage(image) {
 
 
 function queueNearbyCatalogImages() {
-  if (IS_MOBILE_CATALOG && catalogScrollBusy) return;
   cancelAnimationFrame(catalogImageSweepFrame);
   catalogImageSweepFrame = requestAnimationFrame(() => {
-    const preloadDistance = IS_MOBILE_CATALOG ? 650 : 1200;
+    const preloadDistance = IS_MOBILE_CATALOG ? (catalogScrollBusy ? 180 : 650) : 1200;
     const viewportHeight = Math.max(window.innerHeight, 1);
     const candidates = [...elements.catalog.querySelectorAll('.perfume-image[data-load-state="idle"], .perfume-image[data-load-state="failed"]')]
       .filter(image => {
@@ -481,7 +484,7 @@ function ensureCatalogImageObserver() {
 
 function releaseFarCatalogImages() {
   const loaded = [...elements.catalog.querySelectorAll('.perfume-image[data-load-state="loaded"]')];
-  if (!IS_MOBILE_CATALOG && loaded.length <= CATALOG_IMAGE_CACHE_LIMIT) return;
+  if (loaded.length <= CATALOG_IMAGE_CACHE_LIMIT) return;
   const viewportHeight = Math.max(window.innerHeight, 1);
   const releaseDistance = viewportHeight * CATALOG_IMAGE_RELEASE_DISTANCE;
   const candidates = loaded
@@ -493,7 +496,7 @@ function releaseFarCatalogImages() {
     .filter(item => item.distance > releaseDistance)
     .sort((a, b) => b.distance - a.distance);
   const excess = Math.max(0, loaded.length - CATALOG_IMAGE_CACHE_LIMIT);
-  candidates.slice(0, IS_MOBILE_CATALOG ? candidates.length : excess).forEach(({ image }) => unloadCatalogImage(image));
+  candidates.slice(0, excess).forEach(({ image }) => unloadCatalogImage(image));
 }
 
 function configureImage(card, perfume) {
