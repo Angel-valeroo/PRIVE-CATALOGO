@@ -3940,3 +3940,9 @@ body::after{
 /* S25 V1.1: opaque search, no clipped duplicate label. */
 .catalog-search-dock__box,.catalog-search-dock__box:focus-within{background:linear-gradient(135deg,#303239,#17191e 70%);-webkit-backdrop-filter:none;backdrop-filter:none}
 .catalog-search-dock__box::after{content:none;display:none}
+
+/* S25 V1.3 · Windowed catalog, no GPU layer per card. */
+.catalog-chunk-root{display:block}
+.catalog-chunk-root>.catalog-chunk+.catalog-chunk{margin-top:14px}
+.catalog-chunk.is-placeholder{pointer-events:none;visibility:hidden}
+@media (hover:none) and (pointer:coarse){.catalog-chunk-root .perfume-card{animation:none!important;opacity:1!important;transform:none!important;will-change:auto!important}}

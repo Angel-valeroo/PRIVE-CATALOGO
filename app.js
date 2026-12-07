@@ -13,7 +13,7 @@ const IMAGE_EXTENSIONS = ["avif", "webp", "jpg", "jpeg", "png"];
 const MIN_RECOMMENDATION_SCORE = 62;
 const CORE_DATA_VERSION = "production-bundle-v71-s25";
 const IS_MOBILE_CATALOG = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
-const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 24 : 40;
+const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 32 : 40;
 const CATALOG_INITIAL_BATCH_SIZE = CATALOG_BATCH_SIZE;
 const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 28 : 180;
 const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 2 : 11;
@@ -101,6 +101,9 @@ let lastCatalogScrollTime = performance.now();
 let catalogImageActiveLoads = 0;
 let catalogImageGeneration = 0;
 let catalogImageSweepFrame = 0;
+let catalogChunks = [];
+let catalogChunkSweepFrame = 0;
+let catalogPruning = false;
 const catalogImageQueue = [];
 const catalogImageQueued = new WeakSet();
 
@@ -314,9 +317,12 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
 
   const isCurrentRequest = () => image.dataset.requestId === requestId;
   let settled = false;
+  let loadTimeout = 0;
   const settle = success => {
     if (settled) return;
     settled = true;
+    clearTimeout(loadTimeout);
+    if (image !== elements.detailImage && isCurrentRequest()) image._cancelCatalogLoad = null;
     if (typeof onSettled === "function") onSettled(success);
   };
   const revealCurrentImage = async () => {
@@ -352,7 +358,7 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
       image.src = perfume.image_url;
       return;
     }
-    if (extensionIndex >= IMAGE_EXTENSIONS.length) {
+    if (!perfume.code || extensionIndex >= IMAGE_EXTENSIONS.length) {
       image.onload = null;
       image.onerror = null;
       image.removeAttribute("src");
@@ -368,6 +374,17 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
 
   image.onload = revealCurrentImage;
   image.onerror = tryNextExtension;
+  if (image !== elements.detailImage) {
+    image._cancelCatalogLoad = () => {
+      if (!isCurrentRequest() || settled) return;
+      image.onload = image.onerror = null;
+      image.removeAttribute("src");
+      image.hidden = true;
+      fallback.hidden = false;
+      settle(false);
+    };
+    loadTimeout = window.setTimeout(() => image._cancelCatalogLoad?.(), 12000);
+  }
   tryNextExtension();
 }
 function unloadCatalogImage(image) {
@@ -399,6 +416,7 @@ function imageDistanceFromViewport(image) {
 }
 
 function pumpCatalogImageQueue() {
+  if (catalogPruning) return;
   if (IS_MOBILE_CATALOG) {
     // Drop obsolete queued loads before decoding distant images during a fling.
     for (let i = catalogImageQueue.length - 1; i >= 0; i--) {
@@ -435,9 +453,10 @@ function pumpCatalogImageQueue() {
       success => {
         catalogImageQueued.delete(image);
         image.dataset.loadState = success ? "loaded" : "failed";
-        if (!success) image.dataset.loaded = "false";
+        if (!success) { image.dataset.loaded = "false"; image.dataset.failedAt = String(Date.now()); }
         if (generation === catalogImageGeneration) {
           catalogImageActiveLoads = Math.max(0, catalogImageActiveLoads - 1);
+          if (success && !catalogScrollBusy && !catalogPruning) releaseFarCatalogImages();
           pumpCatalogImageQueue();
         }
       }
@@ -447,6 +466,7 @@ function pumpCatalogImageQueue() {
 
 function queueCatalogImage(image) {
   if (!image || image.dataset.loadState === "loaded" || image.dataset.loadState === "loading" || image.dataset.loadState === "queued" || catalogImageQueued.has(image)) return;
+  if (image.dataset.loadState === "failed" && Date.now() - Number(image.dataset.failedAt || 0) < 30000) return;
   const card = image.closest(".perfume-card");
   const perfumeId = card?.dataset.perfumeId;
   const perfume = state.perfumes.find(item => item.id === perfumeId);
@@ -745,9 +765,60 @@ function disconnectCatalogImages() {
   if (catalogImageObserver) catalogImageObserver.disconnect();
   catalogImageObserver = null;
   catalogImageGeneration += 1;
+  for (const image of elements.catalog.querySelectorAll('.perfume-image')) image._cancelCatalogLoad?.();
   catalogImageQueue.length = 0;
   catalogImageActiveLoads = 0;
   cancelAnimationFrame(catalogImageSweepFrame);
+  cancelAnimationFrame(catalogChunkSweepFrame);
+}
+
+// Keep the logical scroll height while dropping far-off card nodes on mobile.
+// A chunk is re-created from the already-loaded catalog data when it approaches the viewport.
+function mountCatalogChunk(chunk) {
+  if (chunk.mounted) return;
+  const fragment = document.createDocumentFragment();
+  for (let i = chunk.start; i < chunk.end; i++) fragment.appendChild(createCatalogCard(chunk.results[i], i));
+  chunk.node.style.minHeight = '';
+  chunk.node.classList.remove('is-placeholder');
+  chunk.node.replaceChildren(fragment);
+  chunk.mounted = true;
+}
+function unmountCatalogChunk(chunk) {
+  if (!chunk.mounted || chunk.node.contains(document.activeElement)) return;
+  const height = chunk.node.getBoundingClientRect().height;
+  if (height < 1) return;
+  const images = [...chunk.node.querySelectorAll('.perfume-image')];
+  chunk.node.style.minHeight = `${height}px`;
+  chunk.node.classList.add('is-placeholder');
+  chunk.node.replaceChildren();
+  chunk.mounted = false;
+  for (const image of images) {
+    catalogImageObserver?.unobserve(image);
+    catalogImageQueued.delete(image);
+    image._cancelCatalogLoad?.();
+    image.onload = image.onerror = null;
+    image.removeAttribute('src');
+  }
+}
+function updateCatalogChunks() {
+  if (!IS_MOBILE_CATALOG || !catalogChunks.length) return;
+  const h = Math.max(1, window.innerHeight);
+  catalogPruning = true;
+  try {
+    for (const chunk of catalogChunks) {
+      const rect = chunk.node.getBoundingClientRect();
+      const distance = rect.bottom < 0 ? -rect.bottom : Math.max(0, rect.top - h);
+      if (chunk.mounted && distance > 3*h) unmountCatalogChunk(chunk);
+      else if (!chunk.mounted && distance < h && !catalogScrollBusy) mountCatalogChunk(chunk);
+    }
+    for (let i=catalogImageQueue.length-1;i>=0;i--) if (!catalogImageQueue[i].image.isConnected) catalogImageQueue.splice(i,1);
+  } finally { catalogPruning = false; }
+  queueNearbyCatalogImages();
+  pumpCatalogImageQueue();
+}
+function scheduleCatalogChunkSweep() {
+  if (!IS_MOBILE_CATALOG || catalogChunkSweepFrame) return;
+  catalogChunkSweepFrame = requestAnimationFrame(() => { catalogChunkSweepFrame=0; updateCatalogChunks(); });
 }
 
 function scheduleCatalogBatch(results, token) {
@@ -785,12 +856,22 @@ function scheduleCatalogBatch(results, token) {
 function appendCatalogBatch(results, token, requestedSize = CATALOG_BATCH_SIZE) {
   if (token !== catalogRenderToken) return;
   const end = Math.min(catalogRenderedCount + requestedSize, results.length);
-  const fragment = document.createDocumentFragment();
-  for (let index = catalogRenderedCount; index < end; index += 1) {
-    fragment.appendChild(createCatalogCard(results[index], index));
+  if (end > catalogRenderedCount) {
+    if (IS_MOBILE_CATALOG) {
+      const node = document.createElement('div');
+      node.className = 'catalog-grid catalog-chunk';
+      const chunk = {node, start:catalogRenderedCount, end, results, mounted:false};
+      elements.catalog.appendChild(node);
+      catalogChunks.push(chunk);
+      mountCatalogChunk(chunk);
+    } else {
+      const fragment = document.createDocumentFragment();
+      for (let i=catalogRenderedCount;i<end;i++) fragment.appendChild(createCatalogCard(results[i],i));
+      elements.catalog.appendChild(fragment);
+    }
   }
-  elements.catalog.appendChild(fragment);
   catalogRenderedCount = end;
+  scheduleCatalogChunkSweep();
   queueNearbyCatalogImages();
   updateCatalogSentinel(results.length);
   if (catalogRenderedCount < results.length) scheduleCatalogBatch(results, token);
@@ -819,6 +900,9 @@ function render() {
   disconnectCatalogImages();
   clearTimeout(catalogBatchTimer);
   catalogRenderedCount = 0;
+  catalogChunks = [];
+  catalogChunkSweepFrame = 0;
+  elements.catalog.classList.toggle('catalog-chunk-root', IS_MOBILE_CATALOG);
   elements.catalog.replaceChildren();
   appendCatalogBatch(results, token, CATALOG_INITIAL_BATCH_SIZE);
   elements.resultCount.textContent = results.length.toLocaleString("es-MX");
@@ -1639,39 +1723,53 @@ async function loadLegacyPublicCatalogFromSupabase() {
   });
 }
 
+// Profiles are cached by database ID and server version, not by perfume name.
+// The server sends changed profiles only; an absent or invalid cache triggers a full fetch.
+const PUBLIC_PROFILE_CACHE_KEY = "prive-live-profiles-v1";
+function readPublicProfileCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(PUBLIC_PROFILE_CACHE_KEY) || "{}");
+    return cached && typeof cached === "object" && !Array.isArray(cached) ? cached : {};
+  } catch (_) { return {}; }
+}
+function validPublicProfileEntry(entry) {
+  return entry && typeof entry.version === "string" && /^[a-f0-9]{32}$/.test(entry.version) &&
+    entry.data && typeof entry.data === "object" && !Array.isArray(entry.data);
+}
 async function loadPublicCatalogFromSupabase() {
-  const [response, profiles] = await Promise.all([
-    fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog_lean`, {
-      method: "POST",
-      headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
-      body: "{}"
-    }, 10000),
-    loadStaticPublicProfiles()
-  ]);
-
-  // Respaldo compatible por si el frontend se publica antes que el RPC nuevo.
+  const cache = readPublicProfileCache();
+  const versions = Object.create(null);
+  for (const [id, entry] of Object.entries(cache)) {
+    if (validPublicProfileEntry(entry)) versions[id] = entry.version;
+  }
+  const response = await fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog_versioned`, {
+    method: "POST",
+    headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_versions: versions })
+  }, 10000);
+  // Older deployments remain compatible; never silently substitute stale static profiles.
   if (response.status === 404 || response.status === 400) return loadLegacyPublicCatalogFromSupabase();
-  if (!response.ok) throw new Error(`Supabase catálogo público ligero respondió ${response.status}.`);
-  if (!profiles) return loadLegacyPublicCatalogFromSupabase();
-
+  if (!response.ok) throw new Error(`Supabase catálogo versionado respondió ${response.status}.`);
   const rows = await response.json();
-  if (!Array.isArray(rows)) throw new Error("La respuesta del catálogo público ligero no es válida.");
-
-  return rows.map(row => {
-    const profile = profiles.get(publicProfileKey(row.designer, row.name, row.category)) || {};
-    const { designer: _designer, name: _name, category: _category, ...profileData } = profile;
-    return {
-      ...profileData,
-      id: row.id,
-      database_id: row.id,
-      designer: row.designer,
-      name: row.name,
-      category: row.category,
-      image_url: row.image_url || null,
-      availability_status: row.availability_status || "available",
-      profile_status: row.profile_status || (Object.keys(profileData).length ? "enriched" : "basic")
-    };
-  });
+  if (!Array.isArray(rows)) throw new Error("Respuesta de catálogo versionado inválida.");
+  const nextCache = Object.create(null);
+  const perfumes = [];
+  for (const row of rows) {
+    const entry = Object.prototype.hasOwnProperty.call(row, "profile_data")
+      ? { version: row.profile_version, data: row.profile_data }
+      : cache[row.id];
+    if (!validPublicProfileEntry(entry) || entry.version !== row.profile_version) {
+      try { localStorage.removeItem(PUBLIC_PROFILE_CACHE_KEY); } catch (_) {}
+      return loadLegacyPublicCatalogFromSupabase();
+    }
+    nextCache[row.id] = entry;
+    perfumes.push({ ...entry.data, id: row.id, database_id: row.id,
+      designer: row.designer, name: row.name, category: row.category,
+      image_url: row.image_url || null, availability_status: row.availability_status || "available",
+      profile_status: row.profile_status || (Object.keys(entry.data).length ? "enriched" : "basic") });
+  }
+  try { localStorage.setItem(PUBLIC_PROFILE_CACHE_KEY, JSON.stringify(nextCache)); } catch (_) {}
+  return perfumes;
 }
 
 async function loadProductionCatalog() {
@@ -1984,12 +2082,14 @@ window.addEventListener("scroll", () => {
   lastCatalogScrollY = window.scrollY;
   lastCatalogScrollTime = now;
   if (velocity > 1.25 || deltaY > 320) catalogScrollBusy = true;
+  scheduleCatalogChunkSweep();
   queueNearbyCatalogImages();
   // Nunca descargamos imágenes durante el desplazamiento: hacerlo provoca
   // parpadeo visible cuando Safari alterna entre liberar y volver a pedir recursos.
   clearTimeout(catalogScrollIdleTimer);
   catalogScrollIdleTimer = window.setTimeout(() => {
     catalogScrollBusy = false;
+    updateCatalogChunks();
     releaseFarCatalogImages();
     queueNearbyCatalogImages();
     pumpCatalogImageQueue();
