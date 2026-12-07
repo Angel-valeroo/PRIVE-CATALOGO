@@ -1,3 +1,8 @@
+## S25 V1.1 · Estabilidad móvil y totales PDF
+- Limita imágenes retenidas y descargas durante scroll rápido en móvil.
+- Buscador opaco sin etiqueta duplicada recortada.
+- PDF individual y proveedor: unidades por presentación, sin muestras; unisex sin presentación se reporta aparte si existe.
+
 ## S25 V1 · Optimización de egress (2026-12-07)
 - Caché larga y versionado para imágenes de Supabase Storage.
 - RPC público ligero `get_public_catalog_lean()`.

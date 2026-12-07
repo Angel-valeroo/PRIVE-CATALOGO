@@ -15,10 +15,10 @@ const CORE_DATA_VERSION = "production-bundle-v71-s25";
 const IS_MOBILE_CATALOG = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
 const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 24 : 40;
 const CATALOG_INITIAL_BATCH_SIZE = IS_MOBILE_CATALOG ? 48 : 72;
-const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 112 : 180;
-const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 9 : 11;
+const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 28 : 180;
+const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 2 : 11;
 const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "650px 0px" : "1200px 0px";
-const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 3 : 5;
+const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 2 : 5;
 const CATALOG_IDLE_DELAY = IS_MOBILE_CATALOG ? 950 : 500;
 
 const DISCOVERY_GROUPS = [
@@ -399,6 +399,19 @@ function imageDistanceFromViewport(image) {
 }
 
 function pumpCatalogImageQueue() {
+  if (IS_MOBILE_CATALOG) {
+    // Drop obsolete queued loads before decoding distant images during a fling.
+    for (let i = catalogImageQueue.length - 1; i >= 0; i--) {
+      const { image } = catalogImageQueue[i];
+      if (!image.isConnected || imageDistanceFromViewport(image) > 900) {
+        catalogImageQueue.splice(i, 1);
+        catalogImageQueued.delete(image);
+        image.dataset.loadState = "idle";
+      }
+    }
+    releaseFarCatalogImages();
+    if (catalogScrollBusy) return;
+  }
   catalogImageQueue.sort((a, b) => imageDistanceFromViewport(a.image) - imageDistanceFromViewport(b.image));
   while (catalogImageActiveLoads < CATALOG_IMAGE_CONCURRENCY && catalogImageQueue.length) {
     const task = catalogImageQueue.shift();
@@ -442,6 +455,7 @@ function queueCatalogImage(image) {
 
 
 function queueNearbyCatalogImages() {
+  if (IS_MOBILE_CATALOG && catalogScrollBusy) return;
   cancelAnimationFrame(catalogImageSweepFrame);
   catalogImageSweepFrame = requestAnimationFrame(() => {
     const preloadDistance = IS_MOBILE_CATALOG ? 650 : 1200;
@@ -467,7 +481,7 @@ function ensureCatalogImageObserver() {
 
 function releaseFarCatalogImages() {
   const loaded = [...elements.catalog.querySelectorAll('.perfume-image[data-load-state="loaded"]')];
-  if (loaded.length <= CATALOG_IMAGE_CACHE_LIMIT) return;
+  if (!IS_MOBILE_CATALOG && loaded.length <= CATALOG_IMAGE_CACHE_LIMIT) return;
   const viewportHeight = Math.max(window.innerHeight, 1);
   const releaseDistance = viewportHeight * CATALOG_IMAGE_RELEASE_DISTANCE;
   const candidates = loaded
@@ -479,7 +493,7 @@ function releaseFarCatalogImages() {
     .filter(item => item.distance > releaseDistance)
     .sort((a, b) => b.distance - a.distance);
   const excess = Math.max(0, loaded.length - CATALOG_IMAGE_CACHE_LIMIT);
-  candidates.slice(0, excess).forEach(({ image }) => unloadCatalogImage(image));
+  candidates.slice(0, IS_MOBILE_CATALOG ? candidates.length : excess).forEach(({ image }) => unloadCatalogImage(image));
 }
 
 function configureImage(card, perfume) {
@@ -745,9 +759,7 @@ function scheduleCatalogBatch(results, token) {
     appendCatalogBatch(results, token, CATALOG_BATCH_SIZE);
   };
   if (IS_MOBILE_CATALOG && catalogScrollBusy) {
-    // No detenemos el render durante un scroll rápido: de lo contrario el usuario
-    // alcanza filas que todavía no existen y percibe el catálogo en blanco.
-    catalogBatchTimer = window.setTimeout(() => run(null), 24);
+    catalogBatchTimer = window.setTimeout(() => run(null), 100);
   } else if (typeof requestIdleCallback === "function") {
     requestIdleCallback(run, { timeout: IS_MOBILE_CATALOG ? 280 : 180 });
   } else {
@@ -1961,6 +1973,7 @@ window.addEventListener("scroll", () => {
   catalogScrollIdleTimer = window.setTimeout(() => {
     catalogScrollBusy = false;
     releaseFarCatalogImages();
+    queueNearbyCatalogImages();
     pumpCatalogImageQueue();
   }, CATALOG_IDLE_DELAY);
 }, { passive: true });

@@ -55,6 +55,22 @@ function sortRowsByPerfumeCode<T extends { perfume_code?: string | null; categor
   });
 }
 
+function countPerfumeGenders(rows: Array<{perfume_code?: string | null; category?: string | null; presentation?: string | null; quantity?: number | string | null; total_quantity?: number | string | null}>) {
+  let caballero=0, dama=0, unassigned=0;
+  for(const row of rows){
+    const qty=Number(row.total_quantity??0);
+    const prefix=String(row.perfume_code??"").trim().toUpperCase().slice(0,2);
+    const category=String(row.category??"").trim().toLowerCase();
+    const presentation=String(row.presentation??"").trim().toLowerCase();
+    const group=prefix==="CP"?"caballero":prefix==="DP"?"dama":prefix==="UP"?"unisex":category;
+    const gender=group==="unisex"?presentation:group;
+    if(gender==="caballero")caballero+=qty;
+    else if(gender==="dama")dama+=qty;
+    else unassigned+=qty;
+  }
+  return {caballero,dama,unassigned};
+}
+
 async function userClient(req: Request) {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) throw new Error("Falta sesión de usuario");
@@ -202,11 +218,20 @@ Deno.serve(async (req) => {
 
     const totalPerfumes=rows.reduce((s:any,r:any)=>s+Number(r.total_quantity||0),0);
     const totalSamples=rows.reduce((s:any,r:any)=>s+Number(r.total_samples||0),0);
-    if(y<89) addPage();
+    const genderTotals=countPerfumeGenders(rows);
+    const summaryHeight=genderTotals.unassigned?65:49;
+    if(y-summaryHeight-10<45) addPage();
+
     y-=10;
-    page.drawRectangle({x:tableX,y:y-29,width:tableW,height:29,color:light,borderColor:border,borderWidth:.6});
+    page.drawRectangle({x:tableX,y:y-summaryHeight,width:tableW,height:summaryHeight,color:light,borderColor:border,borderWidth:.6});
     const totalText=`Total de perfumes: ${totalPerfumes}     ·     Total de muestras: ${totalSamples}`;
     page.drawText(totalText,{x:centerX(totalText,tableX,tableW,bold,11),y:y-19,size:10,font:bold,color:dark});
+    const genderText=`Caballero: ${genderTotals.caballero}     ·     Dama: ${genderTotals.dama}`;
+    page.drawText(genderText,{x:centerX(genderText,tableX,tableW,bold,10),y:y-35,size:10,font:bold,color:dark});
+    if(genderTotals.unassigned){
+      const t=`Sin presentación definida: ${genderTotals.unassigned}`;
+      page.drawText(t,{x:centerX(t,tableX,tableW,font,9),y:y-51,size:9,font,color:dark});
+    }
     drawFooter();
 
     const pages=pdf.getPages();
