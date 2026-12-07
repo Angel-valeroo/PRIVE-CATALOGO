@@ -975,7 +975,7 @@
     const path = `catalog/${code}.webp`;
     const res = await fetch(`${state.config.url}/storage/v1/object/perfume-images/${storageObjectPath(path)}`, {
       method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'image/webp', 'x-upsert': upsert ? 'true' : 'false' },
+      headers: { ...authHeaders(), 'Content-Type': 'image/webp', 'Cache-Control': 'max-age=31536000', 'x-upsert': upsert ? 'true' : 'false' },
       body: blob
     });
     if (!res.ok) {
@@ -988,7 +988,7 @@
     }
     return {
       path,
-      url: `${state.config.url}/storage/v1/object/public/perfume-images/${storageObjectPath(path)}`
+      url: `${state.config.url}/storage/v1/object/public/perfume-images/${storageObjectPath(path)}?v=${Date.now()}`
     };
   }
 

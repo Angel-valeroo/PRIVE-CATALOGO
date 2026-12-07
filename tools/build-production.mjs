@@ -34,6 +34,12 @@ for (const perfume of merged) {
 
 await fs.writeFile(path.join(root, 'data', 'prive-catalog.json'), JSON.stringify(merged), 'utf8');
 
+// S25: perfil público estático sin claves privadas, IDs heredados ni rutas de imagen.
+// El frontend combina este archivo (servido por GitHub Pages/CDN) con el RPC ligero
+// de Supabase, reduciendo el egress de base de datos sin perder el Asesor ni filtros.
+const publicProfiles = merged.map(({ id, code, image, core, ...profile }) => profile);
+await fs.writeFile(path.join(root, 'data', 'prive-profiles-public.json'), JSON.stringify({ version: 1, profiles: publicProfiles }), 'utf8');
+
 const byCode = new Map(merged.map(item => [item.code, item]));
 const perfumeEntries = [];
 for (const file of coreFiles) {

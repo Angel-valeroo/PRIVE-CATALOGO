@@ -11,14 +11,14 @@ const PUBLIC_SUPABASE_URL = "https://uqjrotqqquorsagwiara.supabase.co";
 const PUBLIC_SUPABASE_KEY = "sb_publishable_KV6_5XskGXe8mCg-6vfkiA_vNMKDZNP";
 const IMAGE_EXTENSIONS = ["avif", "webp", "jpg", "jpeg", "png"];
 const MIN_RECOMMENDATION_SCORE = 62;
-const CORE_DATA_VERSION = "production-bundle-v70";
+const CORE_DATA_VERSION = "production-bundle-v71-s25";
 const IS_MOBILE_CATALOG = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
 const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 24 : 40;
 const CATALOG_INITIAL_BATCH_SIZE = IS_MOBILE_CATALOG ? 48 : 72;
 const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 112 : 180;
 const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 9 : 11;
-const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "1400px 0px" : "2200px 0px";
-const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 4 : 6;
+const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "650px 0px" : "1200px 0px";
+const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 3 : 5;
 const CATALOG_IDLE_DELAY = IS_MOBILE_CATALOG ? 950 : 500;
 
 const DISCOVERY_GROUPS = [
@@ -444,7 +444,7 @@ function queueCatalogImage(image) {
 function queueNearbyCatalogImages() {
   cancelAnimationFrame(catalogImageSweepFrame);
   catalogImageSweepFrame = requestAnimationFrame(() => {
-    const preloadDistance = IS_MOBILE_CATALOG ? 1500 : 2400;
+    const preloadDistance = IS_MOBILE_CATALOG ? 650 : 1200;
     const viewportHeight = Math.max(window.innerHeight, 1);
     const candidates = [...elements.catalog.querySelectorAll('.perfume-image[data-load-state="idle"], .perfume-image[data-load-state="failed"]')]
       .filter(image => {
@@ -1573,25 +1573,65 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
 
 const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
 
-async function loadPublicCatalogFromSupabase() {
+const PUBLIC_PROFILE_BUNDLE = `data/prive-profiles-public.json?v=${CORE_DATA_VERSION}`;
+
+function publicProfileKey(designer, name, category) {
+  return `${publicIdentity(designer)}|${publicIdentity(name)}|${publicIdentity(category)}`;
+}
+
+async function loadStaticPublicProfiles() {
+  try {
+    const bundle = await fetchJson(PUBLIC_PROFILE_BUNDLE);
+    const rows = Array.isArray(bundle) ? bundle : (Array.isArray(bundle?.profiles) ? bundle.profiles : []);
+    return new Map(rows.map(profile => [publicProfileKey(profile.designer, profile.name, profile.category), profile]));
+  } catch (error) {
+    console.warn("PRIVÉ: perfiles estáticos no disponibles; se usará el catálogo completo como respaldo.", error);
+    return null;
+  }
+}
+
+async function loadLegacyPublicCatalogFromSupabase() {
   const response = await fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog`, {
     method: "POST",
-    headers: {
-      apikey: PUBLIC_SUPABASE_KEY,
-      "Content-Type": "application/json"
-    },
+    headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
     body: "{}"
   }, 10000);
   if (!response.ok) throw new Error(`Supabase catálogo público respondió ${response.status}.`);
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("La respuesta del catálogo público no es válida.");
+  return rows.map(row => {
+    const profile = row.profile_data && typeof row.profile_data === "object" && !Array.isArray(row.profile_data) ? row.profile_data : {};
+    return {
+      ...profile, id: row.id, database_id: row.id, designer: row.designer, name: row.name, category: row.category,
+      image_url: row.image_url || null, availability_status: row.availability_status || "available",
+      profile_status: row.profile_status || (Object.keys(profile).length ? "enriched" : "basic")
+    };
+  });
+}
+
+async function loadPublicCatalogFromSupabase() {
+  const [response, profiles] = await Promise.all([
+    fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog_lean`, {
+      method: "POST",
+      headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
+      body: "{}"
+    }, 10000),
+    loadStaticPublicProfiles()
+  ]);
+
+  // Respaldo compatible por si el frontend se publica antes que el RPC nuevo.
+  if (response.status === 404 || response.status === 400) return loadLegacyPublicCatalogFromSupabase();
+  if (!response.ok) throw new Error(`Supabase catálogo público ligero respondió ${response.status}.`);
+  if (!profiles) return loadLegacyPublicCatalogFromSupabase();
+
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("La respuesta del catálogo público ligero no es válida.");
 
   return rows.map(row => {
-    const profile = row.profile_data && typeof row.profile_data === "object" && !Array.isArray(row.profile_data)
-      ? row.profile_data
-      : {};
+    const profile = profiles.get(publicProfileKey(row.designer, row.name, row.category)) || {};
+    const { designer: _designer, name: _name, category: _category, ...profileData } = profile;
     return {
-      ...profile,
+      ...profileData,
       id: row.id,
       database_id: row.id,
       designer: row.designer,
@@ -1599,7 +1639,7 @@ async function loadPublicCatalogFromSupabase() {
       category: row.category,
       image_url: row.image_url || null,
       availability_status: row.availability_status || "available",
-      profile_status: row.profile_status || (Object.keys(profile).length ? "enriched" : "basic")
+      profile_status: row.profile_status || (Object.keys(profileData).length ? "enriched" : "basic")
     };
   });
 }

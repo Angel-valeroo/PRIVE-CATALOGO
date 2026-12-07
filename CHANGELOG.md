@@ -1,3 +1,9 @@
+## S25 V1 · Optimización de egress (2026-12-07)
+- Caché larga y versionado para imágenes de Supabase Storage.
+- RPC público ligero `get_public_catalog_lean()`.
+- Perfiles públicos enriquecidos servidos como bundle estático sanitizado.
+- Precarga de imágenes menos agresiva en móvil.
+
 # S14 V1.3.1 · Fix mobile Ver mi pedido
 
 - Botón flotante ajustado al viewport real en móvil.
