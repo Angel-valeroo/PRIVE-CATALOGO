@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Preview only. Never copy catalog source data, SQL, credentials, or historic exports.
+mkdir -p dist/assets dist/admin dist/portal dist/top dist/nuevos
+cp index.html app.js styles.css core-adapter.js access-gate.js access-gate.css trust-center.js trust-center.css site.webmanifest dist/
+cp assets/*.* dist/assets/
+cp admin/index.html admin/admin.css admin/admin.js dist/admin/
+cp portal/index.html portal/portal.css portal/portal.js dist/portal/
+cp top/index.html top/top.css top/top.js dist/top/
+cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
+printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+printf '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n' > dist/_headers

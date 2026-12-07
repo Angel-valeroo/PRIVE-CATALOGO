@@ -1,0 +1,4 @@
+# Netlify preview only; the official GitHub Pages domain is not configured here.
+[build]
+  command = "bash tools/build-netlify-preview.sh"
+  publish = "dist"
