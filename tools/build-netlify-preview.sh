@@ -4,6 +4,11 @@ set -euo pipefail
 mkdir -p dist/assets dist/admin dist/portal dist/top dist/nuevos
 cp index.html app.js styles.css core-adapter.js access-gate.js access-gate.css trust-center.js trust-center.css site.webmanifest dist/
 cp assets/*.* dist/assets/
+# Public authorized distributor directory and its public profile photos only.
+mkdir -p dist/data dist/assets/distributors
+cp distribuidores.html distributors.css distributors.js dist/
+cp data/distributors.json dist/data/
+cp -R assets/distributors/. dist/assets/distributors/
 cp admin/index.html admin/admin.css admin/admin.js dist/admin/
 cp portal/index.html portal/portal.css portal/portal.js dist/portal/
 cp top/index.html top/top.css top/top.js dist/top/
