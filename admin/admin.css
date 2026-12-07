@@ -393,3 +393,43 @@ body::after{
 
 /* S25 V1.3: all six admin navigation sections stay visible on phones. */
 @media(max-width:700px){.panel-nav{width:100%;max-width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:6px;border-radius:18px}.panel-nav .nav-pill{min-width:0;width:100%;white-space:normal;line-height:1.2;text-align:center;min-height:38px;padding:8px 5px}.panel-nav .nav-pill[data-panel-view="analytics"]{border:1px solid rgba(201,164,88,.4)}}
+
+/* S25 V1.3 · Analytics responsive, independent of operational tables */
+#analyticsSection,#analyticsContent,#analyticsSection .analytics-card,#analyticsSection .analytics-table-wrap{min-width:0;max-width:100%}
+#analyticsSection .analytics-table-wrap{overflow:visible}
+#analyticsSection table.analytics-table{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+#analyticsSection .analytics-table td,#analyticsSection .analytics-table th{font-size:12px;line-height:1.35;text-align:right;white-space:normal;overflow-wrap:anywhere;padding:9px 6px;vertical-align:middle}
+#analyticsSection .analytics-table th{position:static;font-weight:600;letter-spacing:0}
+#analyticsSection .analytics-table td:first-child,#analyticsSection .analytics-table th:first-child{text-align:left}
+#analyticsSection .analytics-cols-2 th:first-child{width:78%}
+#analyticsSection .analytics-cols-3 th:first-child{width:40%}
+#analyticsSection .analytics-cell-value{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}
+#analyticsSection .analytics-table td:not(:first-child) .analytics-cell-value{font-variant-numeric:tabular-nums;font-weight:600}
+#analyticsSection .analytics-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+#analyticsSection .metric-card{min-width:0;min-height:92px;padding:12px;gap:5px;justify-content:space-between}
+#analyticsSection .metric-card span{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#analyticsSection .metric-card strong{font-size:clamp(16px,4.3vw,24px);line-height:1.2;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#analyticsSection .analytics-controls>*{min-width:0}
+#analyticsSection .analytics-controls input,#analyticsSection .analytics-controls select{max-width:100%;box-sizing:border-box}
+#analyticsSection .analytics-card h3{margin:0 0 12px;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+#analyticsSection .analytics-bars>div{grid-template-columns:62px minmax(0,1fr) 48px;gap:6px}
+#analyticsSection .analytics-track{min-width:0}
+@media screen and (max-width:700px){
+  #analyticsSection .section-heading h2{font-size:1.5rem}
+  #analyticsSection .analytics-controls,#analyticsSection .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+  #analyticsSection .analytics-controls label{font-size:12px;min-width:0}
+  #analyticsSection .analytics-controls input,#analyticsSection .analytics-controls select{font-size:16px;min-width:0;min-inline-size:0;padding:8px;box-sizing:border-box}
+  #analyticsSection .analytics-ranks{grid-template-columns:minmax(0,1fr);gap:12px}
+  #analyticsSection .analytics-card{padding:12px;margin:12px 0;border-radius:14px}
+  #analyticsSection .analytics-ranks .analytics-card{margin:0}
+  #analyticsSection .analytics-table td,#analyticsSection .analytics-table th{font-size:12px;padding:8px 5px}
+  #analyticsSection .analytics-table-stacked,#analyticsSection .analytics-table-stacked tbody{display:block}
+  #analyticsSection .analytics-table-stacked thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #analyticsSection .analytics-table-stacked tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;margin:8px 0;border:1px solid #37352f;border-radius:10px;background:#15161b}
+  #analyticsSection .analytics-table-stacked tbody td{display:block;min-width:0;padding:3px 0;text-align:left;border:0}
+  #analyticsSection .analytics-table-stacked tbody td:first-child{grid-column:1/-1;padding:0 0 8px;border-bottom:1px solid #37352f;font-weight:700;color:#e3cb8c}
+  #analyticsSection .analytics-table-stacked tbody td:not(:first-child)::before{content:attr(data-label);display:block;color:#a9a7a1;font-size:11px;margin-bottom:3px}
+  #analyticsSection .analytics-table-stacked tbody td:last-child:nth-child(even){grid-column:1/-1}
+  #analyticsSection .analytics-table-stacked tbody td:last-child .analytics-cell-value{color:#e3cb8c}
+}
+@media print{#analyticsSection table.analytics-table{min-width:0;table-layout:fixed}#analyticsSection .analytics-table td,#analyticsSection .analytics-table th{font-size:9pt;color:#111}}

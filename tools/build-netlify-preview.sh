@@ -10,3 +10,6 @@ cp top/index.html top/top.css top/top.js dist/top/
 cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
 printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 printf '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n' > dist/_headers
+
+# Legacy images live on the existing official public host; do not duplicate the keyed archive.
+printf '/IMAGES/* https://www.perfumeriaprive.com/IMAGES/:splat 302\n' > dist/_redirects

@@ -2157,7 +2157,8 @@
     return [...m].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
   }
   function anTable(headers,rows){
-    return '<div class="analytics-table-wrap"><table class="analytics-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    const wide=headers.length>=4;
+    return '<div class="analytics-table-wrap"><table class="analytics-table analytics-cols-'+headers.length+(wide?' analytics-table-stacked':'')+'"><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-label="'+esc(headers[i]||'')+'"><span class="analytics-cell-value">'+esc(v)+'</span></td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   }
   function renderAnalytics(){
     if(!analyticsData)return;
