@@ -26,11 +26,11 @@ begin
     select month,user_id,distributor,perfume_id,name,designer,category,presentation,weekday,
       sum(units) as units,sum(samples) as samples
     from base group by month,user_id,distributor,perfume_id,name,designer,category,presentation,weekday
-  ), orders as (
+  ), order_counts as (
     select month,user_id,distributor,count(distinct order_id) as orders from base group by month,user_id,distributor
   )
   select jsonb_build_object('rows',coalesce((select jsonb_agg(to_jsonb(grouped)) from grouped),'[]'::jsonb),
-    'orders',coalesce((select jsonb_agg(to_jsonb(orders)) from orders),'[]'::jsonb)) into result;
+    'orders',coalesce((select jsonb_agg(to_jsonb(oc)) from order_counts oc),'[]'::jsonb)) into result;
   return result;
 end;
 $$;
