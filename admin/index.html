@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=25.3.1">
+  <link rel="stylesheet" href="./admin.css?v=25.3.2">
 </head>
 <body>
   <main class="admin-shell">
@@ -273,6 +273,12 @@
           </div>
         </div>
         <div id="cycleDownloadActions" class="action-row"></div>
+        <section id="labelingPanel" class="analytics-card" hidden>
+          <h3>Etiquetado personalizado</h3><p class="muted">Selecciona los pedidos a incluir. No modifica los pedidos originales ni las entregas.</p>
+          <div class="action-row"><button id="labelAll" class="btn btn-ghost" type="button">Todos</button><button id="labelNone" class="btn btn-ghost" type="button">Ninguno</button><button id="labelClose" class="btn btn-ghost" type="button">Cerrar</button></div>
+          <div id="labelOrders"></div><p id="labelSummary" role="status"></p>
+          <div class="action-row"><button id="labelPdf" class="btn btn-primary" type="button" disabled>PDF de etiquetado</button><button id="labelExcel" class="btn btn-ghost" type="button" disabled>Excel de etiquetado</button></div>
+        </section>
         <div id="ordersList" class="cards-list"></div>
       </section>
 
@@ -526,6 +532,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=25.3.1" defer></script>
+  <script src="./admin.js?v=25.3.2" defer></script>
 </body>
 </html>

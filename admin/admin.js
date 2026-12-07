@@ -1946,13 +1946,14 @@
   }
 
   async function openCycle(cycle) {
+    resetLabeling();
     state.selectedCycle = cycle;
     state.detailOrigin = 'orders';
     showPanelSection('orders');
     els.ordersCycleTitle.textContent = cycle.cycle_name;
     els.ordersCycleMeta.textContent = `${Number(cycle.confirmed_orders)||0} pedidos · ${Number(cycle.total_perfumes)||0} perfumes · ${Number(cycle.total_samples)||0} muestras`;
     const disabled = Number(cycle.confirmed_orders) <= 0 ? 'disabled' : '';
-    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button>`;
+    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button><button class="btn btn-ghost" data-cycle-download="labeling" ${disabled}>Etiquetado personalizado</button>`;
     setLoading(true, 'Cargando pedidos…');
     try { renderOrders(await rpc('get_admin_cycle_orders', { p_cycle_id: cycle.cycle_id })); }
     catch (error) { toast(error.message, true); }
@@ -2471,9 +2472,57 @@
   els.ordersList.addEventListener('click', event => handleOrderCardAction(event, 'orders'));
   els.historyList.addEventListener('click', event => handleOrderCardAction(event, 'history'));
 
+
+  let labelRows=[],labelSelected=new Set(),labelCycle=null,labelGeneration=0,labelBusy=false;
+  const labelEl=id=>document.getElementById(id);
+  function resetLabeling(){
+    labelGeneration++;labelRows=[];labelSelected.clear();labelCycle=null;labelEl('labelingPanel').hidden=true;
+    labelEl('labelOrders').replaceChildren();labelEl('labelSummary').textContent='';
+  }
+  function renderLabeling(){
+    const selected=labelRows.filter(r=>labelSelected.has(r.order_id));
+    const groups=new Map();
+    for(const r of labelRows){if(!groups.has(r.user_id))groups.set(r.user_id,[]);groups.get(r.user_id).push(r);}
+    labelEl('labelOrders').innerHTML=[...groups.values()].map(group=>{
+      const name=group[0].user_alias||group[0].user_name||'Usuario';
+      return '<fieldset class="label-group"><legend>'+esc(name)+'</legend><label><input type="checkbox" data-label-user="'+esc(group[0].user_id)+'" '+(group.every(r=>labelSelected.has(r.order_id))?'checked':'')+'> Incluir todos los pedidos de esta cuenta</label>'+group.map(r=>'<label class="label-order"><input type="checkbox" data-label-order="'+esc(r.order_id)+'" '+(labelSelected.has(r.order_id)?'checked':'')+'><span>'+esc(r.folio||'Sin folio')+' · '+Number(r.total_perfumes||0)+' perfumes · '+Number(r.total_samples||0)+' muestras</span></label>').join('')+'</fieldset>';
+    }).join('');
+    for(const checkbox of labelEl('labelOrders').querySelectorAll('[data-label-user]')){
+      const group=groups.get(checkbox.dataset.labelUser);checkbox.indeterminate=group.some(r=>labelSelected.has(r.order_id))&&!group.every(r=>labelSelected.has(r.order_id));
+    }
+    const units=selected.reduce((s,r)=>s+Number(r.total_perfumes||0),0),samples=selected.reduce((s,r)=>s+Number(r.total_samples||0),0);
+    labelEl('labelSummary').textContent=selected.length+' de '+labelRows.length+' pedidos · '+units+' perfumes · '+samples+' muestras';
+    labelEl('labelPdf').disabled=labelEl('labelExcel').disabled=labelBusy||!selected.length;
+  }
+  async function openLabeling(){
+    resetLabeling();const generation=labelGeneration,cycle=state.selectedCycle?.cycle_id;if(!cycle)return;
+    const rows=await rpc('get_admin_cycle_orders',{p_cycle_id:cycle});
+    if(generation!==labelGeneration||cycle!==state.selectedCycle?.cycle_id)return;
+    labelRows=Array.isArray(rows)?rows:[];labelSelected=new Set(labelRows.map(r=>r.order_id));labelCycle=cycle;
+    labelEl('labelingPanel').hidden=false;renderLabeling();labelEl('labelingPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  labelEl('labelOrders').addEventListener('change',e=>{
+    const t=e.target;if(t.dataset.labelOrder){if(t.checked)labelSelected.add(t.dataset.labelOrder);else labelSelected.delete(t.dataset.labelOrder);}
+    else if(t.dataset.labelUser){for(const r of labelRows.filter(r=>r.user_id===t.dataset.labelUser)){if(t.checked)labelSelected.add(r.order_id);else labelSelected.delete(r.order_id);}}
+    renderLabeling();
+  });
+  labelEl('labelAll').addEventListener('click',()=>{labelSelected=new Set(labelRows.map(r=>r.order_id));renderLabeling();});
+  labelEl('labelNone').addEventListener('click',()=>{labelSelected.clear();renderLabeling();});
+  labelEl('labelClose').addEventListener('click',resetLabeling);
+  async function exportLabeling(kind){
+    if(labelBusy||!labelCycle||labelCycle!==state.selectedCycle?.cycle_id||!labelSelected.size)return;
+    labelBusy=true;renderLabeling();
+    try{await downloadEdge('generate-labeling-'+kind,{cycle_id:labelCycle,order_ids:[...labelSelected]},'PRIVE-ETIQUETADO.'+(kind==='pdf'?'pdf':'xlsx'));}
+    catch(e){toast(e.message,true);}finally{labelBusy=false;renderLabeling();}
+  }
+  labelEl('labelPdf').addEventListener('click',()=>exportLabeling('pdf'));
+  labelEl('labelExcel').addEventListener('click',()=>exportLabeling('excel'));
+  els.logoutBtn.addEventListener('click',resetLabeling);
+
   els.cycleDownloadActions.addEventListener('click', event => {
     const btn = event.target.closest('[data-cycle-download]');
     if (!btn || !state.selectedCycle) return;
+    if (btn.dataset.cycleDownload === 'labeling') openLabeling().catch(e => toast(e.message, true));
     if (btn.dataset.cycleDownload === 'xlsx') downloadEdge('generate-order-excel', { cycle_id: state.selectedCycle.cycle_id }, 'PRIVE-PEDIDO-PROVEEDOR.xlsx').catch(e => toast(e.message, true));
     if (btn.dataset.cycleDownload === 'pdf') downloadEdge('generate-order-pdf', { cycle_id: state.selectedCycle.cycle_id }, 'PRIVE-PEDIDO-PROVEEDOR.pdf').catch(e => toast(e.message, true));
   });
