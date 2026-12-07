@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=24.0">
+  <link rel="stylesheet" href="./admin.css?v=25.3.1">
 </head>
 <body>
   <main class="admin-shell">
@@ -68,7 +68,22 @@
         <button class="nav-pill" type="button" data-panel-view="catalog">Catálogo</button>
         <button class="nav-pill" type="button" data-panel-view="users">Distribuidores</button>
         <button class="nav-pill" type="button" data-panel-view="deliveries">Pendientes de entrega</button>
+        <button class="nav-pill" type="button" data-panel-view="analytics">Analíticas</button>
       </nav>
+
+      <section id="analyticsSection" class="panel-section" hidden>
+        <div class="section-heading"><div><p class="eyebrow">INTELIGENCIA COMERCIAL</p><h2>Analíticas PRIVÉ</h2><p class="muted">Pedidos confirmados · Mes de confirmación · Importes estimados, no cobros ni utilidades.</p></div><button id="analyticsRefresh" class="btn btn-ghost" type="button">Actualizar</button></div>
+        <div class="analytics-controls">
+          <label>Desde <input id="analyticsFrom" type="month"></label><label>Hasta <input id="analyticsTo" type="month"></label>
+          <label>Distribuidor <select id="analyticsUser"><option value="">Todos</option></select></label>
+          <label>Categoría <select id="analyticsCategory"><option value="">Todas</option><option value="caballero">Caballero</option><option value="dama">Dama</option><option value="unisex">Unisex</option></select></label>
+          <label>Perfume ($ MXN) <input id="analyticsPrice" type="number" min="0" max="100000" step="0.01" value="250"></label>
+          <label>Muestra ($ MXN) <input id="analyticsSample" type="number" min="0" max="100000" step="0.01" value="50"></label>
+        </div>
+        <p id="analyticsStatus" role="status" class="muted"></p>
+        <div id="analyticsContent"></div>
+        <div class="analytics-controls"><button id="analyticsCsv" class="btn btn-ghost" type="button" disabled>Exportar tabla CSV (Excel)</button><button id="analyticsPrint" class="btn btn-ghost" type="button" disabled>Imprimir / guardar PDF</button></div>
+      </section>
 
       <section id="cyclesSection" class="panel-section">
         <div class="section-heading">
@@ -511,6 +526,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=25.3" defer></script>
+  <script src="./admin.js?v=25.3.1" defer></script>
 </body>
 </html>

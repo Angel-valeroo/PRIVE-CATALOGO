@@ -227,6 +227,7 @@
   }
 
   function showPanelSection(name) {
+    $('#analyticsSection').hidden = name !== 'analytics';
     els.cyclesSection.hidden = name !== 'cycles';
     els.historySection.hidden = name !== 'history';
     els.catalogSection.hidden = name !== 'catalog';
@@ -2120,7 +2121,10 @@
 
   document.querySelectorAll('[data-panel-view]').forEach(button => button.addEventListener('click', async () => {
     const view = button.dataset.panelView;
-    if (view === 'history') {
+    if (view === 'analytics') {
+      showPanelSection('analytics');
+      await loadAnalytics();
+    } else if (view === 'history') {
       showPanelSection('history');
       try { await loadHistory(); } catch (error) { toast(friendlyNetworkError(error).message, true); }
     } else if (view === 'catalog') {
@@ -2137,6 +2141,75 @@
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
+
+
+  // S25 V1.3 · Analytics are fetched only on demand, never embedded in public assets.
+  let analyticsData=null, analyticsGeneration=0, analyticsExport=[];
+  const an=id=>document.getElementById(id);
+  const anMoney=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2});
+  const anNum=n=>Number(n).toLocaleString('es-MX');
+  const anSum=(rows,key)=>rows.reduce((s,r)=>s+Number(r[key]||0),0);
+  const anPrice=id=>Math.max(0,Math.min(100000,Number(an(id).value)||0));
+  function anRank(rows,key,measure='units'){
+    const m=new Map();
+    for(const r of rows){const k=String(r[key]||'Sin dato');m.set(k,(m.get(k)||0)+Number(r[measure]||0));}
+    return [...m].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
+  }
+  function anTable(headers,rows){
+    return '<div class="analytics-table-wrap"><table class="analytics-table"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  }
+  function renderAnalytics(){
+    if(!analyticsData)return;
+    const from=an('analyticsFrom').value,to=an('analyticsTo').value,user=an('analyticsUser').value,category=an('analyticsCategory').value;
+    const valid=r=>(!from||r.month>=from)&&(!to||r.month<=to)&&(!user||r.user_id===user);
+    if(from&&to&&from>to){an('analyticsStatus').textContent='La fecha inicial debe ser anterior a la final.';an('analyticsContent').innerHTML='';an('analyticsCsv').disabled=true;an('analyticsPrint').disabled=true;return;}
+    const rows=analyticsData.rows.filter(r=>valid(r)&&(!category||r.category===category)).map(r=>({...r,product:(r.designer+' · '+r.name)}));
+    const orders=analyticsData.orders.filter(valid),p=anPrice('analyticsPrice'),s=anPrice('analyticsSample');
+    const units=anSum(rows,'units'),samples=anSum(rows,'samples'),orderCount=anSum(orders,'orders');
+    const categories=['caballero','dama','unisex'];
+    const stats=categories.map(c=>[c,anSum(rows.filter(r=>r.category===c),'units')]);
+    const months=[...new Set([...rows.map(r=>r.month),...orders.map(r=>r.month)])].sort();
+    const monthly=months.map(m=>{const rr=rows.filter(r=>r.month===m);const n=anSum(rr,'units'),q=anSum(rr,'samples');return {month:m,n,q,orders:anSum(orders.filter(r=>r.month===m),'orders'),value:n*p+q*s,c:categories.map(c=>anSum(rr.filter(r=>r.category===c),'units'))};});
+    const max=Math.max(1,...monthly.map(r=>r.n));
+    const rank=(title,rr,key='product',measure='units',limit=10)=>'<section class="analytics-card"><h3>'+esc(title)+'</h3>'+anTable(['Nombre','Unidades'],anRank(rr,key,measure).slice(0,limit).map(([k,v])=>[k,anNum(v)]))+'</section>';
+    const growth=monthly.length>1&&monthly[monthly.length-2].n>0?((monthly[monthly.length-1].n/monthly[monthly.length-2].n-1)*100).toFixed(1)+'%':'—';
+    const cards=[['Perfumes',anNum(units)],['Muestras',anNum(samples)],['Pedidos (todas las categorías)',anNum(orderCount)],['Importe estimado',anMoney(units*p+samples*s)],['Perfumes por pedido',!category&&orderCount?(units/orderCount).toFixed(1):'—'],['Variación vs mes anterior mostrado',growth]];
+    an('analyticsContent').innerHTML='<div class="analytics-grid">'+cards.map(([k,v])=>'<article class="metric-card"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></article>').join('')+'</div>'+
+      '<section class="analytics-card"><h3>Ventas por categoría original</h3>'+anTable(['Categoría','Perfumes','Participación'],stats.map(([c,n])=>[c,anNum(n),units?(100*n/units).toFixed(1)+'%':'0%']))+'<p class="muted">Unisex para caballero: '+anNum(anSum(rows.filter(r=>r.category==='unisex'&&r.presentation==='caballero'),'units'))+' · Unisex para dama: '+anNum(anSum(rows.filter(r=>r.category==='unisex'&&r.presentation==='dama'),'units'))+'</p></section>'+
+      '<section class="analytics-card"><h3>Historial mensual</h3><div class="analytics-bars">'+monthly.map(r=>'<div><span>'+esc(r.month)+'</span><div class="analytics-track"><i style="width:'+Math.max(0,Math.min(100,100*r.n/max))+'%"></i></div><strong>'+anNum(r.n)+'</strong></div>').join('')+'</div>'+anTable(['Mes','Caballero','Dama','Unisex','Perfumes','Muestras','Estimado'],monthly.slice().reverse().map(r=>[r.month,...r.c.map(anNum),anNum(r.n),anNum(r.q),anMoney(r.value)]))+'<p class="muted">El mes en curso puede estar incompleto; la variación no compara necesariamente meses cerrados.</p></section>'+
+      '<div class="analytics-ranks">'+rank('Top general',rows)+categories.map(c=>rank('Top '+c,rows.filter(r=>r.category===c))).join('')+rank('Diseñadores',rows,'designer')+rank('Distribuidores',rows,'distributor')+rank('Muestras más solicitadas',rows,'product','samples')+'</div>'+
+      '<section class="analytics-card"><h3>Rendimiento por día de surtido</h3>'+anTable(['Día','Perfumes','Muestras'],[['Lunes',1],['Viernes',5],['Otros',0]].map(([label,d])=>{const rr=rows.filter(r=>d?Number(r.weekday)===d:![1,5].includes(Number(r.weekday)));return [label,anNum(anSum(rr,'units')),anNum(anSum(rr,'samples'))];}))+'</section>';
+    analyticsExport=[['Mes','Caballero','Dama','Unisex','Perfumes','Muestras','Importe estimado MXN'],...monthly.map(r=>[r.month,...r.c,r.n,r.q,r.value])];
+    an('analyticsStatus').textContent=rows.length?'Datos de pedidos confirmados.':'No hay pedidos en este intervalo.';
+    an('analyticsCsv').disabled=false;an('analyticsPrint').disabled=false;
+  }
+  async function loadAnalytics(){
+    const token=++analyticsGeneration;
+    an('analyticsStatus').textContent='Cargando analíticas…';an('analyticsContent').innerHTML='';an('analyticsCsv').disabled=true;an('analyticsPrint').disabled=true;
+    try{
+      await verifyAdminProfile();
+      const data=await rpc('admin_sales_analytics');
+      if(token!==analyticsGeneration||!state.session)return;
+      if(!Array.isArray(data?.rows)||!Array.isArray(data?.orders))throw new Error('Respuesta de analíticas inválida.');
+      analyticsData=data;
+      const select=an('analyticsUser'),old=select.value;
+      select.replaceChildren(new Option('Todos',''));
+      const users=new Map(data.orders.map(r=>[r.user_id,r.distributor]));
+      for(const [id,label] of [...users].sort((a,b)=>a[1].localeCompare(b[1],'es')))select.add(new Option(label,id));
+      select.value=users.has(old)?old:'';
+      renderAnalytics();
+    }catch(e){if(token===analyticsGeneration){analyticsData=null;an('analyticsStatus').textContent=friendlyNetworkError(e).message;}}
+  }
+  for(const id of ['analyticsFrom','analyticsTo','analyticsUser','analyticsCategory','analyticsPrice','analyticsSample'])an(id).addEventListener('input',renderAnalytics);
+  an('analyticsRefresh').addEventListener('click',loadAnalytics);
+  an('analyticsCsv').addEventListener('click',()=>{
+    if(!analyticsData)return;
+    const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const blob=new Blob(['\ufeff'+analyticsExport.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PRIVE-ANALITICAS.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  an('analyticsPrint').addEventListener('click',()=>{if(analyticsData)window.print();});
+  els.logoutBtn.addEventListener('click',()=>{analyticsGeneration++;analyticsData=null;analyticsExport=[];an('analyticsContent').replaceChildren();an('analyticsCsv').disabled=true;an('analyticsPrint').disabled=true;});
 
   els.deliveriesRefreshBtn.addEventListener('click', () => {
     state.deliveryCycles = [];
