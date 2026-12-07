@@ -1429,7 +1429,7 @@
   }
 
   function renderDeliveryCyclePicker() {
-    const cycles = state.deliveryCycles.filter(c => !c.archived_at);
+    const cycles = state.deliveryCycles.filter(c => !c.archived_at).sort(recentCycleFirst);
     if (!cycles.length) {
       els.deliveryCyclePicker.innerHTML = '<div class="empty-state">No hay cortes confirmados disponibles para entregas.</div>';
       els.deliveryWorkspace.hidden = true;
@@ -1437,17 +1437,9 @@
     }
 
     const active = cycles.filter(c => c.activated_at);
-    const inactive = cycles.filter(c => !c.activated_at).slice(0, 12);
+    const inactive = cycles.filter(c => !c.activated_at);
 
     els.deliveryCyclePicker.innerHTML = `
-      ${active.length ? `<div class="delivery-cycle-group"><h3>En seguimiento</h3>${active.map(c => `
-        <article class="delivery-cycle-card ${state.selectedDeliveryCycle?.cycle_id === c.cycle_id ? 'is-selected' : ''}" data-delivery-cycle="${esc(c.cycle_id)}">
-          <div>
-            <strong>${esc(c.cycle_name || 'Corte')}</strong>
-            <small>${Number(c.pending_allocations)||0} pendientes · ${Number(c.delivered_allocations)||0} entregadas</small>
-          </div>
-          <button class="btn btn-primary" type="button" data-delivery-action="open">Abrir</button>
-        </article>`).join('')}</div>` : ''}
       ${inactive.length ? `<div class="delivery-cycle-group"><h3>Cortes listos para iniciar</h3>${inactive.map(c => `
         <article class="delivery-cycle-card" data-delivery-cycle="${esc(c.cycle_id)}">
           <div>
@@ -1455,6 +1447,14 @@
             <small>${Number(c.confirmed_orders)||0} pedidos · ${Number(c.total_perfumes)||0} perfumes · ${Number(c.total_samples)||0} muestras</small>
           </div>
           <button class="btn btn-ghost" type="button" data-delivery-action="activate">Iniciar entregas</button>
+        </article>`).join('')}</div>` : ''}
+      ${active.length ? `<div class="delivery-cycle-group"><h3>En seguimiento</h3>${active.map(c => `
+        <article class="delivery-cycle-card ${state.selectedDeliveryCycle?.cycle_id === c.cycle_id ? 'is-selected' : ''}" data-delivery-cycle="${esc(c.cycle_id)}">
+          <div>
+            <strong>${esc(c.cycle_name || 'Corte')}</strong>
+            <small>${Number(c.pending_allocations)||0} pendientes · ${Number(c.delivered_allocations)||0} entregadas</small>
+          </div>
+          <button class="btn btn-primary" type="button" data-delivery-action="open">Abrir</button>
         </article>`).join('')}</div>` : ''}`;
   }
 
@@ -1730,6 +1730,10 @@
     } finally { setLoading(false); }
   }
 
+  function recentCycleFirst(a, b) {
+    return String(b.order_day || '').localeCompare(String(a.order_day || '')) || (new Date(b.cutoff_at).getTime() - new Date(a.cutoff_at).getTime());
+  }
+
   function orderedCycles() {
     return [...state.cycles].sort((a, b) => new Date(a.cutoff_at) - new Date(b.cutoff_at));
   }
@@ -1777,7 +1781,7 @@
   }
 
   function renderCycles() {
-    const list = state.cycles.filter(cycleMatches);
+    const list = state.cycles.filter(cycleMatches).sort(recentCycleFirst);
     els.cyclesCount.textContent = `${list.length} ${list.length === 1 ? 'corte' : 'cortes'}`;
     const visible = list.slice(0, state.filter === 'all' ? 120 : 40);
     if (!visible.length) {
@@ -1869,7 +1873,7 @@
     setLoading(true, 'Cargando cortes…');
     try {
       state.cycles = await rpc('get_admin_cycles_dashboard');
-      state.cycles.sort((a, b) => new Date(a.order_day) - new Date(b.order_day));
+      state.cycles.sort(recentCycleFirst);
       renderOverview();
       renderCycles();
     } finally { setLoading(false); }

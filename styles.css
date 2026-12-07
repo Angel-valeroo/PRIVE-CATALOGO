@@ -1480,7 +1480,14 @@ body.search-has-query .search-svg{
 }
 
 /* Sprint 4.5 — guardia de memoria móvil para Safari y Android */
-.catalog-load-sentinel{display:none!important}
+.catalog-load-sentinel{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:26px 12px;min-height:110px;color:inherit;text-align:center}
+.catalog-load-sentinel[hidden]{display:none!important}
+.catalog-load-sentinel button{border:1px solid #b99f67;border-radius:999px;background:transparent;color:inherit;padding:10px 20px;cursor:pointer}
+.catalog-load-spinner{display:none;width:24px;height:24px;border:2px solid rgba(185,159,103,.25);border-top-color:#b99f67;border-radius:50%}
+.catalog-load-sentinel.is-loading .catalog-load-spinner{display:block;animation:prive-load-spin .8s linear infinite}
+.catalog-load-sentinel.is-loading button{display:none}
+@keyframes prive-load-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.catalog-load-sentinel.is-loading .catalog-load-spinner{animation:none}}
 @media (hover:none) and (pointer:coarse){
   /* content-visibility provoca repintados y recargas inestables en algunas versiones de WebKit. */
   .perfume-card{

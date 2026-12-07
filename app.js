@@ -14,7 +14,7 @@ const MIN_RECOMMENDATION_SCORE = 62;
 const CORE_DATA_VERSION = "production-bundle-v71-s25";
 const IS_MOBILE_CATALOG = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
 const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 24 : 40;
-const CATALOG_INITIAL_BATCH_SIZE = IS_MOBILE_CATALOG ? 48 : 72;
+const CATALOG_INITIAL_BATCH_SIZE = CATALOG_BATCH_SIZE;
 const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 28 : 180;
 const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 2 : 11;
 const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "650px 0px" : "1200px 0px";
@@ -751,27 +751,39 @@ function disconnectCatalogImages() {
 }
 
 function scheduleCatalogBatch(results, token) {
-  clearTimeout(catalogBatchTimer);
-  const run = deadline => {
-    if (token !== catalogRenderToken || catalogRenderedCount >= results.length) return;
-    const canWork = !deadline || deadline.didTimeout || deadline.timeRemaining() > 5;
-    if (!canWork) {
-      scheduleCatalogBatch(results, token);
-      return;
-    }
-    appendCatalogBatch(results, token, CATALOG_BATCH_SIZE);
+  disconnectCatalogObserver();
+  const sentinel = document.getElementById("catalogLoadSentinel");
+  if (!sentinel || token !== catalogRenderToken || catalogRenderedCount >= results.length) return;
+  let pending = false;
+  const load = () => {
+    if (pending || token !== catalogRenderToken || catalogRenderedCount >= results.length) return;
+    pending = true;
+    disconnectCatalogObserver();
+    sentinel.querySelector("button").disabled = true;
+    sentinel.querySelector(".catalog-load-status").textContent = "Cargando más perfumes…";
+    sentinel.classList.add("is-loading");
+    const run = () => {
+      if (token !== catalogRenderToken) return;
+      if (IS_MOBILE_CATALOG && catalogScrollBusy) {
+        catalogBatchTimer = window.setTimeout(run, 150);
+        return;
+      }
+      releaseFarCatalogImages();
+      appendCatalogBatch(results, token, CATALOG_BATCH_SIZE);
+    };
+    catalogBatchTimer = window.setTimeout(run, 220);
   };
-  if (IS_MOBILE_CATALOG && catalogScrollBusy) {
-    catalogBatchTimer = window.setTimeout(() => run(null), 100);
-  } else if (typeof requestIdleCallback === "function") {
-    requestIdleCallback(run, { timeout: IS_MOBILE_CATALOG ? 280 : 180 });
-  } else {
-    catalogBatchTimer = window.setTimeout(() => run(null), IS_MOBILE_CATALOG ? 40 : 28);
+  sentinel.querySelector("button").onclick = load;
+  if (typeof IntersectionObserver !== "undefined") {
+    catalogObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) load();
+    }, {rootMargin:"0px", threshold:0.01});
+    catalogObserver.observe(sentinel);
   }
 }
 
 function appendCatalogBatch(results, token, requestedSize = CATALOG_BATCH_SIZE) {
-  if (token !== catalogRenderToken || catalogRenderedCount >= results.length) return;
+  if (token !== catalogRenderToken) return;
   const end = Math.min(catalogRenderedCount + requestedSize, results.length);
   const fragment = document.createDocumentFragment();
   for (let index = catalogRenderedCount; index < end; index += 1) {
@@ -790,10 +802,13 @@ function updateCatalogSentinel(total) {
     sentinel = document.createElement("div");
     sentinel.id = "catalogLoadSentinel";
     sentinel.className = "catalog-load-sentinel";
-    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.innerHTML = '<span class="catalog-load-spinner" aria-hidden="true"></span><span class="catalog-load-status" role="status"></span><button type="button">Cargar más perfumes</button>';
     elements.catalog.insertAdjacentElement("afterend", sentinel);
   }
-  sentinel.hidden = true;
+  sentinel.hidden = catalogRenderedCount >= total;
+  sentinel.classList.remove("is-loading");
+  sentinel.querySelector("button").disabled = false;
+  sentinel.querySelector(".catalog-load-status").textContent = `Mostrando ${catalogRenderedCount} de ${total} fragancias`;
   sentinel.dataset.remaining = String(Math.max(0, total - catalogRenderedCount));
 }
 

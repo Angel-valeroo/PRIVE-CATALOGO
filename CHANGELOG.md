@@ -1,3 +1,7 @@
+## S25 V1.3 · Borrador de pruebas
+- Cortes recientes primero; pendientes de iniciar arriba, ordenados por fecha.
+- Carga del catálogo por demanda con indicador y botón alternativo. Tamaño provisional, pendiente de medición en Safari.
+
 ## S25 V1.2 · Carga de imágenes móvil
 - Mantiene la carga de tarjetas visibles durante el desplazamiento; reduce únicamente la precarga fuera de pantalla.
 - Recupera la precarga normal al detener el scroll (250 ms), conserva límite de memoria y evita liberar imágenes en cada descarga.
