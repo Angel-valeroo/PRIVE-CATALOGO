@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const code=source.slice(source.indexOf('const PUBLIC_PROFILE_CACHE_KEY'),source.indexOf('async function loadProductionCatalog()'));
+const storage=new Map();const v1='a'.repeat(32),v2='b'.repeat(32);
+let rows=[],status=200,requests=[],fallbacks=0;
+const context=vm.createContext({PUBLIC_SUPABASE_URL:'https://example.invalid',PUBLIC_SUPABASE_KEY:'fixture',localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},fetchWithTimeout:async(url,o)=>{requests.push(JSON.parse(o.body));return {status,ok:status===200,json:async()=>rows}},loadLegacyPublicCatalogFromSupabase:async()=>{fallbacks++;return [{id:'legacy'}]}});
+vm.runInContext(code,context);const load=()=>vm.runInContext('loadPublicCatalogFromSupabase()',context);
+const row=(id,version,data)=>({id,name:'Perfume',designer:'Marca',category:'Unisex',profile_version:version,profile_status:'enriched',...(data===undefined?{}:{profile_data:data})});
+rows=[row('a',v1,{family:'Amaderada'}),row('b',v1,{family:'Floral'})];let out=await load();assert.equal(out[0].family,'Amaderada');assert.equal(Object.keys(requests.at(-1).p_versions).length,0);console.log('PASS initial live profiles');
+rows=[row('a',v1),row('b',v1)];out=await load();assert.equal(out[1].family,'Floral');assert.equal(requests.at(-1).p_versions.a,v1);console.log('PASS unchanged profiles reused');
+rows=[row('a',v2,{family:'Citrica'}),row('b',v1)];out=await load();assert.equal(out[0].family,'Citrica');assert.equal(out[1].family,'Floral');console.log('PASS edited profile replaces cache');
+rows=[row('a',v2)];out=await load();assert.equal(out.length,1);assert.equal(Object.keys(JSON.parse(storage.values().next().value)).length,1);console.log('PASS removed item pruned');
+rows=[row('a',v1)];out=await load();assert.equal(out[0].id,'legacy');assert.equal(fallbacks,1);console.log('PASS missing/mismatched cache falls back');
+status=404;out=await load();assert.equal(out[0].id,'legacy');console.log('PASS old deployment compatibility');
+status=402;await assert.rejects(load(),/402/);console.log('PASS quota error preserved');

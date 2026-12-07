@@ -2164,7 +2164,10 @@
     const from=an('analyticsFrom').value,to=an('analyticsTo').value,user=an('analyticsUser').value,category=an('analyticsCategory').value;
     const valid=r=>(!from||r.month>=from)&&(!to||r.month<=to)&&(!user||r.user_id===user);
     if(from&&to&&from>to){an('analyticsStatus').textContent='La fecha inicial debe ser anterior a la final.';an('analyticsContent').innerHTML='';an('analyticsCsv').disabled=true;an('analyticsPrint').disabled=true;return;}
-    const rows=analyticsData.rows.filter(r=>valid(r)&&(!category||r.category===category)).map(r=>({...r,product:(r.designer+' · '+r.name)}));
+    const userLabels=new Map(analyticsData.orders.map(r=>[r.user_id,r.distributor]));
+    const labelCounts=new Map();for(const label of userLabels.values())labelCounts.set(label,(labelCounts.get(label)||0)+1);
+    const userLabel=id=>{const label=userLabels.get(id)||'Sin nombre';return labelCounts.get(label)>1?label+' · '+String(id).slice(0,8):label;};
+    const rows=analyticsData.rows.filter(r=>valid(r)&&(!category||r.category===category)).map(r=>({...r,product:(r.designer+' · '+r.name),distributor:userLabel(r.user_id)}));
     const orders=analyticsData.orders.filter(valid),p=anPrice('analyticsPrice'),s=anPrice('analyticsSample');
     const units=anSum(rows,'units'),samples=anSum(rows,'samples'),orderCount=anSum(orders,'orders');
     const categories=['caballero','dama','unisex'];
@@ -2173,11 +2176,22 @@
     const monthly=months.map(m=>{const rr=rows.filter(r=>r.month===m);const n=anSum(rr,'units'),q=anSum(rr,'samples');return {month:m,n,q,orders:anSum(orders.filter(r=>r.month===m),'orders'),value:n*p+q*s,c:categories.map(c=>anSum(rr.filter(r=>r.category===c),'units'))};});
     const max=Math.max(1,...monthly.map(r=>r.n));
     const rank=(title,rr,key='product',measure='units',limit=10)=>'<section class="analytics-card"><h3>'+esc(title)+'</h3>'+anTable(['Nombre','Unidades'],anRank(rr,key,measure).slice(0,limit).map(([k,v])=>[k,anNum(v)]))+'</section>';
-    const growth=monthly.length>1&&monthly[monthly.length-2].n>0?((monthly[monthly.length-1].n/monthly[monthly.length-2].n-1)*100).toFixed(1)+'%':'—';
-    const cards=[['Perfumes',anNum(units)],['Muestras',anNum(samples)],['Pedidos (todas las categorías)',anNum(orderCount)],['Importe estimado',anMoney(units*p+samples*s)],['Perfumes por pedido',!category&&orderCount?(units/orderCount).toFixed(1):'—'],['Variación vs mes anterior mostrado',growth]];
+    const dateParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Monterrey',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const part=k=>dateParts.find(x=>x.type===k)?.value;
+    const currentMonth=part('year')+'-'+part('month'),day=Number(part('day'));
+    const complete=monthly.filter(r=>r.month<currentMonth);
+    const prev=complete.at(-2),last=complete.at(-1);
+    const nextMonth=m=>{const [y,n]=m.split('-').map(Number);return new Date(Date.UTC(y,n,1)).toISOString().slice(0,7);};
+    const growth=prev&&last&&nextMonth(prev.month)===last.month&&prev.n>0?((last.n/prev.n-1)*100).toFixed(1)+'%':'—';
+    const best=complete.slice().sort((a,b)=>b.n-a.n||b.month.localeCompare(a.month))[0];
+    const current=monthly.find(r=>r.month===currentMonth);
+    const days=new Date(Date.UTC(Number(part('year')),Number(part('month')),0)).getUTCDate();
+    const projection=current&&day?Math.round(current.n/day*days):null;
+    const yearly=[...new Set(monthly.map(r=>r.month.slice(0,4)))].sort().map(y=>{const rr=monthly.filter(r=>r.month.startsWith(y));return [y,anNum(anSum(rr,'n')),anNum(anSum(rr,'q')),anMoney(anSum(rr,'value'))];});
+    const cards=[['Perfumes',anNum(units)],['Muestras',anNum(samples)],['Pedidos (todas las categorías)',anNum(orderCount)],['Importe estimado',anMoney(units*p+samples*s)],['Perfumes por pedido',!category&&orderCount?(units/orderCount).toFixed(1):'—'],['Variación últimos meses completos',growth],['Mejor mes completo (filtro actual)',best?best.month+' · '+anNum(best.n):'—'],['Proyección lineal mes actual',projection===null?'—':anNum(projection)+' perfumes']];
     an('analyticsContent').innerHTML='<div class="analytics-grid">'+cards.map(([k,v])=>'<article class="metric-card"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></article>').join('')+'</div>'+
       '<section class="analytics-card"><h3>Ventas por categoría original</h3>'+anTable(['Categoría','Perfumes','Participación'],stats.map(([c,n])=>[c,anNum(n),units?(100*n/units).toFixed(1)+'%':'0%']))+'<p class="muted">Unisex para caballero: '+anNum(anSum(rows.filter(r=>r.category==='unisex'&&r.presentation==='caballero'),'units'))+' · Unisex para dama: '+anNum(anSum(rows.filter(r=>r.category==='unisex'&&r.presentation==='dama'),'units'))+'</p></section>'+
-      '<section class="analytics-card"><h3>Historial mensual</h3><div class="analytics-bars">'+monthly.map(r=>'<div><span>'+esc(r.month)+'</span><div class="analytics-track"><i style="width:'+Math.max(0,Math.min(100,100*r.n/max))+'%"></i></div><strong>'+anNum(r.n)+'</strong></div>').join('')+'</div>'+anTable(['Mes','Caballero','Dama','Unisex','Perfumes','Muestras','Estimado'],monthly.slice().reverse().map(r=>[r.month,...r.c.map(anNum),anNum(r.n),anNum(r.q),anMoney(r.value)]))+'<p class="muted">El mes en curso puede estar incompleto; la variación no compara necesariamente meses cerrados.</p></section>'+
+      '<section class="analytics-card"><h3>Historial mensual</h3><div class="analytics-bars">'+monthly.map(r=>'<div><span>'+esc(r.month)+'</span><div class="analytics-track"><i style="width:'+Math.max(0,Math.min(100,100*r.n/max))+'%"></i></div><strong>'+anNum(r.n)+'</strong></div>').join('')+'</div>'+anTable(['Mes','Caballero','Dama','Unisex','Perfumes','Muestras','Estimado'],monthly.slice().reverse().map(r=>[r.month,...r.c.map(anNum),anNum(r.n),anNum(r.q),anMoney(r.value)]))+'<p class="muted">Variación entre meses completos consecutivos. Proyección lineal orientativa; no garantiza ventas futuras.</p></section>'+ '<section class="analytics-card"><h3>Resumen anual (periodo filtrado)</h3>'+anTable(['Año','Perfumes','Muestras','Estimado'],yearly)+'</section>'+
       '<div class="analytics-ranks">'+rank('Top general',rows)+categories.map(c=>rank('Top '+c,rows.filter(r=>r.category===c))).join('')+rank('Diseñadores',rows,'designer')+rank('Distribuidores',rows,'distributor')+rank('Muestras más solicitadas',rows,'product','samples')+'</div>'+
       '<section class="analytics-card"><h3>Rendimiento por día de surtido</h3>'+anTable(['Día','Perfumes','Muestras'],[['Lunes',1],['Viernes',5],['Otros',0]].map(([label,d])=>{const rr=rows.filter(r=>d?Number(r.weekday)===d:![1,5].includes(Number(r.weekday)));return [label,anNum(anSum(rr,'units')),anNum(anSum(rr,'samples'))];}))+'</section>';
     analyticsExport=[['Mes','Caballero','Dama','Unisex','Perfumes','Muestras','Importe estimado MXN'],...monthly.map(r=>[r.month,...r.c,r.n,r.q,r.value])];
@@ -2186,6 +2200,7 @@
   }
   async function loadAnalytics(){
     const token=++analyticsGeneration;
+    analyticsData=null;analyticsExport=[];
     an('analyticsStatus').textContent='Cargando analíticas…';an('analyticsContent').innerHTML='';an('analyticsCsv').disabled=true;an('analyticsPrint').disabled=true;
     try{
       await verifyAdminProfile();
@@ -2196,7 +2211,8 @@
       const select=an('analyticsUser'),old=select.value;
       select.replaceChildren(new Option('Todos',''));
       const users=new Map(data.orders.map(r=>[r.user_id,r.distributor]));
-      for(const [id,label] of [...users].sort((a,b)=>a[1].localeCompare(b[1],'es')))select.add(new Option(label,id));
+      const counts=new Map();for(const label of users.values())counts.set(label,(counts.get(label)||0)+1);
+      for(const [id,label] of [...users].sort((a,b)=>a[1].localeCompare(b[1],'es')))select.add(new Option(counts.get(label)>1?label+' · '+String(id).slice(0,8):label,id));
       select.value=users.has(old)?old:'';
       renderAnalytics();
     }catch(e){if(token===analyticsGeneration){analyticsData=null;an('analyticsStatus').textContent=friendlyNetworkError(e).message;}}
