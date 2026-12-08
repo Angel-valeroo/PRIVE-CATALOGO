@@ -1620,7 +1620,7 @@
     } finally { setLoading(false); }
   }
 
-  async function openDeliveryCycle(cycleId) {
+  async function openDeliveryCycle(cycleId, { scrollToWorkspace = true } = {}) {
     const cycle = state.deliveryCycles.find(c => c.cycle_id === cycleId);
     if (!cycle) return;
     state.selectedDeliveryCycle = cycle;
@@ -1639,6 +1639,15 @@
       renderDeliveryCyclePicker();
       renderDeliveries();
     } finally { setLoading(false); }
+
+    // Wait until the loading overlay is removed and the new layout is visible.
+    // Keep the current scroll position when refreshing; navigate only on opening a cut.
+    if (scrollToWorkspace) requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (state.selectedDeliveryCycle?.cycle_id !== cycleId ||
+          els.deliveriesSection.hidden || els.deliveryWorkspace.hidden) return;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      els.deliveryWorkspace.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }));
   }
 
   async function activateDeliveryCycle(cycleId) {
@@ -2232,7 +2241,7 @@
   els.deliveriesRefreshBtn.addEventListener('click', () => {
     state.deliveryCycles = [];
     const current = state.selectedDeliveryCycle?.cycle_id;
-    loadDeliveryCycles(true).then(() => current ? openDeliveryCycle(current) : null).catch(error => toast(friendlyNetworkError(error).message, true));
+    loadDeliveryCycles(true).then(() => current ? openDeliveryCycle(current, { scrollToWorkspace: false }) : null).catch(error => toast(friendlyNetworkError(error).message, true));
   });
   els.deliveryCyclePicker.addEventListener('click', event => {
     const btn = event.target.closest('[data-delivery-action]');

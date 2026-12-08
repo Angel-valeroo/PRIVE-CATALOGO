@@ -433,3 +433,6 @@ body::after{
   #analyticsSection .analytics-table-stacked tbody td:last-child .analytics-cell-value{color:#e3cb8c}
 }
 @media print{#analyticsSection table.analytics-table{min-width:0;table-layout:fixed}#analyticsSection .analytics-table td,#analyticsSection .analytics-table th{font-size:9pt;color:#111}}
+
+/* Keep the delivery heading comfortably below the top edge on navigation. */
+#deliveryWorkspace{scroll-margin-top:20px}
