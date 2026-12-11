@@ -1954,6 +1954,11 @@
       </article>`).join('');
   }
 
+  function renderCycleDownloadActions(cycle) {
+    const disabled = Number(cycle.confirmed_orders) <= 0 ? 'disabled' : '';
+    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button><button class="btn btn-ghost" data-cycle-download="labeling" ${disabled}>Etiquetado personalizado</button><button class="btn btn-primary" data-cycle-download="manual-order" type="button">Agregar pedido</button>`;
+  }
+
   async function openCycle(cycle) {
     resetLabeling();
     resetManualOrder();
@@ -1962,8 +1967,7 @@
     showPanelSection('orders');
     els.ordersCycleTitle.textContent = cycle.cycle_name;
     els.ordersCycleMeta.textContent = `${Number(cycle.confirmed_orders)||0} pedidos · ${Number(cycle.total_perfumes)||0} perfumes · ${Number(cycle.total_samples)||0} muestras`;
-    const disabled = Number(cycle.confirmed_orders) <= 0 ? 'disabled' : '';
-    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button><button class="btn btn-ghost" data-cycle-download="labeling" ${disabled}>Etiquetado personalizado</button><button class="btn btn-primary" data-cycle-download="manual-order" type="button">Agregar pedido</button>`;
+    renderCycleDownloadActions(cycle);
     setLoading(true, 'Cargando pedidos…');
     try { renderOrders(await rpc('get_admin_cycle_orders', { p_cycle_id: cycle.cycle_id })); }
     catch (error) { toast(error.message, true); }
@@ -2749,6 +2753,13 @@
     toast(message);
     state.history = [];
     state.cycles = [];
+    state.deliveryCycles = [];
+    state.selectedDeliveryCycle = null;
+    state.selectedDeliveryRecipient = null;
+    state.deliveryItems = [];
+    state.deliverySelection.clear();
+    els.deliveryWorkspace.hidden = true;
+    resetLabeling();
 
     if (state.detailOrigin === 'history') {
       showPanelSection('history');
@@ -2762,6 +2773,7 @@
       showPanelSection('orders');
       els.ordersCycleTitle.textContent = refreshedCycle.cycle_name || 'Pedidos';
       els.ordersCycleMeta.textContent = `${Number(refreshedCycle.confirmed_orders)||0} pedidos · ${Number(refreshedCycle.total_perfumes)||0} perfumes · ${Number(refreshedCycle.total_samples)||0} muestras`;
+      renderCycleDownloadActions(refreshedCycle);
       const orders = await rpc('get_admin_cycle_orders', { p_cycle_id: refreshedCycle.cycle_id });
       renderOrders(orders);
     } else {
