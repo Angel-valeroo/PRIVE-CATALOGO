@@ -1956,13 +1956,14 @@
 
   async function openCycle(cycle) {
     resetLabeling();
+    resetManualOrder();
     state.selectedCycle = cycle;
     state.detailOrigin = 'orders';
     showPanelSection('orders');
     els.ordersCycleTitle.textContent = cycle.cycle_name;
     els.ordersCycleMeta.textContent = `${Number(cycle.confirmed_orders)||0} pedidos · ${Number(cycle.total_perfumes)||0} perfumes · ${Number(cycle.total_samples)||0} muestras`;
     const disabled = Number(cycle.confirmed_orders) <= 0 ? 'disabled' : '';
-    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button><button class="btn btn-ghost" data-cycle-download="labeling" ${disabled}>Etiquetado personalizado</button>`;
+    els.cycleDownloadActions.innerHTML = `<button class="btn btn-primary" data-cycle-download="xlsx" ${disabled}>Excel proveedor</button><button class="btn btn-ghost" data-cycle-download="pdf" ${disabled}>PDF proveedor</button><button class="btn btn-ghost" data-cycle-download="labeling" ${disabled}>Etiquetado personalizado</button><button class="btn btn-primary" data-cycle-download="manual-order" type="button">Agregar pedido</button>`;
     setLoading(true, 'Cargando pedidos…');
     try { renderOrders(await rpc('get_admin_cycle_orders', { p_cycle_id: cycle.cycle_id })); }
     catch (error) { toast(error.message, true); }
@@ -2545,9 +2546,83 @@
   labelEl('labelExcel').addEventListener('click',()=>exportLabeling('excel'));
   els.logoutBtn.addEventListener('click',resetLabeling);
 
+
+  // Administrative capture: never impersonate the distributor or expose a key in the cart.
+  const mo=id=>document.getElementById(id);
+  let manualCycle=null,manualRows=[],manualCatalog=[],manualGeneration=0,manualBusy=false,manualRequest=null;
+  function resetManualOrder(){
+    manualGeneration++;manualCycle=null;manualRows=[];manualCatalog=[];manualRequest=null;
+    mo('manualOrderPanel').hidden=true;mo('manualOrderForm').reset();
+    mo('manualOrderLines').replaceChildren();mo('manualOrderResults').replaceChildren();
+    mo('manualOrderError').textContent='';mo('manualOrderSummary').textContent='';mo('manualOrderSubmit').disabled=true;
+  }
+  function renderManualResults(){
+    const terms=normalizeSearch(mo('manualOrderSearch').value).split(/\s+/).filter(Boolean);
+    if(!terms.length){mo('manualOrderResults').replaceChildren();return;}
+    const found=manualCatalog.filter(p=>terms.every(t=>normalizeSearch([p.name,p.designer,p.code,p.category].join(' ')).includes(t))).slice(0,16);
+    mo('manualOrderResults').innerHTML=found.length?found.map(p=>'<button type="button" class="manual-result" data-manual-add="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(p.designer||'')+' · '+esc(p.category||'')+'</small><span>＋</span></button>').join(''):'<p class="muted">No hay perfumes disponibles con esa búsqueda.</p>';
+  }
+  function updateManualSummary(){
+    const n=manualRows.reduce((s,r)=>s+r.quantity,0),m=manualRows.reduce((s,r)=>s+r.sample_quantity,0);
+    mo('manualOrderSummary').textContent=n+' perfumes · '+m+' muestras';
+    mo('manualOrderSubmit').disabled=manualBusy||!manualRows.length||!mo('manualOrderUser').value||manualRows.some(r=>!Number.isInteger(r.quantity)||r.quantity<1||r.quantity>999||!Number.isInteger(r.sample_quantity)||r.sample_quantity<0||r.sample_quantity>999||(r.unisex&&!r.presentation));
+  }
+  function renderManualLines(){
+    mo('manualOrderLines').innerHTML=manualRows.map((r,i)=>'<article class="manual-line" data-manual-index="'+i+'"><div class="row"><strong>'+esc(r.name)+'</strong><button class="btn btn-ghost" type="button" data-manual-remove>Quitar</button></div><small class="muted">'+esc(r.designer)+'</small>'+(r.unisex?'<label>Presentación<select data-manual-field="presentation" required><option value="">Selecciona</option><option value="caballero" '+(r.presentation==='caballero'?'selected':'')+'>Caballero</option><option value="dama" '+(r.presentation==='dama'?'selected':'')+'>Dama</option></select></label>':'')+'<div class="manual-quantities"><label>Perfumes<input type="number" min="1" max="999" step="1" required data-manual-field="quantity" value="'+r.quantity+'"></label><label>Muestras<input type="number" min="0" max="999" step="1" required data-manual-field="sample_quantity" value="'+r.sample_quantity+'"></label></div><label>Nota / Cliente<input data-manual-field="customer_note" maxlength="500" value="'+esc(r.customer_note)+'" placeholder="Opcional"></label></article>').join('');
+    updateManualSummary();
+  }
+  async function openManualOrder(){
+    if(manualBusy)return;resetManualOrder();const cycle=state.selectedCycle;if(!cycle)return;
+    const gen=manualGeneration;manualCycle=cycle.cycle_id;setLoading(true,'Cargando cuentas y perfumes…');
+    try{
+      const [users,perfumes]=await Promise.all([edgeFunction('admin-users',{action:'list'}),rpc('admin_get_catalog_perfumes')]);
+      if(gen!==manualGeneration||state.selectedCycle?.cycle_id!==manualCycle)return;
+      const active=(users?.data||[]).filter(u=>u.status==='active');
+      manualCatalog=(Array.isArray(perfumes)?perfumes:[]).filter(p=>p.active&&p.availability_status==='available'&&p.code);
+      const sel=mo('manualOrderUser');sel.replaceChildren(new Option('Selecciona una cuenta',''));
+      for(const u of active.sort((a,b)=>String(a.alias||a.full_name).localeCompare(String(b.alias||b.full_name),'es'))){
+        sel.add(new Option((u.alias||u.full_name||'Usuario')+(u.role==='admin'?' · Admin':'')+(u.alias&&u.full_name?' · '+u.full_name:''),u.id));
+      }
+      mo('manualOrderCycle').textContent=cycle.cycle_name||'Corte seleccionado';mo('manualOrderPanel').hidden=false;updateManualSummary();mo('manualOrderPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    }finally{setLoading(false);}
+  }
+  mo('manualOrderClose').addEventListener('click',()=>{if(!manualBusy)resetManualOrder()});
+  mo('manualOrderUser').addEventListener('change',()=>{manualRequest=null;updateManualSummary()});
+  mo('manualOrderSearch').addEventListener('input',renderManualResults);
+  mo('manualOrderResults').addEventListener('click',e=>{
+    if(manualBusy)return;const id=e.target.closest('[data-manual-add]')?.dataset.manualAdd;
+    const p=manualCatalog.find(x=>x.id===id);if(!p||manualRows.length>=200)return;
+    manualRequest=null;manualRows.push({perfume_id:p.id,name:p.name,designer:p.designer||'',unisex:String(p.category).toLowerCase()==='unisex',presentation:null,quantity:1,sample_quantity:0,customer_note:''});
+    mo('manualOrderSearch').value='';renderManualResults();renderManualLines();
+  });
+  mo('manualOrderLines').addEventListener('input',e=>{
+    if(manualBusy)return;const r=manualRows[Number(e.target.closest('[data-manual-index]')?.dataset.manualIndex)],field=e.target.dataset.manualField;if(!r||!field)return;
+    manualRequest=null;r[field]=['quantity','sample_quantity'].includes(field)?e.target.valueAsNumber:e.target.value;updateManualSummary();
+  });
+  mo('manualOrderLines').addEventListener('click',e=>{
+    if(manualBusy||!e.target.closest('[data-manual-remove]'))return;
+    manualRequest=null;manualRows.splice(Number(e.target.closest('[data-manual-index]').dataset.manualIndex),1);renderManualLines();
+  });
+  mo('manualOrderForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(manualBusy||!manualCycle||state.selectedCycle?.cycle_id!==manualCycle||mo('manualOrderSubmit').disabled)return;
+    const sel=mo('manualOrderUser'),user=sel.value,cycle=manualCycle;
+    if(!window.confirm('¿Confirmar para '+sel.selectedOptions[0].textContent+' en '+mo('manualOrderCycle').textContent+'? Si ya hay un pedido confirmado, se agregarán estas líneas.'))return;
+    manualRequest=manualRequest||crypto.randomUUID();manualBusy=true;updateManualSummary();mo('manualOrderError').textContent='';
+    for(const el of mo('manualOrderForm').querySelectorAll('input,select,button'))el.disabled=true;
+    setLoading(true,'Guardando pedido…');
+    let saved=false;
+    try{
+      const result=await rpc('admin_add_order_items',{p_cycle_id:cycle,p_user_id:user,p_request_id:manualRequest,p_items:manualRows.map(({perfume_id,quantity,sample_quantity,presentation,customer_note})=>({perfume_id,quantity,sample_quantity,presentation,customer_note}))});
+      saved=true;resetManualOrder();state.deliveryCycles=[];await refreshAfterOrderAdminAction('Pedido guardado correctamente.');
+    }catch(error){if(saved){toast('Pedido guardado. Actualiza el corte para ver los cambios.',true);}else{mo('manualOrderError').textContent=friendlyNetworkError(error).message;}}
+    finally{manualBusy=false;setLoading(false);for(const el of mo('manualOrderForm').querySelectorAll('input,select,button'))el.disabled=false;updateManualSummary();}
+  });
+  els.logoutBtn.addEventListener('click',resetManualOrder);
+
   els.cycleDownloadActions.addEventListener('click', event => {
     const btn = event.target.closest('[data-cycle-download]');
     if (!btn || !state.selectedCycle) return;
+    if (btn.dataset.cycleDownload === 'manual-order') openManualOrder().catch(e => toast(friendlyNetworkError(e).message,true));
     if (btn.dataset.cycleDownload === 'labeling') openLabeling().catch(e => toast(e.message, true));
     if (btn.dataset.cycleDownload === 'xlsx') downloadEdge('generate-order-excel', { cycle_id: state.selectedCycle.cycle_id }, 'PRIVE-PEDIDO-PROVEEDOR.xlsx').catch(e => toast(e.message, true));
     if (btn.dataset.cycleDownload === 'pdf') downloadEdge('generate-order-pdf', { cycle_id: state.selectedCycle.cycle_id }, 'PRIVE-PEDIDO-PROVEEDOR.pdf').catch(e => toast(e.message, true));
@@ -2654,7 +2729,7 @@
     try {
       const cycles = await rpc('admin_get_order_move_cycles', { p_order_id: state.selectedOrder });
       if (!Array.isArray(cycles) || !cycles.length) {
-        els.orderMoveCycleSelect.innerHTML = '<option value="">No hay otro corte abierto disponible</option>';
+        els.orderMoveCycleSelect.innerHTML = '<option value="">No hay otro corte disponible</option>';
         els.confirmOrderMoveBtn.disabled = true;
         return;
       }
@@ -2662,7 +2737,7 @@
       els.confirmOrderMoveBtn.disabled = false;
       els.orderMoveCycleSelect.innerHTML = `
         <option value="">Selecciona el corte destino</option>
-        ${cycles.map(cycle => `<option value="${esc(cycle.cycle_id)}">${esc(cycle.cycle_name || 'Corte')} · ${esc(formatDate(cycle.order_day))} · cierra ${esc(formatDateTime(cycle.cutoff_at))}</option>`).join('')}
+        ${cycles.map(cycle => `<option value="${esc(cycle.cycle_id)}">${esc(cycle.cycle_name || 'Corte')} · ${esc(formatDate(cycle.order_day))} · ${new Date(cycle.cutoff_at).getTime()<Date.now()?'Cerrado':'Abierto'} · ${esc(formatDateTime(cycle.cutoff_at))}</option>`).join('')}
       `;
     } catch (error) {
       els.orderMoveError.textContent = friendlyNetworkError(error).message;

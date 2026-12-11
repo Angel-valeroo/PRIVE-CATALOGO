@@ -47,8 +47,7 @@ begin
     )
   order by oc.cutoff_at asc;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_move_order(p_order_id uuid, p_cycle_id uuid, p_reason text DEFAULT NULL::text)
  RETURNS TABLE(order_id uuid, old_cycle_id uuid, old_cycle_name text, new_cycle_id uuid, new_cycle_name text)
@@ -164,4 +163,4 @@ begin
   return query
   select p_order_id, v_old_cycle_id, v_old_cycle_name, p_cycle_id, v_new_cycle_name;
 end;
-$function$
+$function$;

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=25.3.6">
+  <link rel="stylesheet" href="./admin.css?v=26.1">
 </head>
 <body>
   <main class="admin-shell">
@@ -273,6 +273,17 @@
           </div>
         </div>
         <div id="cycleDownloadActions" class="action-row"></div>
+        <section id="manualOrderPanel" class="analytics-card" hidden>
+          <div class="section-heading"><div><h3>Agregar pedido</h3><p class="muted" id="manualOrderCycle"></p></div><button id="manualOrderClose" class="btn btn-ghost" type="button">Cerrar</button></div>
+          <form id="manualOrderForm" class="manual-order-form">
+            <label>Cuenta<select id="manualOrderUser" required><option value="">Selecciona una cuenta</option></select></label>
+            <label>Buscar perfume<input id="manualOrderSearch" type="search" placeholder="Nombre, diseñador o clave" autocomplete="off"></label>
+            <div id="manualOrderResults" class="manual-order-results"></div>
+            <div id="manualOrderLines"></div><p id="manualOrderSummary" class="muted" role="status"></p>
+            <p id="manualOrderError" class="form-error" role="alert"></p>
+            <button id="manualOrderSubmit" class="btn btn-primary" type="submit" disabled>Confirmar pedido</button>
+          </form>
+        </section>
         <section id="labelingPanel" class="analytics-card" hidden>
           <h3>Etiquetado personalizado</h3><p class="muted">Selecciona los pedidos a incluir. No modifica los pedidos originales ni las entregas.</p>
           <div class="action-row"><button id="labelAll" class="btn btn-ghost" type="button">Todos</button><button id="labelNone" class="btn btn-ghost" type="button">Ninguno</button><button id="labelClose" class="btn btn-ghost" type="button">Cerrar</button></div>
@@ -532,6 +543,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=25.3.6" defer></script>
+  <script src="./admin.js?v=26.1" defer></script>
 </body>
 </html>

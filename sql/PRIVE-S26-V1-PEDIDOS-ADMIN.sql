@@ -49,8 +49,7 @@ begin
     )
   order by oc.order_day desc, oc.cutoff_at desc;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.admin_move_order(p_order_id uuid, p_cycle_id uuid, p_reason text DEFAULT NULL::text)
  RETURNS TABLE(order_id uuid, old_cycle_id uuid, old_cycle_name text, new_cycle_id uuid, new_cycle_name text)
@@ -169,8 +168,7 @@ begin
   return query
   select p_order_id, v_old_cycle_id, v_old_cycle_name, p_cycle_id, v_new_cycle_name;
 end;
-$function$
-
+$function$;
 
 create or replace function public.admin_add_order_items(p_cycle_id uuid,p_user_id uuid,p_items jsonb,p_request_id uuid)
 returns table(order_id uuid,folio text,added_perfumes bigint,added_samples bigint)
