@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const WEBP_WORKER_URL = new URL('./vendor/webp/worker.mjs?v=27.1', document.currentScript?.src || location.href);
   const CONFIG_KEY = 'prive-admin-supabase-config-v1';
   const DEFAULT_CONFIG = Object.freeze({
     url: 'https://uqjrotqqquorsagwiara.supabase.co',
@@ -925,6 +926,60 @@
     return blob;
   }
 
+  async function encodeWebpFallback(ctx, width, height) {
+    // Safari may decode WebP without providing native canvas WebP encoding.
+    // The self-hosted codec receives only the cleaned canvas pixels, not a remote upload.
+    const readPixels = () => new Uint8Array(ctx.getImageData(0, 0, width, height).data.buffer);
+    if (typeof Worker === 'function') {
+      try {
+        const bytes = await new Promise((resolve, reject) => {
+          let worker, timer;
+          const finish = (error, result) => {
+            clearTimeout(timer);
+            worker?.terminate();
+            if (error) reject(error); else resolve(result);
+          };
+          try {
+            worker = new Worker(WEBP_WORKER_URL, { type: 'module' });
+            worker.onmessage = ({ data }) => data?.bytes
+              ? finish(null, data.bytes) : finish(new Error(data?.error || 'No se pudo codificar WebP.'));
+            worker.onerror = event => { event.preventDefault(); finish(new Error(event.message || 'No se pudo iniciar el codificador WebP.')); };
+            worker.onmessageerror = () => finish(new Error('El codificador WebP no devolvió datos válidos.'));
+            timer = setTimeout(() => finish(new Error('Tiempo de conversión WebP agotado.')), 30000);
+            const pixels = readPixels();
+            worker.postMessage({ pixels: pixels.buffer, width, height }, [pixels.buffer]);
+          } catch (error) { finish(error); }
+        });
+        return await requireWebpBlob(new Blob([bytes], { type: 'image/webp' }));
+      } catch (error) {
+        // If the device cannot create a module worker, try the same codec directly.
+        console.warn('PRIVÉ: codificador WebP en worker no disponible; usando modo directo.', error);
+      }
+    }
+    const { encodeRgba } = await import('./vendor/webp/encoder.mjs?v=27.1');
+    const bytes = await encodeRgba(readPixels(), width, height);
+    return requireWebpBlob(new Blob([bytes], { type: 'image/webp' }));
+  }
+
+  async function encodeCanvasWebp(canvas, ctx, width, height, fallback = encodeWebpFallback) {
+    try {
+      const native = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('El codificador nativo no respondió.')), 15000);
+        try {
+          canvas.toBlob(result => { clearTimeout(timer); resolve(result); }, 'image/webp', 0.97);
+        } catch (error) { clearTimeout(timer); reject(error); }
+      });
+      return await requireWebpBlob(native);
+    } catch (_) {
+      try {
+        return await requireWebpBlob(await fallback(ctx, width, height));
+      } catch (error) {
+        console.error('PRIVÉ: no se pudo convertir la imagen mediante el codificador alternativo.', error);
+        throw new Error('No se pudo preparar la imagen en WebP. Comprueba tu conexión e inténtalo otra vez. No se guardó una imagen incorrecta.');
+      }
+    }
+  }
+
   async function convertImageToWebp(blob) {
     if (!blob || !String(blob.type || '').startsWith('image/')) throw new Error('El portapapeles no contiene una imagen válida.');
     if (blob.size > 16 * 1024 * 1024) throw new Error('La imagen original es demasiado grande. Usa una imagen menor a 16 MB.');
@@ -957,10 +1012,7 @@
     // elimina únicamente el fondo conectado al borde y descontamina el fringe.
     clearConnectedLightBackground(ctx, width, height);
 
-    const webp = await new Promise((resolve, reject) => {
-      canvas.toBlob(result => result ? resolve(result) : reject(new Error('No se pudo convertir la imagen a WEBP.')), 'image/webp', 0.97);
-    });
-    return requireWebpBlob(webp);
+    return encodeCanvasWebp(canvas, ctx, width, height);
   }
 
   async function setPendingPerfumeImage(blob, sourceLabel = 'pegada', sourceType = 'manual') {

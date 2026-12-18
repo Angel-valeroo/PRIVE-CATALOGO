@@ -1,0 +1,3 @@
+# WebP fallback — PRIVÉ S27 V1.1
+
+The codec and Emscripten glue are from the locally installed, Apache-2.0 licensed `playwright-core@1.62.1` package (`lib/webp_codec.wasm`, `lib/coreBundle.js`, `lib/webp_codec.LICENSE`). The glue is extracted as a browser ES module; the Node-only filesystem loader is removed because WASM bytes are supplied explicitly. See `LICENSE.txt` for the bundled libwebp/Emscripten third-party notices. The wrapper and worker are PRIVÉ integration code. Only the encoder is invoked; conversion remains on the user's device. This is a pinned, self-hosted dependency, fetched only if the native canvas encoder fails. No image data is sent to this dependency's authors or any external conversion service.

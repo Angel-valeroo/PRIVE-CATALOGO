@@ -10,6 +10,8 @@ cp distribuidores.html distributors.css distributors.js dist/
 cp data/distributors.json dist/data/
 cp -R assets/distributors/. dist/assets/distributors/
 cp admin/index.html admin/admin.css admin/admin.js dist/admin/
+mkdir -p dist/admin/vendor/webp
+cp -R admin/vendor/webp/. dist/admin/vendor/webp/
 cp portal/index.html portal/portal.css portal/portal.js dist/portal/
 cp top/index.html top/top.css top/top.js dist/top/
 cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/

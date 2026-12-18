@@ -1,3 +1,10 @@
+## S27 V1.1 · Codificación WebP compatible con Safari (pruebas, 2026-12-18)
+- Corrige el error reportado al importar un perfume desde Fragrantica en iPhone: el canvas devuelve un formato distinto a WebP cuando no puede codificarlo de forma nativa.
+- Conserva la validación MIME y RIFF/WEBP de S27; cuando falla el codificador nativo, convierte los píxeles RGBA ya preparados a WebP con libwebp WebAssembly local. Usa un worker bajo demanda, con modo directo de respaldo.
+- Se mantienen calidad 97, transparencia, escalado y limpieza de fondo, Storage versionado, altas y edición. El codec se carga solo ante fallo de la conversión nativa y no envía imágenes a servicios externos.
+- Alcance exclusivo de la preparación de imágenes en el administrador y su build de prueba. Sin cambios SQL, pedidos, cuentas, cortes ni imágenes existentes.
+- Pendiente prueba física desde iPhone antes de desplegar en main.
+
 ## S27 V1 · Compatibilidad de imágenes y conexión (pruebas, 2026-12-17)
 - Base de producción S26 V1.1, commit `2492ba3`.
 - 547 imágenes WebP verificadas contra sus 547 originales AVIF; estos se mantienen como respaldo. No se cambia `image_url` en Supabase.
