@@ -574,7 +574,9 @@
   }
 
   async function decodeImageSource(blob) {
-    if ('createImageBitmap' in window) return await createImageBitmap(blob);
+    if ('createImageBitmap' in window) {
+      try { return await createImageBitmap(blob); } catch (_) { /* Safari puede necesitar el decodificador de img. */ }
+    }
     const url = URL.createObjectURL(blob);
     try {
       const img = new Image();
@@ -910,6 +912,19 @@
     return true;
   }
 
+  async function requireWebpBlob(blob) {
+    // Canvas puede entregar PNG si el navegador no admite codificar WebP.
+    // No se permite guardarlo con extensión o MIME WebP falsos.
+    if (!blob || blob.type.toLowerCase() !== 'image/webp' || blob.size < 12) {
+      throw new Error('Tu navegador no generó una imagen WebP válida. Intenta desde un navegador actualizado.');
+    }
+    const signature = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const riff = String.fromCharCode(...signature.slice(0, 4));
+    const webp = String.fromCharCode(...signature.slice(8, 12));
+    if (riff !== 'RIFF' || webp !== 'WEBP') throw new Error('La imagen no tiene un formato WebP válido.');
+    return blob;
+  }
+
   async function convertImageToWebp(blob) {
     if (!blob || !String(blob.type || '').startsWith('image/')) throw new Error('El portapapeles no contiene una imagen válida.');
     if (blob.size > 16 * 1024 * 1024) throw new Error('La imagen original es demasiado grande. Usa una imagen menor a 16 MB.');
@@ -945,7 +960,7 @@
     const webp = await new Promise((resolve, reject) => {
       canvas.toBlob(result => result ? resolve(result) : reject(new Error('No se pudo convertir la imagen a WEBP.')), 'image/webp', 0.97);
     });
-    return webp;
+    return requireWebpBlob(webp);
   }
 
   async function setPendingPerfumeImage(blob, sourceLabel = 'pegada', sourceType = 'manual') {
@@ -970,6 +985,7 @@
 
   async function uploadPerfumeImage(blob, codeValue, { upsert = false } = {}) {
     if (!blob) return null;
+    await requireWebpBlob(blob);
     const code = normalizePerfumeCode(codeValue);
     if (!code) throw new Error('Falta la clave privada para nombrar la imagen.');
     if (!(await ensureSession())) throw new Error('Tu sesión expiró.');

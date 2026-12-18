@@ -2,7 +2,7 @@
 set -euo pipefail
 # Preview only. Never copy catalog source data, SQL, credentials, or historic exports.
 mkdir -p dist/assets dist/admin dist/portal dist/top dist/nuevos
-cp index.html app.js styles.css core-adapter.js access-gate.js access-gate.css trust-center.js trust-center.css site.webmanifest dist/
+cp index.html app.js image-resilience.js styles.css core-adapter.js access-gate.js access-gate.css trust-center.js trust-center.css site.webmanifest dist/
 cp assets/*.* dist/assets/
 # Public authorized distributor directory and its public profile photos only.
 mkdir -p dist/data dist/assets/distributors
@@ -16,5 +16,9 @@ cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
 printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 printf '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n' > dist/_headers
 
-# Legacy images live on the existing official public host; do not duplicate the keyed archive.
+# Preview uses the new WebP candidates locally; AVIF and uncopied images fall back to the existing public host.
+find IMAGES -name "*.webp" -type f | while IFS= read -r file; do
+  mkdir -p "dist/$(dirname "$file")"
+  cp "$file" "dist/$file"
+done
 printf '/IMAGES/* https://www.perfumeriaprive.com/IMAGES/:splat 302\n' > dist/_redirects

@@ -1,3 +1,12 @@
+## S27 V1 · Compatibilidad de imágenes y conexión (pruebas, 2026-12-17)
+- Base de producción S26 V1.1, commit `2492ba3`.
+- 547 imágenes WebP verificadas contra sus 547 originales AVIF; estos se mantienen como respaldo. No se cambia `image_url` en Supabase.
+- WebP preferido para rutas históricas PRIVÉ; AVIF de respaldo si falla. URLs externas y de Storage conservadas.
+- Reintentos progresivos de lectura del catálogo público (20, 30 y 40 segundos), incluyendo la recepción del JSON; reintento manual repetible y reintentos de imágenes visibles. No se altera la fuente autoritativa, la caché de perfiles ni las reglas de negocio.
+- Altas y edición: conserva la conversión automática a WebP de archivos, portapapeles y Fragrantica, verificando MIME y firma RIFF/WEBP antes de subir a Storage. Mantiene la URL versionada y la caché larga.
+- Vista de pruebas Netlify con WebP locales. Sin cambios de SQL, cuentas, cortes, pedidos, reportes, ni lógica administrativa ajena a imágenes.
+- Pendiente: validación visual y de conectividad en el equipo originalmente afectado antes de publicar en producción.
+
 ## S25 V1.3 · Borrador de pruebas
 - Cortes recientes primero; pendientes de iniciar arriba, ordenados por fecha.
 - Carga del catálogo por demanda con indicador y botón alternativo. Tamaño provisional, pendiente de medición en Safari.

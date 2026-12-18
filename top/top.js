@@ -35,9 +35,10 @@ function render(){
     card.href=`/?entry=catalog#perfume=${encodeURIComponent(row.perfume_id)}`;
     card.innerHTML=`
       <span class="top-rank">${row.rank}</span>
-      <span class="top-image">${resolveImageUrl(row.image_url)?`<img src="${resolveImageUrl(row.image_url)}" alt="" loading="lazy" decoding="async">`:""}</span>
+      <span class="top-image">${resolveImageUrl(row.image_url)?`<img alt="" loading="lazy" decoding="async">`:""}</span>
       <span class="top-copy"><small>${row.designer||"PRIVÉ"}</small><strong>${row.perfume_name||""}</strong><em>${row.category||""}</em></span>
       <span class="top-arrow" aria-hidden="true">→</span>`;
+    if (row.image_url) window.PriveImages.bind(card.querySelector(".top-image img"), row.image_url);
     grid.appendChild(card);
   });
 }

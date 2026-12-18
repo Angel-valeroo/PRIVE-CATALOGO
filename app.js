@@ -9,7 +9,7 @@ const state = {
 const IMAGE_BASE_PATH = "IMAGES";
 const PUBLIC_SUPABASE_URL = "https://uqjrotqqquorsagwiara.supabase.co";
 const PUBLIC_SUPABASE_KEY = "sb_publishable_KV6_5XskGXe8mCg-6vfkiA_vNMKDZNP";
-const IMAGE_EXTENSIONS = ["avif", "webp", "jpg", "jpeg", "png"];
+const IMAGE_EXTENSIONS = ["webp", "avif", "jpg", "jpeg", "png"];
 const MIN_RECOMMENDATION_SCORE = 62;
 const CORE_DATA_VERSION = "production-bundle-v71-s25";
 const IS_MOBILE_CATALOG = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.matchMedia("(pointer: coarse)").matches;
@@ -304,8 +304,14 @@ function filteredPerfumes() {
     });
 }
 function loadImage(image, fallback, monogram, perfume, onSettled = null) {
-  let extensionIndex = 0;
-  let remoteTried = false;
+  const candidates = window.PriveImages.candidates(perfume.image_url || perfume.imageUrl);
+  if (perfume.code) {
+    for (const ext of IMAGE_EXTENSIONS) {
+      const path = `${IMAGE_BASE_PATH}/${encodeURIComponent(perfume.category)}/${encodeURIComponent(perfume.code)}.${ext}`;
+      for (const url of window.PriveImages.candidates(path)) if (!candidates.includes(url)) candidates.push(url);
+    }
+  }
+  let candidateIndex = 0;
   const requestId = `${perfume.id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   image.dataset.requestId = requestId;
   monogram.textContent = initials(perfume.designer);
@@ -318,20 +324,22 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
   const isCurrentRequest = () => image.dataset.requestId === requestId;
   let settled = false;
   let loadTimeout = 0;
+  const clearAttemptTimer = () => clearTimeout(loadTimeout);
   const settle = success => {
     if (settled) return;
     settled = true;
-    clearTimeout(loadTimeout);
-    if (image !== elements.detailImage && isCurrentRequest()) image._cancelCatalogLoad = null;
+    clearAttemptTimer();
+    if (isCurrentRequest()) image._cancelCatalogLoad = null;
     if (typeof onSettled === "function") onSettled(success);
   };
   const revealCurrentImage = async () => {
-    if (!isCurrentRequest()) return;
+    if (!isCurrentRequest() || settled) return;
+    clearAttemptTimer();
     // En tarjetas evitamos decodificaciones masivas simultáneas. Safari puede
     // recargar la pestaña cuando muchas imágenes se decodifican al hacer scroll rápido.
     if (image === elements.detailImage) {
       try { if (typeof image.decode === "function") await image.decode(); } catch (_) { /* onload ya confirmó el recurso */ }
-      if (!isCurrentRequest()) return;
+      if (!isCurrentRequest() || settled) return;
     }
     image.classList.remove("is-loading");
     fallback.hidden = true;
@@ -352,15 +360,10 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
     }
   };
   const tryNextExtension = () => {
-    if (!isCurrentRequest()) return;
-    if (!remoteTried && perfume.image_url) {
-      remoteTried = true;
-      image.src = perfume.image_url;
-      return;
-    }
-    if (!perfume.code || extensionIndex >= IMAGE_EXTENSIONS.length) {
-      image.onload = null;
-      image.onerror = null;
+    if (!isCurrentRequest() || settled) return;
+    clearAttemptTimer();
+    if (candidateIndex >= candidates.length) {
+      image.onload = image.onerror = null;
       image.removeAttribute("src");
       image.hidden = true;
       image.classList.remove("is-loading");
@@ -368,23 +371,20 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
       settle(false);
       return;
     }
-    const extension = IMAGE_EXTENSIONS[extensionIndex++];
-    image.src = `${IMAGE_BASE_PATH}/${encodeURIComponent(perfume.category)}/${encodeURIComponent(perfume.code)}.${extension}`;
+    image.src = candidates[candidateIndex++];
+    // A slow resource must not hold the queue forever or prevent trying its fallback.
+    loadTimeout = window.setTimeout(tryNextExtension, 20000);
   };
-
   image.onload = revealCurrentImage;
   image.onerror = tryNextExtension;
-  if (image !== elements.detailImage) {
-    image._cancelCatalogLoad = () => {
-      if (!isCurrentRequest() || settled) return;
-      image.onload = image.onerror = null;
-      image.removeAttribute("src");
-      image.hidden = true;
-      fallback.hidden = false;
-      settle(false);
-    };
-    loadTimeout = window.setTimeout(() => image._cancelCatalogLoad?.(), 12000);
-  }
+  image._cancelCatalogLoad = () => {
+    if (!isCurrentRequest() || settled) return;
+    image.onload = image.onerror = null;
+    image.removeAttribute("src");
+    image.hidden = true;
+    fallback.hidden = false;
+    settle(false);
+  };
   tryNextExtension();
 }
 function unloadCatalogImage(image) {
@@ -453,7 +453,17 @@ function pumpCatalogImageQueue() {
       success => {
         catalogImageQueued.delete(image);
         image.dataset.loadState = success ? "loaded" : "failed";
-        if (!success) { image.dataset.loaded = "false"; image.dataset.failedAt = String(Date.now()); }
+        if (!success) {
+          image.dataset.loaded = "false";
+          image.dataset.failedAt = String(Date.now());
+          const failures = Number(image.dataset.loadFailures || 0) + 1;
+          image.dataset.loadFailures = String(failures);
+          if (failures <= 2 && generation === catalogImageGeneration) {
+            window.setTimeout(() => {
+              if (image.isConnected && generation === catalogImageGeneration && imageDistanceFromViewport(image) < 650) queueCatalogImage(image);
+            }, failures * 5000 + 100);
+          }
+        } else image.dataset.loadFailures = "0";
         if (generation === catalogImageGeneration) {
           catalogImageActiveLoads = Math.max(0, catalogImageActiveLoads - 1);
           if (success && !catalogScrollBusy && !catalogPruning) releaseFarCatalogImages();
@@ -466,7 +476,7 @@ function pumpCatalogImageQueue() {
 
 function queueCatalogImage(image) {
   if (!image || image.dataset.loadState === "loaded" || image.dataset.loadState === "loading" || image.dataset.loadState === "queued" || catalogImageQueued.has(image)) return;
-  if (image.dataset.loadState === "failed" && Date.now() - Number(image.dataset.failedAt || 0) < 30000) return;
+  if (image.dataset.loadState === "failed" && Date.now() - Number(image.dataset.failedAt || 0) < Math.min(30000, Number(image.dataset.loadFailures || 1) * 5000)) return;
   const card = image.closest(".perfume-card");
   const perfumeId = card?.dataset.perfumeId;
   const perfume = state.perfumes.find(item => item.id === perfumeId);
@@ -653,6 +663,7 @@ function resetDetailRenderState() {
   cancelAnimationFrame(detailLayoutFrame);
   const image = elements.detailImage;
   if (image) {
+    image._cancelCatalogLoad?.();
     image.dataset.requestId = "";
     image.onload = null;
     image.onerror = null;
@@ -715,6 +726,7 @@ function openPerfume(perfume, updateHash = true, options = {}) {
 }
 function closePerfume(updateHash = true, options = {}) {
   detailOpenSequence += 1;
+  elements.detailImage?._cancelCatalogLoad?.();
   clearTimeout(detailCueTimer);
   state.selectedPerfume = null;
   elements.dialog.classList.remove("detail-resetting-scroll", "detail-switching");
@@ -1673,13 +1685,16 @@ function publicIdentity(value) {
     .trim();
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000, readJson = false) {
   if (typeof AbortController === "undefined") return fetch(url, options);
 
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    if (!readJson || !response.ok) return response;
+    const rows = await response.json();
+    return { ok: response.ok, status: response.status, json: async () => rows };
   } finally {
     window.clearTimeout(timer);
   }
@@ -1704,13 +1719,13 @@ async function loadStaticPublicProfiles() {
   }
 }
 
-async function loadLegacyPublicCatalogFromSupabase() {
+async function loadLegacyPublicCatalogFromSupabase(timeoutMs = 25000) {
   const response = await fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_catalog`, {
     method: "POST",
     headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
     body: "{}"
-  }, 10000);
-  if (!response.ok) throw new Error(`Supabase catálogo público respondió ${response.status}.`);
+  }, timeoutMs, true);
+  if (!response.ok) throw Object.assign(new Error(`Supabase catálogo público respondió ${response.status}.`), { status: response.status });
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("La respuesta del catálogo público no es válida.");
   return rows.map(row => {
@@ -1736,7 +1751,7 @@ function validPublicProfileEntry(entry) {
   return entry && typeof entry.version === "string" && /^[a-f0-9]{32}$/.test(entry.version) &&
     entry.data && typeof entry.data === "object" && !Array.isArray(entry.data);
 }
-async function loadPublicCatalogFromSupabase() {
+async function loadPublicCatalogFromSupabase(timeoutMs = 25000) {
   const cache = readPublicProfileCache();
   const versions = Object.create(null);
   for (const [id, entry] of Object.entries(cache)) {
@@ -1746,10 +1761,10 @@ async function loadPublicCatalogFromSupabase() {
     method: "POST",
     headers: { apikey: PUBLIC_SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ p_versions: versions })
-  }, 10000);
+  }, timeoutMs, true);
   // Older deployments remain compatible; never silently substitute stale static profiles.
-  if (response.status === 404 || response.status === 400) return loadLegacyPublicCatalogFromSupabase();
-  if (!response.ok) throw new Error(`Supabase catálogo versionado respondió ${response.status}.`);
+  if (response.status === 404 || response.status === 400) return loadLegacyPublicCatalogFromSupabase(timeoutMs);
+  if (!response.ok) throw Object.assign(new Error(`Supabase catálogo versionado respondió ${response.status}.`), { status: response.status });
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new Error("Respuesta de catálogo versionado inválida.");
   const nextCache = Object.create(null);
@@ -1760,7 +1775,7 @@ async function loadPublicCatalogFromSupabase() {
       : cache[row.id];
     if (!validPublicProfileEntry(entry) || entry.version !== row.profile_version) {
       try { localStorage.removeItem(PUBLIC_PROFILE_CACHE_KEY); } catch (_) {}
-      return loadLegacyPublicCatalogFromSupabase();
+      return loadLegacyPublicCatalogFromSupabase(timeoutMs);
     }
     nextCache[row.id] = entry;
     perfumes.push({ ...entry.data, id: row.id, database_id: row.id,
@@ -1773,25 +1788,21 @@ async function loadPublicCatalogFromSupabase() {
 }
 
 async function loadProductionCatalog() {
-  // S17: Supabase sigue siendo la fuente única. Se permite un segundo intento
-  // corto para absorber fallos transitorios de DNS/red móvil sin colgar la UI.
-  let firstError = null;
-  try {
-    const perfumes = await loadPublicCatalogFromSupabase();
-    return { perfumes, source: "supabase" };
-  } catch (error) {
-    firstError = error;
-    console.warn("PRIVÉ: primer intento de catálogo falló; reintentando.", error);
-  }
-
-  await wait(900);
-
-  try {
-    const perfumes = await loadPublicCatalogFromSupabase();
-    return { perfumes, source: "supabase-retry" };
-  } catch (error) {
-    error.cause = firstError;
-    throw error;
+  // Supabase remains authoritative. Tolerate slow mobile links without serving stale data.
+  const timeouts = [20000, 30000, 40000];
+  let firstError;
+  for (let attempt = 0; attempt < timeouts.length; attempt++) {
+    try {
+      const perfumes = await loadPublicCatalogFromSupabase(timeouts[attempt]);
+      return { perfumes, source: attempt ? "supabase-retry" : "supabase" };
+    } catch (error) {
+      firstError ||= error;
+      const permanent = error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status);
+      if (permanent || attempt === timeouts.length - 1) { if (error !== firstError) error.cause = firstError; throw error; }
+      const loading = elements.catalog.querySelector('.catalog-loading');
+      if (loading) loading.textContent = `La conexión está tardando. Reintentando (${attempt + 2}/${timeouts.length})…`;
+      await wait(attempt === 0 ? 1000 : 2200);
+    }
   }
 }
 
@@ -1920,7 +1931,7 @@ function renderPublicBanners() {
         <button type="button" class="prive-banner-cta">${slide.action} <span aria-hidden="true">→</span></button>
       </div>
       <div class="prive-banner-product">
-        ${slide.image ? `<img src="${slide.image}" alt="${slide.name} de ${slide.designer}" loading="lazy" decoding="async">` : ""}
+        ${slide.image ? `<img alt="${slide.name} de ${slide.designer}" loading="lazy" decoding="async">` : ""}
         <div><small>${slide.designer}</small><strong>${slide.name}</strong></div>
       </div>`;
     article.querySelector(".prive-banner-cta")?.addEventListener("click", () => {
@@ -1935,6 +1946,7 @@ function renderPublicBanners() {
       }
       document.querySelector(slide.target)?.scrollIntoView({ behavior:"smooth", block:"start" });
     });
+    if (slide.image) window.PriveImages.bind(article.querySelector(".prive-banner-product img"), slide.image);
     elements.bannerTrack.appendChild(article);
 
     const dot = document.createElement("button");
@@ -1966,10 +1978,11 @@ function renderTopSales() {
     card.className = `top-sales-card top-sales-card--rank-${row.rank}`;
     card.innerHTML = `
       <span class="top-sales-rank">${row.rank}</span>
-      <span class="top-sales-image">${row.image_url ? `<img src="${row.image_url}" alt="" loading="lazy" decoding="async">` : ""}</span>
+      <span class="top-sales-image">${row.image_url ? `<img alt="" loading="lazy" decoding="async">` : ""}</span>
       <span class="top-sales-copy"><small>${row.designer}</small><strong>${row.perfume_name}</strong><em>${row.category}</em></span>
       <span class="top-sales-open" aria-hidden="true">→</span>`;
     card.addEventListener("click", () => perfume && openPerfume(perfume, true));
+    if (row.image_url) window.PriveImages.bind(card.querySelector(".top-sales-image img"), row.image_url);
     elements.topSalesGrid.appendChild(card);
   });
 }
@@ -2068,7 +2081,7 @@ async function init(){
         button.textContent = "Reintentar conexión";
         console.error(retryError);
       }
-    }, { once: true });
+    });
     console.error(error);
   }
 }

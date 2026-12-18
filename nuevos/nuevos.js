@@ -37,9 +37,10 @@ function render(){
     const img=resolveImageUrl(row.image_url);
     card.innerHTML=`
       <span class="new-card-mark">NUEVO</span>
-      <span class="new-image">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`:"<i>PRIVÉ</i>"}</span>
+      <span class="new-image">${img?`<img alt="" loading="lazy" decoding="async">`:"<i>PRIVÉ</i>"}</span>
       <span class="new-copy"><small>${esc(row.designer||"PRIVÉ")}</small><strong>${esc(row.perfume_name||"")}</strong><em>${esc(row.category||"")}</em></span>
       <span class="new-arrow" aria-hidden="true">→</span>`;
+    if (row.image_url) window.PriveImages.bind(card.querySelector(".new-image img"), row.image_url);
     grid.appendChild(card);
   });
 }

@@ -415,7 +415,7 @@
       return `
         <article class="perfume-card ${outOfStock ? 'is-out-of-stock' : ''}">
           <div class="perfume-image-wrap">
-            ${image ? `<img class="perfume-image" src="${esc(image)}" alt="${esc(item.name)}" loading="lazy" decoding="async" onerror="this.classList.add('is-missing')">` : `<img class="perfume-image is-missing" alt="">`}
+            ${image ? `<img class="perfume-image" alt="${esc(item.name)}" loading="lazy" decoding="async">` : `<img class="perfume-image is-missing" alt="">`}
             <span class="image-fallback">PRIVÉ</span>
           </div>
           <div class="perfume-copy">
@@ -428,6 +428,9 @@
           </div>
         </article>`;
     }).join('');
+    [...els.catalogGrid.querySelectorAll('.perfume-card')].forEach((card, index) => {
+      if (visible[index]?.image_url) window.PriveImages.bind(card.querySelector('.perfume-image'), visible[index].image_url, img => img.classList.add('is-missing'));
+    });
   }
 
   function renderOrderUI() {

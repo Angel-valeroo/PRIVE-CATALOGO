@@ -190,7 +190,9 @@
       if (previous) activeSources.delete(previous);
 
       img.dataset.src = item.src;
-      img.src = item.src;
+      const original = item.src;
+      img.onerror = () => { img.onerror = null; img.src = original; };
+      img.src = original.replace(/\.avif$/i, '.webp');
       img.title = item.alt;
       activeSources.add(item.src);
 
