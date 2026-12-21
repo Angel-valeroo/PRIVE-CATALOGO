@@ -1,3 +1,9 @@
+## S29 V2.1 · Ajustes móviles e imágenes completas (pruebas, 2026-12-20)
+- Inicio y demás pantallas del administrador limitados al ancho del dispositivo; carruseles con desplazamiento horizontal independiente y barra inferior fija.
+- Botellas completas, centradas y sin recorte en Más vendidos, Lo nuevo, catálogo, banner y pedido; se conserva la proporción de origen.
+- Fondo neutro común; solo las etiquetas de categoría se distinguen: Caballero azul, Dama rosa y Unisex verde.
+- Sin cambios de lógica, datos, permisos, SQL, catálogo público ni interfaz exclusiva de distribuidores. Despliegue de pruebas, pendiente validación en iPhone.
+
 ## S29 V2 · Interfaz premium por pantallas (pruebas, 2026-12-20)
 - Nuevo diseño de Inicio de la cuenta dual: búsqueda operativa, tarjetas de perfumes con imagen real y botón +, colores cálidos por categoría, banner y carruseles de top mensual/novedades con datos existentes. Los resultados de búsqueda ocultan descubrimiento para evitar ruido.
 - Mi pedido, historial, detalle, editor de perfume, revisión y confirmación se muestran como páginas independientes; se conserva la barra inferior. Acciones de edición, duplicación, eliminación, cantidades, muestras y notas mantienen su lógica existente.

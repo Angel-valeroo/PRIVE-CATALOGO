@@ -20,5 +20,5 @@ assert.match(css,/\.s29-admin-order :is\(\.cart-sheet,\.history-sheet,\.modal-la
 assert.match(css,/\.s29-admin:has\(\.admin-modal:not\(\[hidden\]\)\) #appView>section/);
 assert.match(css,/\.s29-admin \.admin-modal:not\(\[hidden\]\)\{position:static!important/);
 assert.match(source,/get_public_monthly_bestsellers/);assert.match(source,/get_public_monthly_arrivals/);
-assert.match(read('portal/index.html'),/premium-pages.css\?v=29.3/);
+assert.match(read('portal/index.html'),/premium-pages.css\?v=29.4/);
 console.log('PASS V2: admin cart is independent page; distributors retain prior overlay; admin forms, real discovery and styles');

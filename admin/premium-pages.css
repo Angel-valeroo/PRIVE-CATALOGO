@@ -22,34 +22,40 @@
 .s29-admin-order #orderCycleLabel{font-size:16px;color:#f7e9cd}
 .s29-admin-order #orderCutoffLabel{font-size:12px;color:#d0bd9c}
 .s29-admin-order .order-state-badge{font-size:11px!important;letter-spacing:.02em}
-.p29-discovery{display:grid;gap:18px;margin-bottom:22px}
-.p29-editorial{position:relative;isolation:isolate;overflow:hidden;min-height:175px;display:grid;grid-template-columns:minmax(0,1fr) 43%;align-items:center;gap:8px;text-align:left;padding:19px 16px;border:1px solid #876443;border-radius:20px;color:#f9ebd3;background:radial-gradient(ellipse at 82% 58%,#aa82546e,transparent 46%),linear-gradient(120deg,#35251c,#846545 56%,#211915);cursor:pointer}
+.p29-discovery{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;width:100%;max-width:100%;gap:18px;margin-bottom:22px}
+.p29-editorial{position:relative;isolation:isolate;overflow:hidden;min-height:175px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,43%);width:100%;max-width:100%;min-width:0;align-items:center;gap:8px;text-align:left;padding:19px 16px;border:1px solid #876443;border-radius:20px;color:#f9ebd3;background:radial-gradient(ellipse at 82% 58%,#aa82546e,transparent 46%),linear-gradient(120deg,#35251c,#846545 56%,#211915);cursor:pointer}
 .p29-editorial:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,#fbe4bb24 47%,transparent 68%);transform:translateX(-100%);animation:p29-shine 5s ease 1s 2}
 .p29-editorial-copy{display:grid;gap:7px;min-width:0}
 .p29-editorial-copy small{font-size:10px;color:#f4db9c;letter-spacing:.12em;font-weight:800}
 .p29-editorial-copy strong{font:600 clamp(27px,6vw,35px)/1.05 "Playfair Display",Georgia,serif}
 .p29-editorial-copy>span{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .p29-editorial-action{font-weight:800;color:#ffe3a5;margin-top:3px}
-.p29-editorial img{width:100%;max-height:165px;object-fit:contain;filter:drop-shadow(0 12px 15px #0008)}
+.p29-editorial img{display:block;width:100%;min-width:0;max-width:100%;height:150px;max-height:165px;object-fit:contain;object-position:center;filter:drop-shadow(0 8px 10px #0008)}
 .p29-rail-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px}
 .p29-rail-title h2,.p29-catalog-title{font:600 clamp(23px,5.7vw,30px)/1.15 "Playfair Display",Georgia,serif;margin:0;color:#f9f2e8}
 .p29-rail-title>span{font-size:11px;color:var(--p29-secondary);text-align:right}
-.p29-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(122px,40%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.p29-rail-section{min-width:0;width:100%;max-width:100%}
+.p29-rail{display:flex;align-items:stretch;min-width:0;width:100%;max-width:100%;gap:10px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:0 0 4px}
 .p29-rail>p{color:var(--p29-secondary);font-size:13px}
-.p29-rail-card{position:relative;min-width:0;min-height:151px;padding:0;border:1px solid #594638;border-radius:15px;overflow:hidden;background:#221c19;color:#f6eddd;text-align:left;scroll-snap-align:start;cursor:pointer}
-.p29-rail-stage{display:grid;place-items:center;position:relative;height:111px;background:radial-gradient(ellipse at 50% 37%,#b5936470,transparent 76%),linear-gradient(145deg,#5f4532,#1b1613);overflow:hidden}
-.p29-rail-stage img{width:100%;height:100%;object-fit:contain;padding:10px;filter:drop-shadow(0 7px 8px #0008)}
+.p29-rail-card{position:relative;display:flex;flex-direction:column;flex:0 0 clamp(130px,40%,175px);min-width:0;min-height:0;padding:0;border:1px solid #594638;border-radius:15px;overflow:hidden;background:#221c19;color:#f6eddd;text-align:left;scroll-snap-align:start;cursor:pointer}
+.p29-rail-stage{display:block;position:relative;width:100%;height:clamp(142px,40vw,190px);flex:none;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#6b5b4660,transparent 76%),linear-gradient(145deg,#312c27,#1b1918)}
+.p29-rail-stage img{position:absolute;display:block;inset:23px 10px 10px;width:calc(100% - 20px);height:calc(100% - 33px);min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:0;margin:0;filter:drop-shadow(0 5px 7px #0008)}
 .p29-rail-tag{position:absolute;top:6px;left:7px;z-index:1;color:#241b10;background:#ebcd8c;border-radius:6px;font-size:11px;font-weight:850;padding:4px 6px}
-.p29-rail-card strong{display:block;font-size:12px;line-height:1.25;padding:9px 31px 9px 8px;overflow-wrap:anywhere}
+.p29-rail-card strong{display:block;min-width:0;width:100%;flex:1;font-size:12px;line-height:1.25;padding:9px 35px 13px 8px;overflow-wrap:anywhere}
 .p29-rail-add{position:absolute;right:7px;bottom:7px;display:grid;place-items:center;width:25px;height:25px;background:#ebcd8c;color:#22190e;border-radius:7px;font-size:21px}
 .s29-admin-order .catalog-summary{margin:8px 0 11px;gap:10px}
 .s29-admin-order .catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
 .s29-admin-order .p29-perfume-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;background:linear-gradient(150deg,#29221d,#1c1918);border:1px solid #594a3e;border-radius:16px;box-shadow:0 7px 16px #0004}
-.s29-admin-order .p29-product-stage{position:relative;min-height:0;width:100%;height:auto;aspect-ratio:1/1.03;background:radial-gradient(ellipse at 50% 35%,#b68d6269,transparent 72%),linear-gradient(145deg,#5b4131,#261c16);border:0;border-radius:0}
-.s29-admin-order .p29-tone-rose .p29-product-stage{background:radial-gradient(ellipse at 45% 35%,#e5bcb367,transparent 72%),linear-gradient(145deg,#8e6b63,#3a2828)}
-.s29-admin-order .p29-tone-olive .p29-product-stage{background:radial-gradient(ellipse at 45% 35%,#a2a37b68,transparent 72%),linear-gradient(145deg,#424b38,#1f2d25)}
-.s29-admin-order .p29-product-stage .perfume-image{width:100%;height:100%;object-fit:contain;padding:15px 10px;filter:drop-shadow(0 12px 12px #0008)}
-.p29-product-category{position:absolute;top:8px;left:8px;border:1px solid #ead2a738;border-radius:6px;background:#15110e87;color:#f7eada;padding:4px 6px;font-size:11px;font-weight:650;z-index:1}
+/* One neutral stage for every category; images are positioned independently of grid sizing. */
+.s29-admin-order .p29-product-stage{display:block;position:relative;flex:none;min-width:0;min-height:0;width:100%;max-width:100%;height:auto;aspect-ratio:1/1.12;background:radial-gradient(ellipse at 50% 40%,#6b5b4660,transparent 76%),linear-gradient(145deg,#312c27,#1b1918);border:0;border-radius:0;overflow:hidden}
+.s29-admin-order .p29-product-stage .perfume-image{position:absolute;inset:29px 10px 12px;display:block;width:calc(100% - 20px);height:calc(100% - 41px);min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:0;margin:0;transform:none;filter:drop-shadow(0 5px 8px #0008)}
+.s29-admin-order .p29-product-stage .perfume-image.is-missing{display:none}
+.s29-admin-order .p29-product-stage .image-fallback{position:absolute;inset:0;align-content:center;text-align:center}
+.s29-admin-order .p29-perfume-card:hover .perfume-image{transform:none}
+.p29-product-category{position:absolute;top:8px;left:8px;border:1px solid #a49a885c;border-radius:7px;background:#25221f;color:#f3eadb;padding:4px 7px;font-size:11px;font-weight:750;z-index:1}
+.p29-tone-amber .p29-product-category{background:#263645;color:#c6e3ff;border-color:#5e7c9b}
+.p29-tone-rose .p29-product-category{background:#4b2f3b;color:#ffd5e3;border-color:#986178}
+.p29-tone-olive .p29-product-category{background:#354137;color:#d6ead2;border-color:#6b8970}
 .p29-product-info{display:flex;align-items:end;gap:7px;padding:11px 9px 12px;margin-top:auto}
 .p29-product-name{flex:1;min-width:0}
 .p29-product-name>small{display:block;color:#c5b5a4;font-size:10px;line-height:1.3;font-weight:700}
@@ -107,7 +113,7 @@
 .s29-admin-order .item-editor-form .primary-btn{min-height:55px;border-radius:14px;background:linear-gradient(135deg,#f6dda2,#cba45f);color:#21170c;font-weight:800}
 @keyframes p29-shine{0%,30%{transform:translateX(-100%)}90%,100%{transform:translateX(100%)}}
 @keyframes p29-page{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:700px){.s29-admin-order .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.p29-rail{grid-auto-columns:minmax(145px,19%)}.p29-editorial{min-height:215px;grid-template-columns:1fr 30%}.p29-editorial img{max-height:200px}.s29-admin-order .p29-cart-line{padding:19px}.s29-admin-order .cart-items{grid-template-columns:repeat(2,minmax(0,1fr))}.p29-product-name h2{font-size:15px!important}}
+@media(min-width:700px){.s29-admin-order .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.p29-rail-card{flex-basis:clamp(145px,19%,190px)}.p29-editorial{min-height:215px;grid-template-columns:minmax(0,1fr) minmax(0,30%)}.p29-editorial img{height:190px;max-height:200px}.s29-admin-order .p29-cart-line{padding:19px}.s29-admin-order .cart-items{grid-template-columns:repeat(2,minmax(0,1fr))}.p29-product-name h2{font-size:15px!important}}
 /* Administrative account and back-office redesigned to the same warm luxury aesthetic. */
 .s29-admin .s29-hero{background:linear-gradient(90deg,#211810 0%,#2c2117eb 38%,transparent 100%),url("../assets/prive-editorial-home.webp") right center/cover no-repeat;border-color:#896843}
 .s29-admin .s29-profile{padding:23px 17px;border-color:#977647;background:radial-gradient(ellipse at 105% 0,#b78e4755,transparent 60%),#28221d;margin:0 0 13px}
@@ -163,3 +169,22 @@
 .s29-admin-order .history-line-totals b{font-size:23px;color:#f6d392}
 .s29-admin-order .cart-empty{background:#2b221b;border-color:#705439;border-radius:18px;padding:24px}
 .s29-admin-order .p29-add:focus-visible,.s29-admin-order .p29-rail-card:focus-visible{outline:2px solid #f3d49a;outline-offset:2px}
+
+/* S29 V2.1 — a single viewport. Horizontal scrolling belongs to intentional rails/tables. */
+html:has(body.s29-admin-order),html:has(body.s29-admin){width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+body.s29-admin-order,body.s29-admin{width:100%;max-width:100%;min-width:0;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+.s29-admin-order .portal-shell,.s29-admin .admin-shell{min-width:0;max-width:100%}
+.s29-admin-order :is(.app-view,.catalog-toolbar,.catalog-grid,.cart-sheet,.history-sheet,.modal-layer,.cart-items,.p29-cart-product,.order-overview,.welcome-row),.s29-admin :is(#appView,.panel-section,.overview-grid,.s29-tiles,.s29-discovery,.s29-product-rail,.admin-modal,.table-wrap,.analytics-table-wrap){min-width:0;max-width:100%}
+.s29-admin-order :is(.cart-sheet,.history-sheet,.modal-layer){box-sizing:border-box}
+.s29-admin-order :is(.s29-order-topbar,.p29-editorial,.p29-rail-section,.p29-rail,.p29-discovery){width:100%;min-width:0;max-width:100%}
+.s29-admin-order .p29-rail,.s29-admin .s29-product-rail{overscroll-behavior-x:contain}
+.s29-admin-order .s29-dock,.s29-admin .s29-dock{position:fixed;left:0;right:0;bottom:0;width:min(100%,650px);max-width:100%;margin-inline:auto;transform:none;box-sizing:border-box;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));grid-template-columns:repeat(5,minmax(0,1fr))}
+.s29-admin-order .s29-tab,.s29-admin .s29-tab{min-width:0;max-width:100%;white-space:nowrap}
+.s29-admin-order .p29-cart-photo{position:relative;display:block}
+.s29-admin-order .p29-cart-photo img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);padding:0;object-fit:contain;object-position:center}
+.s29-admin .s29-product-img{display:block;position:relative}
+.s29-admin .s29-product-img img{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);padding:0;object-fit:contain;object-position:center}
+.s29-admin-order .p29-editorial-copy{max-width:100%;overflow-wrap:anywhere}
+.s29-admin-order .p29-rail-title>*{min-width:0}
+.s29-admin-order .catalog-summary{flex-wrap:wrap}
+@media(max-width:359px){.s29-admin-order .p29-rail-card{flex-basis:128px}.s29-admin-order .p29-product-stage .perfume-image{inset:27px 7px 8px;width:calc(100% - 14px);height:calc(100% - 35px)}.s29-admin-order .s29-tab,.s29-admin .s29-tab{font-size:10px!important}}
