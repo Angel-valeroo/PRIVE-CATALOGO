@@ -84,3 +84,18 @@
 .s29-admin #deliveriesSection .delivery-recipient-card{border-radius:20px;box-shadow:0 8px 22px #0002}
 .s29-admin #deliveriesSection .delivery-recipient-card.delivery-status-complete .delivery-recipient-mark{color:#79e3a9}
 .s29-admin #deliveriesSection .delivery-status-badge{font-size:12px}
+/* S29 V1.1: personal ordering is the primary task, independent of general cuts. */
+.s29-personal-order{margin:15px 0 24px;padding:18px;border:1px solid #997b46;border-radius:20px;background:radial-gradient(ellipse at 100% 0,#654a2040,transparent 55%),linear-gradient(135deg,#2b241b,#18191d);box-shadow:0 12px 30px #0004}
+.s29-personal-head{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.s29-personal-icon{width:52px;height:52px;display:grid;place-items:center;border:1px solid #b99b5a66;border-radius:16px;background:#e5c78321;color:#f4db9d;flex-shrink:0}
+.s29-personal-head h2{font:600 26px/1.2 "Playfair Display",Georgia,serif;margin:0 0 5px;color:#fff3d6}
+.s29-personal-head p{font-size:13px;line-height:1.4;color:#d5cbbb;margin:0}
+.s29-personal-actions{display:grid;grid-template-columns:1fr;gap:9px}
+.s29-personal-actions a{display:flex;justify-content:center;align-items:center;gap:9px;min-height:51px;padding:10px 13px;border-radius:13px;text-align:center;text-decoration:none;font-size:15px;font-weight:800;transition:transform .15s,filter .15s}
+.s29-personal-actions a:active{transform:scale(.98)}
+.s29-personal-primary{color:#20180d;background:linear-gradient(130deg,#f5dfa5,#d4ac60);border:1px solid #f4dba0;box-shadow:0 5px 18px #d4ac6025}
+.s29-personal-secondary{color:#f4db9d;background:#16171c;border:1px solid #7b643d}
+.s29-personal-actions .s29-icon{width:22px;height:22px}
+.s29-general-title{margin-bottom:8px}
+.s29-product-add{display:block;font-size:12px;color:#f4db9d;font-weight:800;padding:8px 3px 1px;border-top:1px solid #4a3e2a;margin-top:6px}
+@media(min-width:520px){.s29-personal-actions{grid-template-columns:1fr 1fr}}

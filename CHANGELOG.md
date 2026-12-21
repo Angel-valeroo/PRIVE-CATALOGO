@@ -1,3 +1,9 @@
+## S29 V1.1 · Mi pedido desde Inicio (pruebas, 2026-12-20)
+- Acción principal de Inicio: Mi pedido, con accesos directos a agregar perfumes y abrir el carrito de la propia cuenta.
+- Los perfumes de Más vendidos y Lo nuevo abren el editor existente de pedidos; no agregan unidades automáticamente. La gestión administrativa del catálogo permanece en su propia pestaña.
+- Menú y Cuenta incluyen Mi pedido. Pestaña de cortes generales se llama Cortes. El portal ofrece Volver a Inicio solo a administradores.
+- Navegación entre admin y portal utilizando sesión compartida; los enlaces se procesan después de verificar rol y cargar pedido/catálogo. Sin cambios de reglas, datos, SQL, ni diseño de distribuidores o catálogo público.
+
 ## S29 V1 · Experiencia app administrativa (pruebas, 2026-12-20)
 - Primera fase aprobada conceptualmente: exclusivamente el administrador. Portal de distribuidores y catálogo público conservan su interfaz anterior.
 - Inicio independiente con bienvenida del perfil real, resumen del próximo corte, accesos con iconos y navegación inferior fija (Inicio, Pedidos, Entregas, Catálogo, Cuenta).

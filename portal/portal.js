@@ -533,6 +533,7 @@
     els.welcomeTitle.textContent = `Hola, ${name}`;
     els.welcomeMeta.textContent = `${displayRole(state.profile?.role)} · Catálogo operativo PRIVÉ`;
     els.accountStatus.textContent = state.profile?.status === 'active' ? 'Activa' : String(state.profile?.status || '—');
+    if (state.profile?.role === 'admin' && els.adminPanelLink) els.adminPanelLink.textContent = 'Volver a Inicio';
   }
 
   async function validateStoredSession() {
@@ -555,9 +556,28 @@
       await loadProfile();
       showApp();
       await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]);
+      openAdminOrderEntry();
     } catch (error) {
       clearSession(); state.session = null; showLogin(error.message || 'No fue posible restaurar la sesión.');
     } finally { setLoading(false); }
+  }
+
+  // S29 V1.1: the admin home links to existing personal-order flows.
+  // No product is added automatically; the existing editor/confirmation rules still apply.
+  function openAdminOrderEntry() {
+    if (state.profile?.role !== 'admin') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('entrada') !== 'pedido') return;
+    const perfumeId = url.searchParams.get('perfume');
+    const view = url.searchParams.get('vista');
+    ['entrada','perfume','vista'].forEach(key => url.searchParams.delete(key));
+    window.history.replaceState(window.history.state, '', url.href);
+    if (perfumeId) {
+      const perfume = state.perfumes.find(item => String(item.id) === perfumeId);
+      if (perfume) openEditorForPerfume(perfume);
+      else toast('Este perfume ya no está disponible en el catálogo.', true);
+    } else if (view === 'carrito') openCart();
+    else els.searchInput.scrollIntoView({block:'start', behavior:'auto'});
   }
 
   function openCart() {
@@ -853,6 +873,7 @@
       await loadProfile();
       showApp();
       await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]);
+      openAdminOrderEntry();
       els.passwordInput.value = '';
     } catch (error) {
       clearSession(); state.session = null;

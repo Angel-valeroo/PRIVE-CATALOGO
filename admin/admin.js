@@ -2338,13 +2338,13 @@
       }
       const name = document.createElement('strong'); name.textContent = row.perfume_name || 'Perfume';
       const designer = document.createElement('small'); designer.textContent = row.designer || 'PRIVÉ';
-      button.append(imageWrap, name, designer);
+      const action = document.createElement('span'); action.className = 's29-product-add'; action.textContent = '+ Mi pedido';
+      button.append(imageWrap, name, designer, action);
+      button.setAttribute('aria-label', 'Agregar ' + (row.perfume_name || 'perfume') + ' a mi pedido');
       button.addEventListener('click', () => {
-        els.catalogAdminSearchInput.value = [row.designer, row.perfume_name].filter(Boolean).join(' ');
-        state.catalogFilter = 'all';
-        els.catalogAvailabilityFilters.querySelectorAll('[data-catalog-filter]').forEach(node => node.classList.toggle('is-active', node.dataset.catalogFilter === 'all'));
-        els.catalogAdminSearchInput.dispatchEvent(new Event('input'));
-        document.querySelector('.s29-dock [data-panel-view="catalog"]').click();
+        const params = new URLSearchParams({entrada:'pedido'});
+        if (row.perfume_id) params.set('perfume', row.perfume_id);
+        window.location.assign('../portal/?' + params.toString());
       });
       target.append(button);
     });

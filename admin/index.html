@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/operational-ui.css?v=28.1">
   <link rel="stylesheet" href="./admin.css?v=28.1">
-  <link rel="stylesheet" href="./app-shell.css?v=29.0">
+  <link rel="stylesheet" href="./app-shell.css?v=29.1">
 </head>
 <body class="prive-operational prive-admin s29-admin">
   <main class="admin-shell">
@@ -51,6 +51,14 @@
         <div class="s29-hero">
           <div><p class="s29-kicker">ADMINISTRACIÓN</p><h1 id="appGreeting">Bienvenido a PRIVÉ</h1><p>Panel administrativo</p></div>
         </div>
+        <section class="s29-personal-order" aria-labelledby="personalOrderTitle">
+          <div class="s29-personal-head"><span class="s29-personal-icon"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 8V6a4 4 0 0 1 8 0v2"/></svg></span><div><h2 id="personalOrderTitle">Mi pedido</h2><p>Perfumes, muestras y clientes de tu propia cuenta</p></div></div>
+          <div class="s29-personal-actions">
+            <a class="s29-personal-primary" href="../portal/?entrada=pedido"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Agregar perfumes</span></a>
+            <a class="s29-personal-secondary" href="../portal/?entrada=pedido&amp;vista=carrito"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 8V6a4 4 0 0 1 8 0v2"/></svg><span>Ver mi pedido</span></a>
+          </div>
+        </section>
+        <h2 class="s29-section-title s29-general-title">Operación general</h2>
         <section id="overview" class="overview-grid s29-overview" aria-label="Próximo corte y pedidos confirmados">
           <button type="button" class="metric-card metric-card-accent s29-next" data-panel-view="cycles">
             <span class="s29-metric-icon"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span><span>Próximo corte</span><strong id="nextCycleName">—</strong><small id="nextCycleCutoff">—</small><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
@@ -85,13 +93,13 @@
         <div class="s29-list">
           <button type="button" class="s29-menu-row" data-panel-view="analytics" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/></svg><span>Estadísticas</span></button>
           <button type="button" class="s29-menu-row" data-panel-view="history" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l3 2"/></svg><span>Historial de pedidos</span></button>
-          <a class="s29-menu-row" href="../portal/"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg><span>Mi pedido y portal</span></a>
+          <a class="s29-menu-row" href="../portal/?entrada=pedido&amp;vista=carrito"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg><span>Mi pedido</span></a>
           <button id="logoutBtn" class="s29-menu-row s29-signout" type="button" hidden><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M10 12h11m-4-4 4 4-4 4"/></svg><span>Cerrar sesión</span></button>
         </div>
       </section>
       <nav class="s29-dock" aria-label="Navegación principal">
         <button type="button" class="s29-tab is-active" data-panel-view="home" aria-current="page"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H15v-6H9v6H3z"/></svg><span>Inicio</span></button>
-        <button type="button" class="s29-tab" data-panel-view="cycles" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg><span>Pedidos</span></button>
+        <button type="button" class="s29-tab" data-panel-view="cycles" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg><span>Cortes</span></button>
         <button type="button" class="s29-tab" data-panel-view="deliveries" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg><span>Entregas</span></button>
         <button type="button" class="s29-tab" data-panel-view="catalog" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="8" width="12" height="13" rx="3"/><path d="M9 3h6v5H9zM9 13h6"/></svg><span>Catálogo</span></button>
         <button type="button" class="s29-tab" data-panel-view="account" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Cuenta</span></button>
@@ -108,6 +116,7 @@
           <button type="button" class="s29-menu-row" data-panel-view="analytics" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/></svg><span>Estadísticas</span></button>
           <button type="button" class="s29-menu-row" data-panel-view="history" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l3 2"/></svg><span>Historial</span></button>
           <button type="button" class="s29-menu-row" data-panel-view="account" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Mi cuenta</span></button>
+          <a class="s29-menu-row" href="../portal/?entrada=pedido&amp;vista=carrito"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 8V6a4 4 0 0 1 8 0v2"/></svg><span>Mi pedido</span></a>
           <a class="s29-menu-row" href="../portal/"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-10 10M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg><span>Volver al portal</span></a>
           <button id="appMenuLogout" type="button" class="s29-menu-row s29-signout"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M10 12h11m-4-4 4 4-4 4"/></svg><span>Cerrar sesión</span></button>
         </nav>
@@ -585,6 +594,6 @@
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./admin.js?v=29.0" defer></script>
+  <script src="./admin.js?v=29.1" defer></script>
 </body>
 </html>
