@@ -13,10 +13,16 @@ cp admin/index.html admin/admin.css admin/admin.js admin/app-shell.css admin/pre
 mkdir -p dist/admin/vendor/webp
 cp -R admin/vendor/webp/. dist/admin/vendor/webp/
 cp portal/index.html portal/portal.css portal/portal.js portal/distributor.css dist/portal/
+# Immutable, explicit preview URL: bypass previously cached index and script paths.
+cp portal/portal.js dist/portal/portal-s31-v1-1.js
+cp portal/distributor.css dist/portal/distributor-s31-v1-1.css
+sed -e 's@./portal.js?v=31.1@./portal-s31-v1-1.js@' -e 's@./distributor.css?v=31.1@./distributor-s31-v1-1.css@' portal/index.html > dist/portal/s31-v1-1.html
+
 cp top/index.html top/top.css top/top.js dist/top/
 cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
 printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
 printf '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n' > dist/_headers
+printf '/portal/*\n  Cache-Control: no-store, max-age=0, must-revalidate\n' >> dist/_headers
 
 # Preview uses the new WebP candidates locally; AVIF and uncopied images fall back to the existing public host.
 find IMAGES -name "*.webp" -type f | while IFS= read -r file; do

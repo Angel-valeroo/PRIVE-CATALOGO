@@ -1,3 +1,8 @@
+## S31 V1.1 · Diagnóstico de versión de pruebas (2026-12-21)
+- Ruta directa nueva y archivos exclusivos de versión para evitar que Safari reutilice el portal anterior.
+- Cabeceras de no almacenamiento del portal en Netlify de pruebas; no se altera producción.
+- Conserva exactamente el diseño y reglas de la S31 V1. Pendiente verificar la versión entregada por Netlify, que exige acceso privado.
+
 ## S31 V1 · Portal de distribuidores como aplicación (pruebas, 2026-12-21)
 - Experiencia blanca y azul, inicio comercial con carruseles, más vendidos, novedades y selección de catálogo, búsqueda y categorías.
 - Cinco pestañas independientes: Inicio, Catálogo, Mi pedido, Mis pedidos y Cuenta. Menú exclusivo de distribuidores, sin enlaces administrativos.
