@@ -402,8 +402,12 @@
     const visible = state.filtered.slice(0, state.visibleCount);
     const editable = orderIsEditable();
     if (state.profile?.role === 'admin') {
-      $('#adminHomeDiscovery').hidden = Boolean(state.search.trim()) || state.category !== 'all';
-      $('#adminCatalogTitle').textContent = state.search.trim() ? 'Resultados' : (state.category === 'all' ? 'Explora el catálogo' : state.category);
+      const catalogPage = Boolean(state.adminCatalogPage || state.search.trim() || state.category !== 'all');
+      $('#adminHomeDiscovery').hidden = catalogPage;
+      $('#s30Categories').hidden = catalogPage;
+      $('#s30CatalogResults').hidden = !catalogPage;
+      if (!els.appView.hidden) setAdminCartTab(false);
+      $('#adminCatalogTitle').textContent = state.search.trim() ? 'Resultados' : (state.category === 'all' ? 'Catálogo' : state.category);
     }
     els.catalogCount.textContent = state.codeLookupPending ? 'Buscando clave…' : `${total} ${total === 1 ? 'perfume' : 'perfumes'}`;
     els.emptyState.hidden = total !== 0 || state.codeLookupPending;
@@ -617,6 +621,8 @@
     for (const id of ['adminCatalogTitle','adminCartLinesTitle','adminContinueShopping']) $('#'+id).hidden = !enabled;
     $('.p29-search-icon').hidden = !enabled;
     $('#adminHomeDiscovery').hidden = !enabled;
+    $('#s30Categories').hidden = !enabled;
+    $('#s30CatalogResults').hidden = enabled;
     els.closeCartBtn.textContent = enabled ? '←' : '×';
     els.closeHistoryBtn.textContent = enabled ? '←' : '×';
     if (enabled) {
@@ -635,28 +641,36 @@
   }
   function renderAdminDiscovery(target, rows, kind) {
     target.replaceChildren();
-    const matching = (Array.isArray(rows) ? rows : []).filter(row => kind === 'new' || row.scope === 'Todos');
+    const matching = (Array.isArray(rows) ? rows : []).filter(row => kind !== 'top' || row.scope === 'Todos');
     if (kind === 'top') matching.sort((a,b)=>Number(a.rank)-Number(b.rank));
     const products = matching.slice(0,5).map(row => ({row, item:state.perfumes.find(p=>String(p.id)===String(row.perfume_id))})).filter(x=>x.item);
-    if (!products.length) { const p = document.createElement('p');p.textContent=kind==='top'?'Aún no hay ranking disponible.':'Aún no hay novedades este mes.';target.append(p);return; }
+    if (!products.length) { if(kind==='top')$('#adminEditorial').hidden=true;else if(kind==='new')$('#s30NewEditorial').hidden=true;updateS30CampaignDots(); const p = document.createElement('p');p.textContent=kind==='top'?'Aún no hay ranking disponible.':kind==='new'?'Aún no hay novedades este mes.':'No hay perfumes disponibles para explorar.';target.append(p);return; }
     for (const {row,item} of products) {
       const card=document.createElement('button');card.type='button';card.className='p29-rail-card';
       const stage=document.createElement('span');stage.className='p29-rail-stage';
-      const tag=document.createElement('span');tag.className='p29-rail-tag';tag.textContent=kind==='top'?'#'+row.rank:'Nuevo';stage.append(tag);
+      const tag=document.createElement('span');tag.className='p29-rail-tag';tag.textContent=kind==='top'?'#'+row.rank:'Nuevo';if(kind!=='explore')stage.append(tag);
       if (item.image_url) { const img=document.createElement('img');img.alt='';img.loading='lazy';stage.append(img);window.PriveImages.bind(img,item.image_url); }
       const name=document.createElement('strong');name.textContent=item.name;
       const add=document.createElement('span');add.className='p29-rail-add';add.textContent='+';
-      card.append(stage,name,add);card.addEventListener('click',()=>openEditorForPerfume(item));target.append(card);
+      const designer=document.createElement('small');designer.className='s30-rail-designer';designer.textContent=item.designer||'';card.append(stage,name,designer,add);card.addEventListener('click',()=>openEditorForPerfume(item));target.append(card);
     }
     if (kind==='top') {
       const item=products[0].item, banner=$('#adminEditorial'), img=$('#adminEditorialImage');
       $('#adminEditorialName').textContent=item.name;
       img.hidden=!item.image_url;if(item.image_url)window.PriveImages.bind(img,item.image_url);
       banner.onclick=()=>openEditorForPerfume(item);banner.hidden=false;
+    } else if(kind==='new') {
+      const item=products[0].item, banner=$('#s30NewEditorial'), img=$('#s30NewImage');
+      $('#s30NewName').textContent=item.name;img.hidden=!item.image_url;
+      if(item.image_url)window.PriveImages.bind(img,item.image_url);
+      banner.onclick=()=>openEditorForPerfume(item);banner.hidden=false;
     }
+    updateS30CampaignDots();
   }
   async function loadAdminDiscovery() {
     if (state.profile?.role!=='admin') return;
+    $('#adminEditorial').hidden=true;$('#s30NewEditorial').hidden=true;
+    renderS30CategoryPhotos();
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const get=type=>parts.find(p=>p.type===type)?.value;const date=[get('year'),get('month'),get('day')].join('-');
     await Promise.allSettled([['adminTopRail','get_public_monthly_bestsellers','top'],['adminNewRail','get_public_monthly_arrivals','new']].map(async([id,rpcName,kind])=>{
@@ -666,9 +680,53 @@
     }));
   }
 
+  // S30: authentic catalogue images, independent discovery and catalogue screens.
+  function renderS30CategoryPhotos() {
+    const picks=[];
+    for(const button of document.querySelectorAll('[data-s30-category]')) {
+      const items=state.perfumes.filter(p=>p.category===button.dataset.s30Category && p.image_url && p.availability_status!=='out_of_stock');
+      const item=items[0], img=button.querySelector('img');
+      img.hidden=!item;
+      if(item) {window.PriveImages.bind(img,item.image_url);picks.push(...items.slice(0,2));}
+    }
+    const img=$('#s30ExploreImage');
+    if(picks[0]) {img.hidden=false;window.PriveImages.bind(img,picks[0].image_url);$('#s30ExploreEditorial').hidden=false;}
+    renderAdminDiscovery($('#s30ExploreRail'),picks.map(p=>({perfume_id:p.id})),'explore');
+    updateS30CampaignDots();
+  }
+  function s30CampaignSlides() {return Array.from($('#s30CampaignRail').children).filter(el=>!el.hidden);}
+  function s30SlideIndex(slides) {
+    const rail=$('#s30CampaignRail');
+    return slides.reduce((best,el,i)=>Math.abs(el.offsetLeft-rail.scrollLeft)<Math.abs(slides[best].offsetLeft-rail.scrollLeft)?i:best,0);
+  }
+  function s30GoToCampaign(index) {
+    const rail=$('#s30CampaignRail'), slides=s30CampaignSlides(), slide=slides[index];
+    if(slide)rail.scrollTo({left:slide.offsetLeft,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  function updateS30CampaignDots() {
+    const dots=$('#s30CampaignDots'),slides=s30CampaignSlides();
+    dots.replaceChildren();dots.hidden=slides.length<2;
+    const index=s30SlideIndex(slides);
+    slides.forEach((slide,i)=>{
+      const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Ver campaña '+(i+1));
+      button.setAttribute('aria-current',i===index?'true':'false');button.onclick=()=>{s30CampaignPause=Date.now()+15000;s30GoToCampaign(i);};
+      dots.append(button);
+    });
+  }
+  let s30CampaignPause=0;
+  function adminOrderCatalog(category='all') {
+    if(state.profile?.role!=='admin')return;
+    closeAdminTransientPages();closeCart();closeHistory();
+    state.adminCatalogPage=true;state.search='';els.searchInput.value='';state.category=category;state.visibleCount=PAGE_SIZE;
+    els.categoryFilters.querySelectorAll('.filter-pill').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.category===category));
+    applyFilters();setAdminCartTab(false);adminPageTop();
+  }
+
   // S29 V1.2: same account, same order flows; only admin gets the app navigation.
   function setAdminOrderLayout(enabled) {
     document.body.classList.toggle('s29-admin-order', enabled);
+    $('#portalThemeColor').setAttribute('content',enabled?'#ffffff':'#07090d');
+    $('#portalColorScheme').setAttribute('content',enabled?'light':'dark');
     configureAdminPages(enabled);
     $('#adminOrderHeader').hidden = !enabled;
     $('#adminOrderDock').hidden = !enabled;
@@ -677,6 +735,7 @@
     const orderOverview = $('.order-overview');
     if (enabled) {
       orderOverview.parentNode.insertBefore(toolbar, orderOverview);
+      state.adminCatalogPage=false;
       setAdminCartTab(false);
       $('#adminOrderName').textContent = displayName();
       els.welcomeMeta.textContent = 'Tu pedido personal';
@@ -687,15 +746,21 @@
   }
   function setAdminCartTab(active) {
     if (state.profile?.role !== 'admin') return;
-    const home = $('#adminOrderHome'), cart = $('#adminOrderCart'), account = $('#adminOrderAccountTab');
-    const selected = active === 'history' ? account : (active ? cart : home);
-    [home,cart,account].forEach(tab => {
+    const home = $('#adminOrderHome'), cart = $('#adminOrderCart'), account = $('#adminOrderAccountTab'), catalog=$('#s30CatalogTab');
+    const browsing=Boolean(state.adminCatalogPage || state.search?.trim() || state.category!=='all' && state.category);
+    const selected = active === 'history' ? account : (active ? cart : browsing ? catalog : home);
+    [home,catalog,cart,account].forEach(tab => {
       tab.classList.toggle('is-active', tab === selected);
       if (tab === selected) tab.setAttribute('aria-current','page'); else tab.removeAttribute('aria-current');
     });
   }
   function adminOrderHome() {
     closeAdminTransientPages(); closeCart(); closeHistory();
+    if(state.profile?.role==='admin') {
+      state.adminCatalogPage=false;state.search='';els.searchInput.value='';state.category='all';state.visibleCount=PAGE_SIZE;
+      els.categoryFilters.querySelectorAll('.filter-pill').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.category==='all'));
+      applyFilters();setAdminCartTab(false);
+    }
     window.scrollTo({top:0, behavior:'auto'});
   }
 
@@ -715,6 +780,7 @@
       else toast('Este perfume ya no está disponible en el catálogo.', true);
     } else if (view === 'carrito') openCart();
     else if (view === 'historial') openHistory();
+    else if (view === 'catalogo') adminOrderCatalog();
     else els.searchInput.scrollIntoView({block:'start', behavior:'auto'});
   }
 
@@ -844,6 +910,9 @@
         p_presentation: selectedPresentation
       });
       toast('Perfume agregado al pedido.');
+      if(state.profile?.role==='admin'){
+        const cart=$('#adminOrderCart');cart.classList.remove('s30-cart-pulse');void cart.offsetWidth;cart.classList.add('s30-cart-pulse');
+      }
     }
     closeEditor();
     await loadOrder({ quiet: true });
@@ -1089,6 +1158,21 @@
   });
   $('#adminContinueShopping').addEventListener('click', adminOrderHome);
   $('#adminOrderHome').addEventListener('click', adminOrderHome);
+  $('#s30CatalogTab').addEventListener('click',()=>adminOrderCatalog());
+  $('#s30SeeCatalog').addEventListener('click',()=>adminOrderCatalog());
+  $('#s30ExploreEditorial').addEventListener('click',()=>adminOrderCatalog());
+  document.querySelectorAll('[data-s30-category]').forEach(btn=>btn.addEventListener('click',()=>adminOrderCatalog(btn.dataset.s30Category)));
+  const campaignRail=$('#s30CampaignRail');
+  campaignRail.addEventListener('scroll',()=>{
+    const active=s30SlideIndex(s30CampaignSlides());
+    Array.from($('#s30CampaignDots').children).forEach((b,i)=>b.setAttribute('aria-current',i===active?'true':'false'));
+  },{passive:true});
+  campaignRail.addEventListener('pointerdown',()=>{s30CampaignPause=Date.now()+15000;},{passive:true});
+  setInterval(()=>{
+    if(state.profile?.role!=='admin'||document.hidden||els.appView.hidden||$('#adminHomeDiscovery').hidden||Date.now()<s30CampaignPause||campaignRail.matches(':focus-within')||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const slides=s30CampaignSlides();
+    if(slides.length>1)s30GoToCampaign((s30SlideIndex(slides)+1)%slides.length);
+  },6500);
   $('#adminOrderCart').addEventListener('click', openCart);
   for (const [id, action] of [['adminMenuHome',adminOrderHome],['adminMenuCart',openCart],['adminMenuHistory',openHistory],['adminMenuLogout',()=>els.logoutBtn.click()]]) {
     $('#'+id).addEventListener('click', () => {
@@ -1142,7 +1226,7 @@
   els.loadMoreBtn.addEventListener('click', () => { state.visibleCount += PAGE_SIZE; renderCatalog(); });
   els.refreshBtn.addEventListener('click', async () => {
     setLoading(true, 'Actualizando catálogo…');
-    try { await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]); toast('Catálogo y pedido actualizados.'); }
+    try { await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]); if(state.profile?.role==='admin')loadAdminDiscovery(); toast('Catálogo y pedido actualizados.'); }
     catch (error) { toast(error.message || 'No se pudo actualizar.', true); }
     finally { setLoading(false); }
   });

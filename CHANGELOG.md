@@ -1,3 +1,10 @@
+## S30 V1 · Nueva experiencia clara del administrador (pruebas, 2026-12-20)
+- Tema blanco, grafito y azul, tarjetas de perfume neutras y botellas completas; estilos exclusivos de administrador en portal y panel.
+- Inicio de descubrimiento con categorías ilustradas, carrusel automático/manual de campañas con perfumes reales, ranking del mes, novedades y selección de catálogo. Buscador fijo y acceso a editor de pedido existente.
+- Cinco pestañas: Inicio, Catálogo, Mi pedido, Entregas, Cuenta. Cortes y todas las herramientas administrativas siguen disponibles en Cuenta y menú.
+- Cuenta con métricas personales reales del mes y meta del pedido actual (15 perfumes); entrega mantiene verde y naranja. Animaciones respetan movimiento reducido.
+- Sin migraciones, cambios de permisos, reglas de negocio o interfaz exclusiva de distribuidores/catálogo público. Pendiente validación visual en iPhone antes de producción.
+
 ## S29 V2.2 · Cierre dentro de cada pantalla (pruebas, 2026-12-20)
 - Botón de cierre de Agregar/Editar perfume y Detalle del pedido anclado a su tarjeta, separado del perfil y con espacio reservado para textos.
 - Mantiene la navegación independiente, el menú y la barra inferior. Sin cambios operativos ni en el portal exclusivo de distribuidores.

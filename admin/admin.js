@@ -246,8 +246,7 @@
     els.detailSection.hidden = name !== 'detail';
     document.querySelectorAll('[data-panel-view]').forEach(button => {
       const active = button.dataset.panelView === name ||
-        (button.classList.contains('s29-tab') && button.dataset.panelView === 'cycles' && (name === 'orders' || name === 'detail' || name === 'history')) ||
-        (button.classList.contains('s29-tab') && button.dataset.panelView === 'account' && ['analytics','users','catalog','home'].includes(name));
+        (button.classList.contains('s29-tab') && button.dataset.panelView === 'account' && ['analytics','users','catalog','home','cycles','orders','detail','history'].includes(name));
       button.classList.toggle('is-active', active);
       if (button.classList.contains('s29-tab')) {
         if (active) button.setAttribute('aria-current', 'page');
@@ -2296,6 +2295,7 @@
   async function loadAccountMonth() {
     const status=$('#accountMonthStatus'), p=$('#accountPerfumes'), m=$('#accountSamples');
     p.textContent='—';m.textContent='—';status.textContent='Cargando tus pedidos…';
+    loadS30AccountGoal();
     try {
       const rows=await rpc('get_my_confirmed_order_history');
       const month=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit'});
@@ -2305,6 +2305,18 @@
       m.textContent=list.reduce((n,r)=>n+Number(r.total_samples||0),0);
       status.textContent='Pedidos personales confirmados';
     } catch {status.textContent='No se pudieron cargar tus estadísticas.';}
+  }
+  async function loadS30AccountGoal() {
+    const count=$('#s30AccountGoalCount'),bar=$('#s30AccountGoal');
+    count.textContent='— / 15';bar.value=0;
+    try{
+      const orders=await rpc('get_portal_current_order');
+      const order=Array.isArray(orders)?orders[0]:orders;
+      if(!order?.order_id)return;
+      const rows=await rpc(order.db_status==='confirmed'?'get_confirmed_order_report':'get_portal_order_items',{p_order_id:order.order_id});
+      const total=(Array.isArray(rows)?rows:[]).reduce((n,row)=>n+Number(row.quantity||0),0);
+      count.textContent=total+' / 15';bar.value=Math.min(15,total);
+    } catch {count.textContent='No disponible';}
   }
   const s29FormObserver = new MutationObserver(records => {
     if (records.some(record => !record.target.hidden)) window.scrollTo({top:0,behavior:'auto'});

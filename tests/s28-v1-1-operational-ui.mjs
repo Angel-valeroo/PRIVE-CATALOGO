@@ -8,7 +8,7 @@ const cart=code.slice(code.indexOf('  function renderCartItems()'),code.indexOf(
 const els=new Proxy({}, {get(o,k){return o[k]??=({innerHTML:'',textContent:'',hidden:false,querySelectorAll:()=>[]});}});
 const item={id:'p',name:'GENTLEMAN SOCIETY',designer:'GIVENCHY',category:'Caballero',code:'PRIVATE-CODE',availability_status:'available'};
 const state={search:"",category:"all",filtered:[item],visibleCount:1,profile:{role:'reseller'},orderItems:[{item_id:'i',perfume_id:'p',perfume_name:item.name,designer:item.designer,quantity:3,sample_quantity:2,perfume_code:item.code,customer_note:'Cliente'}],perfumes:[item]};
-const ctx=vm.createContext({state,els,$:()=>({hidden:false,textContent:""}),esc:x=>String(x??''),resolveImageUrl:()=>'',orderIsEditable:()=>true});
+const ctx=vm.createContext({state,els,$:()=>({hidden:false,textContent:""}),esc:x=>String(x??''),resolveImageUrl:()=>'',orderIsEditable:()=>true,setAdminCartTab:()=>{}});
 vm.runInContext(catalog+'\n'+cart,ctx);
 vm.runInContext('renderCatalog();renderCartItems()',ctx);
 assert.doesNotMatch(els.catalogGrid.innerHTML+els.cartItems.innerHTML,/PRIVATE-CODE/);
