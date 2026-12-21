@@ -407,7 +407,7 @@
       $('#s30Categories').hidden = catalogPage;
       $('#s30CatalogResults').hidden = !catalogPage;
       if (!els.appView.hidden) setAdminCartTab(false);
-      $('#adminCatalogTitle').textContent = state.search.trim() ? 'Resultados' : (state.category === 'all' ? 'Catálogo' : state.category);
+      const title=$('#adminCatalogTitle');title.textContent=state.search.trim()?'Resultados':state.category;title.hidden=!state.search.trim()&&state.category==='all';
     }
     els.catalogCount.textContent = state.codeLookupPending ? 'Buscando clave…' : `${total} ${total === 1 ? 'perfume' : 'perfumes'}`;
     els.emptyState.hidden = total !== 0 || state.codeLookupPending;
@@ -426,10 +426,9 @@
           <div class="perfume-image-wrap p29-product-stage">
             ${image ? `<img class="perfume-image" alt="${esc(item.name)}" loading="lazy" decoding="async">` : '<img class="perfume-image is-missing" alt="">'}
             <span class="image-fallback">PRIVÉ</span>
-            <span class="p29-product-category">${esc(item.category || '')}</span>
           </div>
           <div class="p29-product-info">
-            <div class="p29-product-name"><small>${esc(item.designer || '')}</small><h2>${esc(item.name || '')}</h2>${adminCode}</div>
+            <div class="p29-product-name"><h2>${esc(item.name || '')}</h2><small>${esc(item.designer || '')}</small><span class="p29-product-category">${esc(item.category || '')}</span>${adminCode}</div>
             <button class="add-order-btn p29-add" type="button" data-perfume-id="${esc(item.id)}" aria-label="Agregar ${esc(item.name || 'perfume')}" ${canAdd ? '' : 'disabled'}>${canAdd ? '+' : (outOfStock ? 'Agotado' : 'Cerrado')}</button>
           </div>
         </article>`;
@@ -619,7 +618,7 @@
       }
     }
     for (const id of ['adminCatalogTitle','adminCartLinesTitle','adminContinueShopping']) $('#'+id).hidden = !enabled;
-    $('.p29-search-icon').hidden = !enabled;
+    $('.p29-search-icon').toggleAttribute('hidden', !enabled);
     $('#adminHomeDiscovery').hidden = !enabled;
     $('#s30Categories').hidden = !enabled;
     $('#s30CatalogResults').hidden = enabled;
@@ -670,7 +669,7 @@
   async function loadAdminDiscovery() {
     if (state.profile?.role!=='admin') return;
     $('#adminEditorial').hidden=true;$('#s30NewEditorial').hidden=true;
-    renderS30CategoryPhotos();
+    renderS30Explore();
     const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
     const get=type=>parts.find(p=>p.type===type)?.value;const date=[get('year'),get('month'),get('day')].join('-');
     await Promise.allSettled([['adminTopRail','get_public_monthly_bestsellers','top'],['adminNewRail','get_public_monthly_arrivals','new']].map(async([id,rpcName,kind])=>{
@@ -681,13 +680,11 @@
   }
 
   // S30: authentic catalogue images, independent discovery and catalogue screens.
-  function renderS30CategoryPhotos() {
+  function renderS30Explore() {
     const picks=[];
     for(const button of document.querySelectorAll('[data-s30-category]')) {
       const items=state.perfumes.filter(p=>p.category===button.dataset.s30Category && p.image_url && p.availability_status!=='out_of_stock');
-      const item=items[0], img=button.querySelector('img');
-      img.hidden=!item;
-      if(item) {window.PriveImages.bind(img,item.image_url);picks.push(...items.slice(0,2));}
+      picks.push(...items.slice(0,2));
     }
     const img=$('#s30ExploreImage');
     if(picks[0]) {img.hidden=false;window.PriveImages.bind(img,picks[0].image_url);$('#s30ExploreEditorial').hidden=false;}
@@ -734,7 +731,8 @@
     const toolbar = $('.catalog-toolbar');
     const orderOverview = $('.order-overview');
     if (enabled) {
-      orderOverview.parentNode.insertBefore(toolbar, orderOverview);
+      toolbar.parentNode.insertBefore(toolbar, $('#s30Categories'));
+      $('#s30TopSection').after(orderOverview);
       state.adminCatalogPage=false;
       setAdminCartTab(false);
       $('#adminOrderName').textContent = displayName();
@@ -749,6 +747,7 @@
     const home = $('#adminOrderHome'), cart = $('#adminOrderCart'), account = $('#adminOrderAccountTab'), catalog=$('#s30CatalogTab');
     const browsing=Boolean(state.adminCatalogPage || state.search?.trim() || state.category!=='all' && state.category);
     const selected = active === 'history' ? account : (active ? cart : browsing ? catalog : home);
+    $('#s30OrderBrand').textContent=active==='history'?'Mis pedidos':active?'Mi pedido':browsing?'Catálogo':'PRIVÉ';
     [home,catalog,cart,account].forEach(tab => {
       tab.classList.toggle('is-active', tab === selected);
       if (tab === selected) tab.setAttribute('aria-current','page'); else tab.removeAttribute('aria-current');

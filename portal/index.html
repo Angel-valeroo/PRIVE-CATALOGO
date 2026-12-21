@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./portal.css?v=29.2">
   <link rel="stylesheet" href="../admin/app-shell.css?v=29.3">
   <link rel="stylesheet" href="../admin/premium-pages.css?v=29.5">
-  <link rel="stylesheet" href="../admin/light-app.css?v=30.0">
+  <link rel="stylesheet" href="../admin/light-app.css?v=30.1">
 </head>
 <body class="prive-operational prive-portal">
   <main class="portal-shell">
@@ -36,7 +36,7 @@
     </header>
     <header id="adminOrderHeader" class="s29-order-topbar" hidden>
       <button id="adminOrderMenuBtn" class="s29-icon-button" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="adminOrderMenu"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="s29-brand"><span>PRIVÉ</span><small>MI PEDIDO</small></div>
+      <div class="s29-brand"><span id="s30OrderBrand">PRIVÉ</span></div>
       <a class="s29-icon-button s29-avatar" href="../admin/?apartado=account" aria-label="Mi cuenta"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></a>
     </header>
 
@@ -111,9 +111,9 @@
       </div>
 
       <div id="s30Categories" class="s30-categories" hidden aria-label="Explorar por categoría">
-        <button type="button" data-s30-category="Caballero"><span class="s30-category-photo"><img alt="" hidden></span><strong>Caballero</strong></button>
-        <button type="button" data-s30-category="Dama"><span class="s30-category-photo"><img alt="" hidden></span><strong>Dama</strong></button>
-        <button type="button" data-s30-category="Unisex"><span class="s30-category-photo"><img alt="" hidden></span><strong>Unisex</strong></button>
+        <button type="button" data-s30-category="Caballero"><span class="s30-category-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="43" r="17"/><path d="M33 31 54 10M38 10h16v16"/></svg></span><strong>Caballero</strong></button>
+        <button type="button" data-s30-category="Dama"><span class="s30-category-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="25" r="17"/><path d="M32 42v17M22 51h20"/></svg></span><strong>Dama</strong></button>
+        <button type="button" data-s30-category="Unisex"><span class="s30-category-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="25" cy="36" r="16"/><circle cx="42" cy="24" r="16"/></svg></span><strong>Unisex</strong></button>
       </div>
       <section id="adminHomeDiscovery" class="p29-discovery" hidden aria-label="Descubre perfumes">
         <div id="s30CampaignRail" class="s30-campaign-rail" aria-label="Destacados">
@@ -125,7 +125,7 @@
         <button id="s30ExploreEditorial" type="button" class="p29-editorial s30-campaign-explore" hidden><div class="p29-editorial-copy"><small>EXPLORA PRIVÉ</small><strong>Encuentra tu próximo aroma</strong><span>Descubre la colección</span><span class="p29-editorial-action">Explorar catálogo →</span></div><img id="s30ExploreImage" alt="" hidden></button>
         </div>
         <div id="s30CampaignDots" class="s30-campaign-dots" aria-label="Elegir campaña" hidden></div>
-        <section class="p29-rail-section"><div class="p29-rail-title"><h2>Más vendidos</h2><span>Del mes</span></div><div id="adminTopRail" class="p29-rail"><p>Cargando ranking…</p></div></section>
+        <section id="s30TopSection" class="p29-rail-section"><div class="p29-rail-title"><h2>Más vendidos</h2><span>Del mes</span></div><div id="adminTopRail" class="p29-rail"><p>Cargando ranking…</p></div></section>
         <section class="p29-rail-section"><div class="p29-rail-title"><h2>Lo nuevo</h2><span>Recién incorporados</span></div><div id="adminNewRail" class="p29-rail"><p>Cargando novedades…</p></div></section>
         <section class="p29-rail-section"><div class="p29-rail-title"><h2>También puedes explorar</h2><span>Selección del catálogo</span></div><div id="s30ExploreRail" class="p29-rail"></div></section>
         <button id="s30SeeCatalog" type="button" class="secondary-btn s30-see-catalog">Ver todos los perfumes →</button>
@@ -353,6 +353,6 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./portal.js?v=30.0" defer></script>
+  <script src="./portal.js?v=30.1" defer></script>
 </body>
 </html>

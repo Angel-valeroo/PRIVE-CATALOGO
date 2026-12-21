@@ -1,3 +1,10 @@
+## S30 V1.1 · Refinamiento claro según referencia aprobada (pruebas, 2026-12-21)
+- Caballero, Dama y Unisex: iconos de gran tamaño en lugar de perfumes específicos.
+- Inicio compacto, lupa visible en Safari, bordes y foco azul/neutro; próximo corte después de Más vendidos.
+- Campañas con escenarios editoriales de hielo, flores y hojas optimizados en WebP y fotografías reales completas del catálogo; composición con botella izquierda, texto derecha.
+- Catálogo con nombre, diseñador y etiqueta de categoría debajo de la imagen; cuenta con iconos de unidades y accesos ordenados. Mayor contraste de textos y corrección de estados heredados.
+- Conserva navegación, pedidos, permisos, SQL, datos y colores de entrega. Solo administrador; pendiente prueba visual en iPhone.
+
 ## S30 V1 · Nueva experiencia clara del administrador (pruebas, 2026-12-20)
 - Tema blanco, grafito y azul, tarjetas de perfume neutras y botellas completas; estilos exclusivos de administrador en portal y panel.
 - Inicio de descubrimiento con categorías ilustradas, carrusel automático/manual de campañas con perfumes reales, ranking del mes, novedades y selección de catálogo. Buscador fijo y acceso a editor de pedido existente.

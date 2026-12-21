@@ -6,7 +6,7 @@ const portal=read('portal/portal.js'), admin=read('admin/admin.js'), html=read('
 const layout=portal.slice(portal.indexOf('  function setAdminOrderLayout('),portal.indexOf('  function setAdminCartTab('));
 const nodes={};
 const changes=[];
-const node=(s)=>nodes[s]??={hidden:false,open:false,textContent:'',href:'',setAttribute(){},parentNode:{insertBefore:(a,b)=>changes.push([a,b])}};
+const node=(s)=>nodes[s]??={hidden:false,open:false,textContent:'',href:'',setAttribute(){},after(){},parentNode:{insertBefore:(a,b)=>changes.push([a,b])}};
 const ctx=vm.createContext({$:node,state:{},document:{body:{classList:{toggle:(c,v)=>changes.push([c,v])}}},els:{welcomeMeta:{},adminPanelLink:{}},displayName:()=>'Ángel',setAdminCartTab:()=>{},configureAdminPages:()=>{}});
 vm.runInContext(layout,ctx);
 vm.runInContext('setAdminOrderLayout(true)',ctx);

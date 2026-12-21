@@ -52,10 +52,6 @@ body.s29-admin-order,body.s29-admin{
 .s29-admin-order .order-state-badge.is-reopened{background:#fff1df;color:#8a4c00;border-color:#f5c78f}
 .s30-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 16px}
 .s30-categories>button{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;overflow:hidden;border:1px solid #e1e7eb;background:#f4f6f8;border-radius:14px;color:#17212a}
-.s30-category-photo{position:relative;height:clamp(70px,20vw,114px);display:block;background:linear-gradient(135deg,#d4e9f6,#eff7fb)}
-.s30-categories>button:nth-child(2) .s30-category-photo{background:linear-gradient(135deg,#f4d9e6,#fff0f6)}
-.s30-categories>button:nth-child(3) .s30-category-photo{background:linear-gradient(135deg,#daebdf,#f3faf4)}
-.s30-category-photo img{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;filter:drop-shadow(0 5px 6px #21354726)}
 .s30-categories strong{font-size:13px;padding:8px 3px}
 .s30-campaign-rail{position:relative;display:flex;gap:10px;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
 .s30-campaign-rail::-webkit-scrollbar{display:none}
@@ -183,7 +179,7 @@ body.s29-admin-order,body.s29-admin{
 .s29-admin #deliveriesSection .delivery-allocation.is-selected .delivery-check{background:#16658c;color:white;border-color:#16658c}
 .s29-admin #deliveriesSection .delivery-selection-bar{background:#e8f4fa;color:#192128;border-color:#c5dce9}
 .s29-admin #deliveriesSection .delivery-note{background:#f1f5f8;color:#53616d}
-@media(min-width:700px){.s29-admin-order .s30-campaign-rail>.p29-editorial{flex-basis:58%;min-height:300px;max-height:360px}.s30-category-photo{height:118px}.s29-admin-order .p29-rail-card{flex-basis:clamp(150px,23%,220px)}}
+@media(min-width:700px){.s29-admin-order .s30-campaign-rail>.p29-editorial{flex-basis:58%;min-height:300px;max-height:360px}.s29-admin-order .p29-rail-card{flex-basis:clamp(150px,23%,220px)}}
 @media(max-width:359px){.s29-admin-order .s30-campaign-rail>.p29-editorial{padding:12px;grid-template-columns:minmax(0,1fr) minmax(0,40%)}.s29-admin-order .p29-editorial-copy strong{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.s29-admin-order *,.s29-admin-order *::before,.s29-admin-order *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .s29-admin .s30-account-goal{margin-top:16px;padding-top:14px;border-top:1px solid #c7dce9;display:grid;gap:9px}
@@ -203,3 +199,102 @@ body.s29-admin-order,body.s29-admin{
 .s29-admin :is(.delivery-allocation.is-warning,.order-tool-warning,.source-status){background:#fff4e4;color:#92500a;border-color:#ebc38b}
 .s29-admin .source-status.is-linked{background:#e4f4eb;color:#18764c;border-color:#b8dfc8}
 .s29-admin #deliveriesSection #deliverySummary .summary-box{background:#f2f6f8;border-color:#dce1e5;color:#263943}
+
+/* S30 V1.1 · tighter composition and contrast, closer to the approved light concept. */
+body.s29-admin-order,body.s29-admin{--muted:#394752;--op-secondary:#394752;--s30-muted:#394752;--p29-secondary:#394752}
+.s29-admin-order .portal-shell,.s29-admin .admin-shell{padding-top:max(7px,env(safe-area-inset-top))}
+.s29-admin-order .s29-order-topbar,.s29-admin .s29-topbar{padding:0 0 6px;margin:0 0 4px;border:0;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px}
+.s29-admin-order .s29-order-topbar .s29-icon-button,.s29-admin .s29-topbar .s29-icon-button{width:40px;height:40px;border:0;background:transparent;border-radius:10px}
+.s29-admin-order .s29-brand>span,.s29-admin .s29-brand>span{font-size:24px;letter-spacing:.045em}
+.s29-admin-order #s30OrderBrand:not(:empty){overflow-wrap:anywhere}
+.s29-admin-order .welcome-row{margin:0 0 5px!important}
+.s29-admin-order .welcome-row h1{font-size:clamp(25px,6vw,34px);line-height:1.12;margin:0;color:#111b23}
+.s29-admin-order .welcome-meta{display:none}
+.s29-admin-order .app-view{padding-top:5px!important}
+.s29-admin-order .catalog-toolbar{margin:0 0 8px!important;padding:5px 0 7px;gap:8px;animation:none!important}
+.s29-admin-order .catalog-toolbar .search-field{display:block;position:relative}
+.s29-admin-order .p29-search-icon:not([hidden]){display:block;visibility:visible;opacity:1;color:#17212a;left:13px;width:22px;height:22px;z-index:3;stroke-width:1.9}
+.s29-admin-order .catalog-toolbar .search-field input{border:1px solid #c9d1d8!important;height:44px;min-height:44px;background:#f1f3f5!important;color:#17212a;box-shadow:none!important;border-radius:13px;padding-left:42px!important}
+.s29-admin-order .search-field:focus-within input,.s29-admin .search-box:focus-within input{border-color:#16658c!important;box-shadow:0 0 0 3px #16658c20!important;transform:none}
+.s29-admin-order .search-field input::placeholder,.s29-admin .search-box input::placeholder{color:#46535e;opacity:1}
+.s29-admin .search-box input{border-color:#c9d1d8!important;background:#f4f6f8!important;box-shadow:none!important;color:#192128}
+.s29-admin .search-box::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23263440' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")}
+.s30-categories{gap:8px;margin:0 0 13px}
+.s30-categories>button{min-height:91px;background:#f5f7f9;border:1px solid #e2e7eb;border-radius:13px;align-items:center;justify-content:center;padding:8px 2px 6px}
+.s30-category-icon{display:grid;place-items:center;width:57px;height:57px;border-radius:50%;background:#e0eff9;color:#16658c;transition:transform .2s ease-out}
+.s30-category-icon svg{width:43px;height:43px}
+.s30-categories>button:nth-child(2) .s30-category-icon{background:#f9e3ed;color:#a33768}
+.s30-categories>button:nth-child(3) .s30-category-icon{background:#e2f2e8;color:#286c47}
+.s30-categories strong{padding:5px 2px 0;font-size:13px;font-weight:750;color:#17212a}
+.s30-categories>button:active .s30-category-icon{transform:scale(.93)}
+.s29-admin-order .s30-campaign-rail>.p29-editorial{grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:185px;height:clamp(195px,52vw,310px);flex-basis:92%;padding:12px 13px 12px 9px;gap:9px;background:linear-gradient(90deg,#cae3f327,#e3f1fb66),url("../assets/s30-campaign-ice.webp") left bottom/cover no-repeat;color:#153a55}
+.s29-admin-order .s30-campaign-rail>.s30-campaign-new{background:linear-gradient(90deg,#f5cfe927,#fbe8f466),url("../assets/s30-campaign-floral.webp") left bottom/cover no-repeat;color:#532443}
+.s29-admin-order .s30-campaign-rail>.s30-campaign-explore{background:linear-gradient(90deg,#c8e3d325,#e5f4e866),url("../assets/s30-campaign-leaves.webp") left bottom/cover no-repeat;color:#214c38}
+.s29-admin-order .p29-editorial-copy{grid-row:1;grid-column:2;min-width:0;gap:6px;align-self:center}
+.s29-admin-order .p29-editorial img{grid-row:1;grid-column:1;display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 9px 8px #17212a40)}
+.s29-admin-order .p29-editorial-copy strong{font-size:clamp(22px,5.5vw,34px);line-height:1.06;letter-spacing:-.04em}
+.s29-admin-order .p29-editorial-copy small{font-size:10px;font-weight:800}
+.s29-admin-order .p29-editorial-copy>span:not(.p29-editorial-action){font-size:12px;font-weight:600;line-height:1.25}
+.s29-admin-order .p29-editorial-action{font-size:12px!important;padding:8px 11px}
+.s29-admin-order .p29-discovery{gap:16px}
+.s29-admin-order .s30-campaign-dots{margin:-4px 0 0}
+.s29-admin-order .order-overview{margin:0;padding:9px 10px 9px 43px;border-radius:12px;background:#f0f7fb;border-color:#d8e6ee}
+.s29-admin-order .order-overview:before{left:11px;top:17px;width:20px;height:20px}
+.s29-admin-order #orderCycleLabel{font-size:14px;font-weight:750;color:#16384d}
+.s29-admin-order #orderCutoffLabel{font-size:12px;color:#334d5c;line-height:1.35}
+.s29-admin-order .p29-rail-title{margin:0 0 8px}
+.s29-admin-order .p29-rail-title h2,.s29-admin-order .p29-catalog-title{font-size:clamp(21px,5vw,28px);color:#101a22}
+.s29-admin-order .p29-rail-title>span,.s29-admin-order .catalog-summary{color:#3e4c57}
+.s29-admin-order .p29-rail-card{flex-basis:46%;border-color:#dbe1e5}
+.s29-admin-order .p29-rail-stage{height:clamp(132px,37vw,202px);background:#eef1f3}
+.s29-admin-order .p29-rail-stage img{inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)}
+.s29-admin-order .p29-rail-card strong{font-size:14px;line-height:1.2;padding-bottom:3px}
+.s29-admin-order .s30-rail-designer{color:#36454f;font-size:12px}
+.s29-admin-order .p29-product-stage{aspect-ratio:1/1.12;background:#eef1f3}
+.s29-admin-order .p29-product-stage .perfume-image{inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:contain}
+.s29-admin-order .p29-product-info{padding:9px 9px 10px;align-items:end}
+.s29-admin-order .p29-product-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.s29-admin-order .p29-product-name h2{margin:0;color:#111b23;font-size:14px!important;font-weight:800;line-height:1.22}
+.s29-admin-order .p29-product-name>small{font-size:12px;color:#36454f;font-weight:550}
+.s29-admin-order .p29-product-category{position:static;display:inline-block;align-self:flex-start;max-width:100%;white-space:normal;margin:0;font-size:11px;font-weight:700;padding:4px 7px}
+.s29-admin-order .p29-product-name .perfume-admin-code{font-size:11px;color:#125879;margin:0}
+.s29-admin-order .p29-add{min-width:34px;width:34px!important;height:34px;min-height:34px!important}
+.s29-admin-order .p29-add:disabled{width:auto!important;min-width:34px}
+:is(.s29-admin-order,.s29-admin) .s29-tab.is-active{background:transparent;border-radius:0;color:#12638c}
+:is(.s29-admin-order,.s29-admin) .s29-tab.is-active:after{height:3px;width:28px;background:#16658c}
+.s29-admin .p29-account-units>div{grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;gap:0 8px;align-items:center}
+.s29-admin .p29-account-units svg{grid-row:1/3;width:32px;height:40px;color:#16658c}
+.s29-admin .p29-account-units b{font-size:30px;color:#17212a;line-height:1}
+.s29-admin .p29-account-units span{font-size:13px;color:#263943}
+.s29-admin .p29-account-month{border:0;background:#e8f4fa}
+.s29-admin .s29-profile{border:0}
+.s29-admin .s29-profile strong{color:#17212a;font-size:25px}
+.s29-admin .s29-menu-row{border:0!important;background:#f1f3f5!important;color:#192128;font-weight:650}
+.s29-admin .s29-menu-row.is-active{background:#e3f1f8!important;color:#16658c}
+.s29-admin .s29-signout{color:#b42332}
+.s29-admin .s29-menu-row .s29-icon{color:#213039}
+.s29-admin .s29-list .s29-menu-row:after{color:#263943}
+/* Contrast repairs on inherited S28/S29 dark styles, including interactive states. */
+:is(.s29-admin-order,.s29-admin) :is(input,select,textarea):focus{border-color:#16658c!important;box-shadow:0 0 0 3px #16658c20!important;outline:none}
+.s29-admin-order :is(.note-field input,.item-editor-form input,.stepper,.presentation-option,.cart-progress-card,.cart-status-strip,.confirm-summary,.confirm-check,.confirm-discount-notice){border-color:#cdd7df;color:#192128}
+.s29-admin-order :is(.cart-discount-message,.cart-code,.cart-note,.cart-presentation,.history-detail-meta,.history-help,.sample-note,.confirm-warning,.confirm-check,.success-copy,.editor-perfume,.confirm-discount-notice span,.history-detail-summary small,.history-card-top span,.history-card-top small,.cart-totals-card small){color:#394752}
+.s29-admin-order :is(.cart-totals-card>div,.confirm-summary>div,.history-detail-summary>div){background:#f3f7f9;border-color:#d7e2e9;color:#192128}
+.s29-admin-order .presentation-option:has(input:checked){border-color:#16658c}
+.s29-admin-order .p29-add:focus-visible,.s29-admin-order .p29-rail-card:focus-visible{outline:2px solid #16658c}
+.s29-admin-order .history-detail-item :is(h3,b,strong),.s29-admin-order .cart-empty strong{color:#17212a}
+.s29-admin-order .cart-empty span{color:#394752}
+.s29-admin .panel-section :is(button:not(.btn-primary):not(.btn-danger):not(.is-active),a:not(.btn-primary)):focus-visible{outline:2px solid #16658c}
+.s29-admin :is(.source-import-field,.image-paste-zone,.image-upload-fallback,.image-preview-wrap,.manual-order-form,.analytics-controls){border-color:#d2dce3;color:#394752}
+.s29-admin :is(.image-paste-zone,.image-paste-zone:hover,.image-paste-zone:focus-visible){border-color:#9ab3c2;background:#f1f6f9;color:#263943}
+.s29-admin :is(.card-sub,.catalog-admin-meta,.user-admin-email,.muted,.user-admin-meta span,.stats-row .stat span,.results-count,.microcopy,.manual-order-form label,.source-import-heading,.source-import-field small,.image-paste-label small,.image-paste-zone small,.perfume-admin-form label small){color:#394752}
+.s29-admin :is(.status-role-admin,.status-role-distributor,.status-confirmed,.status-basic){border-color:#c3d6e2}
+.s29-admin #deliveriesSection .delivery-recipient-card:is(:hover,.is-selected){background:var(--delivery-accent-bg,#f4f7f9);border-color:var(--delivery-accent);box-shadow:0 0 0 1px var(--delivery-accent-border)}
+.s29-admin #deliveriesSection :is(.delivery-cycle-card small,.delivery-allocation-main small,.delivery-recipient-copy>span,.delivery-recipient-copy>small,.delivery-selection-copy strong,.delivery-recipient-progress,#deliveryCount){color:#394752}
+.s29-admin #deliveriesSection .delivery-allocation.is-selected{background:#e5f2f9;border-color:#bad5e5}
+.s29-admin #deliveriesSection .delivery-allocation.is-selected .delivery-allocation-title strong,.s29-admin #deliveriesSection .delivery-perfume-card.has-selection .delivery-perfume-head h3{color:#16658c}
+.s29-admin #deliveriesSection .delivery-note-warning{color:#92500a!important}
+.s29-admin #deliveriesSection .delivery-type-btn strong{background:#dce9f1;color:#16658c}
+.s29-admin #deliveriesSection .delivery-type-btn.is-active strong{background:white;color:#16658c}
+.s29-admin #deliveriesSection #markSelectedDeliveredBtn:not(:disabled){color:white;background:#18764c;border-color:#18764c}
+@media(min-width:700px){.s29-admin-order .s30-campaign-rail>.p29-editorial{flex-basis:59%;min-height:300px;height:330px}.s29-admin-order .p29-rail-card{flex-basis:clamp(150px,23%,220px)}.s30-categories>button{min-height:104px}}
+@media(max-width:359px){.s30-category-icon{width:49px;height:49px}.s30-category-icon svg{width:36px;height:36px}.s29-admin-order .s30-campaign-rail>.p29-editorial{padding:9px;grid-template-columns:minmax(0,42%) minmax(0,1fr)}.s29-admin-order .p29-editorial-copy strong{font-size:21px}}
