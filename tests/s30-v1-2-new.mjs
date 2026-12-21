@@ -27,3 +27,14 @@ assert.match(css,/\.s29-admin-order \.s30-new-single \.s30-new-card\{flex-basis:
 assert.match(css,/\.s30-new-bottle\{[^}]*object-fit:contain/);
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.s29-admin-order \.s30-new-glint\{animation:none/);
 console.log('PASS S30.2: single/multiple/empty arrivals, genuine product image, order and stock states, accessible motion');
+
+// Ranking badges reflect the actual catalogue categories, without affecting Explore.
+ctx.state.perfumes=[{...item,id:1,category:'Dama'},{...item,id:2,category:'Caballero'},{...item,id:3,category:'Unisex'}];
+vm.runInContext("renderAdminDiscovery(rail,[{perfume_id:3,scope:'Todos',rank:3},{perfume_id:2,scope:'Todos',rank:1},{perfume_id:1,scope:'Todos',rank:2}],'top')",ctx);
+assert.deepEqual(rail.children.map(c=>c.querySelector('.s30-rail-category').textContent),['Caballero','Dama','Unisex']);
+assert.deepEqual(rail.children.map(c=>c.querySelector('.p29-rail-tag').textContent),['#1','#2','#3']);
+assert.equal(rail.children[0].querySelector('.p29-rail-add').textContent,'+');
+vm.runInContext("renderAdminDiscovery(rail,[{perfume_id:1}],'explore')",ctx);
+assert.equal(rail.children[0].querySelector('.s30-rail-category'),null);
+for(const category of ['Caballero','Dama','Unisex'])assert.ok(css.includes('.s30-rail-category[data-category="'+category+'"]'));
+console.log('PASS S30.3: accurate category badges, ranking order, order action and unchanged Explore');

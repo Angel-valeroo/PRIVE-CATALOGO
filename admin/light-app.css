@@ -329,3 +329,10 @@ body.s29-admin-order,body.s29-admin{--muted:#394752;--op-secondary:#394752;--s30
 @media(min-width:700px){.s29-admin-order .s30-new-card{flex-basis:48%;min-height:260px}.s29-admin-order .s30-new-single .s30-new-card{flex-basis:100%;grid-template-columns:minmax(0,40%) minmax(0,1fr)}.s29-admin-order .s30-new-copy{padding:20px;gap:10px}.s29-admin-order .s30-new-stage{min-height:260px}.s29-admin-order .s30-new-action{font-size:14px}}
 @media(max-width:359px){.s29-admin-order .s30-new-card{grid-template-columns:minmax(0,42%) minmax(0,1fr)}.s29-admin-order .s30-new-copy{padding:10px 9px}.s29-admin-order .s30-new-heading-icon{width:23px;height:23px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.s29-admin-order .s30-new-glint{animation:none}}
+
+/* S30.3 · Ranking: category badges only; product image stages stay neutral. */
+.s29-admin-order .s30-ranked-card .s30-rail-designer{padding-bottom:5px}
+.s29-admin-order .s30-rail-category{display:inline-block;align-self:flex-start;margin:0 44px 10px 9px;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.15;white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 53px)}
+.s29-admin-order .s30-rail-category[data-category="Caballero"]{background:#dceefa;color:#215d80}
+.s29-admin-order .s30-rail-category[data-category="Dama"]{background:#fce5ef;color:#a13664}
+.s29-admin-order .s30-rail-category[data-category="Unisex"]{background:#dff1e6;color:#2b6c47}

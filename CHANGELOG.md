@@ -1,3 +1,7 @@
+## S30 V1.3 · Categorías en Más vendidos (pruebas, 2026-12-21)
+- Etiqueta de categoría real debajo de diseñador en el ranking: Caballero azul, Dama rosa, Unisex verde.
+- Conserva ranking, fondos neutros, imágenes completas, botón de pedido y demás secciones.
+
 ## S30 V1.2 · Novedades destacadas (pruebas, 2026-12-21)
 - Tarjeta editorial de Lo nuevo: ocupa todo el ancho si hay una novedad y se convierte en carrusel contenido si hay varias.
 - Botella completa, fondo pastel independiente de la categoría, destello suave, etiqueta Nuevo, marca, categoría y acceso al pedido existente.

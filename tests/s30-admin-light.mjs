@@ -27,5 +27,5 @@ assert.match(html,/id="s30CampaignRail"/);assert.match(js,/prefers-reduced-motio
 assert.match(css,/body\.s29-admin-order,body\.s29-admin\{/);assert.match(css,/\.s30-campaign-rail\{position:relative;display:flex;[^}]*overflow-x:auto/);
 assert.match(css,/\.s29-admin-order \.p29-product-stage\{background:linear-gradient/);
 assert.match(admin,/id="s30AccountGoal" max="15"/);
-for(const text of [html,admin]) assert.match(text,/light-app\.css\?v=30\.2/);
+for(const text of [html,admin]) assert.match(text,/light-app\.css\?v=30\.3/);
 console.log('PASS S30: role-scoped light theme, independent catalog, accurate active campaign and contained scrolling');

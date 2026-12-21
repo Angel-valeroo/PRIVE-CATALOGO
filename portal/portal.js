@@ -687,7 +687,12 @@
       if (item.image_url) { const img=document.createElement('img');img.alt='';img.loading='lazy';stage.append(img);window.PriveImages.bind(img,item.image_url); }
       const name=document.createElement('strong');name.textContent=item.name;
       const add=document.createElement('span');add.className='p29-rail-add';add.textContent='+';
-      const designer=document.createElement('small');designer.className='s30-rail-designer';designer.textContent=item.designer||'';card.append(stage,name,designer,add);card.addEventListener('click',()=>openEditorForPerfume(item));target.append(card);
+      const designer=document.createElement('small');designer.className='s30-rail-designer';designer.textContent=item.designer||'';card.append(stage,name,designer);
+      if(kind==='top' && ['Caballero','Dama','Unisex'].includes(item.category)){
+        const category=document.createElement('span');category.className='s30-rail-category';category.dataset.category=item.category;category.textContent=item.category;
+        card.className+=' s30-ranked-card';card.append(category);
+      }
+      card.append(add);card.addEventListener('click',()=>openEditorForPerfume(item));target.append(card);
     }
     if (kind==='top') {
       const item=products[0].item, banner=$('#adminEditorial'), img=$('#adminEditorialImage');
