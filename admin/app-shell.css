@@ -99,3 +99,30 @@
 .s29-general-title{margin-bottom:8px}
 .s29-product-add{display:block;font-size:12px;color:#f4db9d;font-weight:800;padding:8px 3px 1px;border-top:1px solid #4a3e2a;margin-top:6px}
 @media(min-width:520px){.s29-personal-actions{grid-template-columns:1fr 1fr}}
+/* S29 V1.2 — admin's personal ordering home, with the original order engine. */
+.s29-tab{text-decoration:none}
+.s29-admin-order{--app-gold:#e5c783;--app-nav-h:76px;background:radial-gradient(ellipse at 50% -8%,#282119 0,transparent 33rem),#0b0c10}
+.s29-admin-order .portal-shell{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.s29-admin-order .portal-topbar,.s29-admin-order #floatingOrderBtn,.s29-admin-order .portal-notice,.s29-admin-order .welcome-row .status-card,.s29-admin-order .welcome-row .section-kicker{display:none!important}
+.s29-order-topbar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;padding:9px 0 14px;border-bottom:1px solid #302e2c}
+.s29-order-topbar a{text-decoration:none}
+.s29-admin-order .app-view{padding-top:16px;animation:s29-enter .32s ease-out}
+.s29-admin-order .welcome-row{margin:0 0 13px;display:block}
+.s29-admin-order .welcome-row h1{font:600 clamp(26px,6vw,38px)/1.15 "Playfair Display",Georgia,serif}
+.s29-admin-order .welcome-meta{font-size:14px;margin:5px 0 0}
+.s29-admin-order .order-overview{border-color:#685333;background:linear-gradient(125deg,#302719,#17191d);padding:12px 15px;margin:0 0 15px}
+.s29-admin-order .catalog-toolbar{scroll-margin-top:12px}
+.s29-admin-order .search-field input{min-height:52px;border:1px solid #8a7042;background-color:#17191e;font-size:16px}
+.s29-admin-order .catalog-summary{font-size:14px}
+.s29-admin-order .perfume-card{border-radius:18px}
+.s29-admin-order .add-order-btn{min-height:44px}
+.s29-admin-order .s29-dock{z-index:75}
+.s29-cart-tab{position:relative}
+.s29-cart-tab>b{position:absolute;top:1px;right:calc(50% - 23px);background:#e5c783;color:#17120b;border:2px solid #131416;border-radius:999px;padding:1px 5px;font-size:11px;min-width:20px;line-height:16px}
+.s29-admin-order .toast{bottom:calc(83px + env(safe-area-inset-bottom))}
+@media(max-width:520px){.s29-admin-order .portal-shell{width:calc(100% - 24px)}.s29-admin-order .catalog-toolbar{gap:10px}.s29-admin-order .order-overview{gap:8px}.s29-admin-order .order-progress-block{padding:8px 0}.s29-admin-order .order-state-copy small{font-size:12px}}
+.s29-admin-order .catalog-toolbar{margin:0 0 12px}
+.s29-admin-order .order-overview{margin:0 0 13px}
+.s29-admin-order .order-progress-block{display:none}
+.s29-admin-order .order-state-copy{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.s29-admin-order *,.s29-admin-order *::after,.s29-admin-order *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

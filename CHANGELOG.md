@@ -1,3 +1,9 @@
+## S29 V1.2 · Inicio de pedidos para cuenta dual (pruebas, 2026-12-20)
+- Inicio del administrador abre directamente el catálogo operativo de su propia cuenta, con el buscador original, categorías y editor de perfumes/muestras/notas. La misma sesión mantiene sus permisos administrativos.
+- Barra inferior compartida: Inicio, Mi pedido (carrito con contador), Cortes, Entregas y Cuenta. El panel administrativo aprobado se conserva en el menú lateral; también siguen disponibles gestión de catálogo, distribuidores, estadísticas e historial.
+- Navegación de portal y admin con destinos explícitos y verificación del rol. La decoración de Inicio y menú se activa solamente para administrador; el distribuidor conserva la interfaz anterior.
+- Conserva reglas de negocio, edición, confirmación, estados, pedidos y permisos. Pendiente revisión visual y aprobación de Ángel. El futuro rediseño para distribuidores será exclusivo de compras, descubrimiento, cuenta e indicadores propios.
+
 ## S29 V1.1 · Mi pedido desde Inicio (pruebas, 2026-12-20)
 - Acción principal de Inicio: Mi pedido, con accesos directos a agregar perfumes y abrir el carrito de la propia cuenta.
 - Los perfumes de Más vendidos y Lo nuevo abren el editor existente de pedidos; no agregan unidades automáticamente. La gestión administrativa del catálogo permanece en su propia pestaña.

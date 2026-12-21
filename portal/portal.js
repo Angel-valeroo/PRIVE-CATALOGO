@@ -460,6 +460,12 @@
     els.floatingOrderState.textContent = uiStatus;
     els.floatingPerfumes.textContent = totals.perfumes;
     els.floatingSamples.textContent = totals.samples;
+    if (state.profile?.role === 'admin') {
+      const count = $('#adminOrderCount');
+      count.textContent = totals.perfumes + totals.samples;
+      count.hidden = !(totals.perfumes + totals.samples);
+      $('#adminOrderCart').setAttribute('aria-label', 'Mi pedido: ' + totals.perfumes + ' perfumes y ' + totals.samples + ' muestras');
+    }
 
     els.cartCycleText.textContent = `${extraordinary ? `${cycle} · EXTRAORDINARIO` : cycle}${cutoff ? ` · Corte ${cutoff}` : ''}${extraordinary && cycleReason ? ` · ${cycleReason}` : ''}`;
     els.cartDiscountMessage.textContent = progress.message;
@@ -506,6 +512,7 @@
 
   function showLogin(message = '') {
     state.profile = null;
+    setAdminOrderLayout(false);
     state.order = null;
     state.orderItems = [];
     els.appView.hidden = true;
@@ -533,7 +540,7 @@
     els.welcomeTitle.textContent = `Hola, ${name}`;
     els.welcomeMeta.textContent = `${displayRole(state.profile?.role)} · Catálogo operativo PRIVÉ`;
     els.accountStatus.textContent = state.profile?.status === 'active' ? 'Activa' : String(state.profile?.status || '—');
-    if (state.profile?.role === 'admin' && els.adminPanelLink) els.adminPanelLink.textContent = 'Volver a Inicio';
+    setAdminOrderLayout(state.profile?.role === 'admin');
   }
 
   async function validateStoredSession() {
@@ -562,6 +569,36 @@
     } finally { setLoading(false); }
   }
 
+  // S29 V1.2: same account, same order flows; only admin gets the app navigation.
+  function setAdminOrderLayout(enabled) {
+    document.body.classList.toggle('s29-admin-order', enabled);
+    $('#adminOrderHeader').hidden = !enabled;
+    $('#adminOrderDock').hidden = !enabled;
+    if (!enabled && $('#adminOrderMenu').open) $('#adminOrderMenu').close();
+    const toolbar = $('.catalog-toolbar');
+    const orderOverview = $('.order-overview');
+    if (enabled) {
+      orderOverview.parentNode.insertBefore(toolbar, orderOverview);
+      setAdminCartTab(false);
+      $('#adminOrderName').textContent = displayName();
+      els.welcomeMeta.textContent = 'Tu pedido personal';
+      els.adminPanelLink.href = '../admin/?apartado=panel';
+    } else {
+      toolbar.parentNode.insertBefore(orderOverview, toolbar);
+    }
+  }
+  function setAdminCartTab(active) {
+    if (state.profile?.role !== 'admin') return;
+    const home = $('#adminOrderHome'), cart = $('#adminOrderCart');
+    home.classList.toggle('is-active', !active); cart.classList.toggle('is-active', active);
+    (active ? cart : home).setAttribute('aria-current','page');
+    (active ? home : cart).removeAttribute('aria-current');
+  }
+  function adminOrderHome() {
+    closeCart(); closeHistory(); closeHistoryDetail();
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
   // S29 V1.1: the admin home links to existing personal-order flows.
   // No product is added automatically; the existing editor/confirmation rules still apply.
   function openAdminOrderEntry() {
@@ -586,12 +623,14 @@
     els.cartBackdrop.hidden = false;
     els.cartSheet.hidden = false;
     document.body.classList.add('sheet-open');
+    setAdminCartTab(true);
   }
 
   function closeCart() {
     els.cartBackdrop.hidden = true;
     els.cartSheet.hidden = true;
     document.body.classList.remove('sheet-open');
+    setAdminCartTab(false);
   }
 
   function openEditorForPerfume(perfume, { quantity = 1, samples = 0, note = '', presentation = null, item = null } = {}) {
@@ -887,7 +926,7 @@
       if (state.profile?.role !== 'admin') return;
       event.preventDefault();
       if (state.session) saveSession(state.session);
-      window.location.assign('../admin/index.html');
+      window.location.assign('../admin/?apartado=panel');
     });
   }
 
@@ -913,6 +952,29 @@
     }
   });
 
+
+  const adminOrderMenu = $('#adminOrderMenu');
+  const adminOrderMenuBtn = $('#adminOrderMenuBtn');
+  adminOrderMenuBtn.addEventListener('click', () => {
+    if (state.profile?.role === 'admin' && !adminOrderMenu.open) {
+      adminOrderMenu.showModal(); adminOrderMenuBtn.setAttribute('aria-expanded','true');
+    }
+  });
+  $('#adminOrderMenuClose').addEventListener('click', () => adminOrderMenu.close());
+  adminOrderMenu.addEventListener('close', () => adminOrderMenuBtn.setAttribute('aria-expanded','false'));
+  adminOrderMenu.addEventListener('click', event => {
+    if (event.target !== adminOrderMenu) return;
+    const r = adminOrderMenu.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) adminOrderMenu.close();
+  });
+  $('#adminOrderHome').addEventListener('click', adminOrderHome);
+  $('#adminOrderCart').addEventListener('click', openCart);
+  for (const [id, action] of [['adminMenuHome',adminOrderHome],['adminMenuCart',openCart],['adminMenuHistory',openHistory],['adminMenuLogout',()=>els.logoutBtn.click()]]) {
+    $('#'+id).addEventListener('click', () => {
+      if (state.profile?.role !== 'admin') return;
+      adminOrderMenu.close(); action();
+    });
+  }
 
   els.historyBtn.addEventListener('click', openHistory);
   els.closeHistoryBtn.addEventListener('click', closeHistory);

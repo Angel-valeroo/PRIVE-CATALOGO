@@ -8,7 +8,7 @@ const mock=()=>({hidden:false,textContent:'',open:false,close(){this.open=false;
 const sections=['cycles','history','catalog','users','deliveries','orders','detail'];
 const els=Object.fromEntries(sections.map(x=>[x+'Section',mock()]));
 const nodes=Object.fromEntries(['#homeSection','#accountSection','#appMenu','#appTitle','#analyticsSection'].map(x=>[x,mock()]));
-const tabs=['home','cycles','deliveries','catalog','account'].map(panelView=>{
+const tabs=['cycles','deliveries','account'].map(panelView=>{
   const attributes={};const classes=new Set(['s29-tab']);
   return {dataset:{panelView},attributes,classes,classList:{contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},setAttribute:(k,v)=>attributes[k]=v,removeAttribute:k=>delete attributes[k]};
 });

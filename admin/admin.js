@@ -247,7 +247,7 @@
     document.querySelectorAll('[data-panel-view]').forEach(button => {
       const active = button.dataset.panelView === name ||
         (button.classList.contains('s29-tab') && button.dataset.panelView === 'cycles' && (name === 'orders' || name === 'detail' || name === 'history')) ||
-        (button.classList.contains('s29-tab') && button.dataset.panelView === 'account' && (name === 'analytics' || name === 'users'));
+        (button.classList.contains('s29-tab') && button.dataset.panelView === 'account' && ['analytics','users','catalog','home'].includes(name));
       button.classList.toggle('is-active', active);
       if (button.classList.contains('s29-tab')) {
         if (active) button.setAttribute('aria-current', 'page');
@@ -2221,10 +2221,7 @@
       await verifyAdminProfile();
       els.passwordInput.value = '';
       els.sessionBadge.textContent = data.user?.email || 'Admin';
-      showView('app');
-      showPanelSection('home');
-      await loadCycles();
-      loadAppHighlights();
+      await enterAdminApp();
     } catch (error) {
       const friendly = friendlyNetworkError(error);
       if (/acceso administrativo/i.test(friendly.message)) {
@@ -3164,6 +3161,20 @@
   if (els.extraCycleModal) els.extraCycleModal.querySelectorAll('[data-close-extra-cycle-modal]').forEach(node => node.addEventListener('click', closeExtraCycleModal));
   if (els.extraCycleForm) els.extraCycleForm.addEventListener('submit', event => { event.preventDefault(); createExtraCycle(); });
 
+  async function enterAdminApp() {
+    const requested = new URLSearchParams(window.location.search).get('apartado');
+    if (!requested) { window.location.replace('../portal/'); return; }
+    const allowed = new Set(['panel','cycles','deliveries','account','catalog','users','analytics','history']);
+    const view = allowed.has(requested) ? requested : 'panel';
+    showView('app');
+    showPanelSection(view === 'panel' ? 'home' : view);
+    await loadCycles();
+    if (view === 'panel') loadAppHighlights();
+    else if (view !== 'cycles' && view !== 'account') {
+      document.querySelector('[data-panel-view="' + view + '"]').click();
+    }
+  }
+
   async function init() {
     // El panel administrativo comparte la misma sesión del Portal PRIVÉ.
     // No existe un segundo inicio de sesión.
@@ -3179,10 +3190,7 @@
     try {
       await verifyAdminProfile();
       els.sessionBadge.textContent = state.session.user?.email || 'Admin';
-      showView('app');
-      showPanelSection('home');
-      await loadCycles();
-      loadAppHighlights();
+      await enterAdminApp();
     } catch (error) {
       const friendly = friendlyNetworkError(error);
       // Si la cuenta no es admin, vuelve al portal con la misma sesión.
