@@ -7,13 +7,13 @@ const code=source.slice(source.indexOf('  function openCart()'),source.indexOf('
 const state={profile:{role:'admin'},order:{}};
 const els={appView:{hidden:false},cartSheet:{hidden:true},cartBackdrop:{hidden:true},historySheet:{hidden:true}};
 const calls=[];
-const ctx=vm.createContext({els,state,renderOrderUI:()=>{},closeAdminTransientPages:()=>calls.push('close transient'),closeHistory:()=>{els.historySheet.hidden=true;},setAdminCartTab:active=>calls.push(active),adminPageTop:()=>calls.push('top'),document:{body:{classList:{add:x=>calls.push('add '+x),remove:x=>calls.push('remove '+x)}}}});
+const ctx=vm.createContext({els,state,renderOrderUI:()=>{},closeAdminTransientPages:()=>calls.push('close transient'),closeHistory:()=>{els.historySheet.hidden=true;},setAdminCartTab:active=>calls.push(active),adminPageTop:()=>calls.push('top'),s31Navigate:view=>calls.push('s31:'+view),document:{body:{classList:{add:x=>calls.push('add '+x),remove:x=>calls.push('remove '+x)}}}});
 vm.runInContext(code,ctx);
 vm.runInContext('openCart()',ctx);
 assert.equal(els.appView.hidden,true);assert.equal(els.cartBackdrop.hidden,true);assert.equal(els.cartSheet.hidden,false);assert.ok(!calls.includes('add sheet-open'));assert.ok(calls.includes(true));
 vm.runInContext('closeCart()',ctx);assert.equal(els.appView.hidden,false);assert.equal(els.cartSheet.hidden,true);
 state.profile.role='distributor';calls.length=0;vm.runInContext('openCart()',ctx);
-assert.equal(els.cartBackdrop.hidden,false);assert.ok(calls.includes('add sheet-open'));assert.equal(els.appView.hidden,false);
+assert.ok(calls.includes('s31:cart'));assert.ok(!calls.includes('add sheet-open'));
 assert.match(source,/dock\.before\(page\)/);
 assert.match(source,/panel\.setAttribute\('role', enabled \? 'region' : 'dialog'\)/);
 assert.match(css,/\.s29-admin-order :is\(\.cart-sheet,\.history-sheet,\.modal-layer\):not\(\[hidden\]\)\{\s*position:static!important/);
@@ -21,4 +21,4 @@ assert.match(css,/\.s29-admin:has\(\.admin-modal:not\(\[hidden\]\)\) #appView>se
 assert.match(css,/\.s29-admin \.admin-modal:not\(\[hidden\]\)\{position:static!important/);
 assert.match(source,/get_public_monthly_bestsellers/);assert.match(source,/get_public_monthly_arrivals/);
 assert.match(read('portal/index.html'),/premium-pages.css\?v=29.5/);
-console.log('PASS V2: admin cart is independent page; distributors retain prior overlay; admin forms, real discovery and styles');
+console.log('PASS V2: admin cart is independent page; distributors use their own S31 page router; admin forms, real discovery and styles');

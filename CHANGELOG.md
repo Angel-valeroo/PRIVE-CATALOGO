@@ -1,3 +1,10 @@
+## S31 V1 · Portal de distribuidores como aplicación (pruebas, 2026-12-21)
+- Experiencia blanca y azul, inicio comercial con carruseles, más vendidos, novedades y selección de catálogo, búsqueda y categorías.
+- Cinco pestañas independientes: Inicio, Catálogo, Mi pedido, Mis pedidos y Cuenta. Menú exclusivo de distribuidores, sin enlaces administrativos.
+- Carrito, edición, confirmación y detalle del historial a pantalla completa; PDF/Excel existentes. Las claves privadas siguen ocultas en las pantallas del distribuidor.
+- Cuenta con perfil propio, meta de 15 perfumes, corte activo y estadísticas del mes/historial calculadas a partir de pedidos propios confirmados.
+- Sin cambios de SQL, roles, datos, lógica de pedido o diseño visual del administrador aprobado en S30 V1.3. Pendiente validación con cuenta distribuidora real.
+
 ## S30 V1.3 · Categorías en Más vendidos (pruebas, 2026-12-21)
 - Etiqueta de categoría real debajo de diseñador en el ranking: Caballero azul, Dama rosa, Unisex verde.
 - Conserva ranking, fondos neutros, imágenes completas, botón de pedido y demás secciones.

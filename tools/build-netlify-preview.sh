@@ -12,7 +12,7 @@ cp -R assets/distributors/. dist/assets/distributors/
 cp admin/index.html admin/admin.css admin/admin.js admin/app-shell.css admin/premium-pages.css admin/light-app.css dist/admin/
 mkdir -p dist/admin/vendor/webp
 cp -R admin/vendor/webp/. dist/admin/vendor/webp/
-cp portal/index.html portal/portal.css portal/portal.js dist/portal/
+cp portal/index.html portal/portal.css portal/portal.js portal/distributor.css dist/portal/
 cp top/index.html top/top.css top/top.js dist/top/
 cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
 printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
