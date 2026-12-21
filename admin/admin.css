@@ -444,3 +444,203 @@ body::after{
 .delivery-recipient-copy>small.delivery-recipient-done{white-space:normal;line-height:1.4}
 @media(max-width:760px){.delivery-recipient-card{grid-template-columns:46px minmax(0,1fr)}}
 @media(max-width:420px){.delivery-recipient-card{grid-template-columns:42px minmax(0,1fr)}}
+
+/* S28 V1.1 · Logística: jerarquía legible y estados por color, solo en entregas */
+#deliveriesSection{
+  --delivery-pending:#ffc36a;
+  --delivery-pending-border:rgba(255,183,83,.48);
+  --delivery-done:#79e3a9;
+  --delivery-done-border:rgba(93,211,151,.48);
+  --delivery-neutral:#a6a9b1;
+}
+#deliveriesSection .delivery-status-pending,
+#deliveriesSection .delivery-status-partial{--delivery-accent:var(--delivery-pending);--delivery-accent-border:var(--delivery-pending-border);--delivery-accent-bg:rgba(224,153,50,.09)}
+#deliveriesSection .delivery-status-complete{--delivery-accent:var(--delivery-done);--delivery-accent-border:var(--delivery-done-border);--delivery-accent-bg:rgba(62,182,118,.10)}
+#deliveriesSection .delivery-recipient-heading h3{font-size:clamp(22px,5vw,26px);font-weight:750}
+#deliveriesSection .delivery-recipient-heading .muted,#deliveriesSection .delivery-workspace-head .muted,#deliveryRecipientMeta{font-size:14px;line-height:1.45}
+#deliveriesSection .delivery-recipient-picker{gap:14px}
+#deliveriesSection .delivery-recipient-card{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+  padding:15px;border-radius:19px;border:1px solid var(--delivery-accent-border);
+  border-inline-start:4px solid var(--delivery-accent);
+  background:linear-gradient(135deg,var(--delivery-accent-bg),transparent 75%),#141519;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+  text-align:left;min-width:0;
+}
+#deliveriesSection .delivery-recipient-card:hover,
+#deliveriesSection .delivery-recipient-card.is-selected{border-color:var(--delivery-accent);background:linear-gradient(135deg,var(--delivery-accent-bg),rgba(255,255,255,.035)),#18191d;box-shadow:0 0 0 1px var(--delivery-accent-border)}
+#deliveriesSection .delivery-recipient-card:focus-visible{outline:2px solid var(--delivery-accent);outline-offset:3px}
+#deliveriesSection .delivery-recipient-head{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center}
+#deliveriesSection .delivery-recipient-icon{width:44px;height:44px;font-size:12px;border-radius:14px;color:var(--delivery-accent);border-color:var(--delivery-accent-border);background:var(--delivery-accent-bg)}
+#deliveriesSection .delivery-recipient-copy{gap:4px}
+#deliveriesSection .delivery-recipient-copy>strong{font-size:20px;font-weight:800;line-height:1.2;color:#faf8f3;overflow-wrap:anywhere}
+#deliveriesSection .delivery-recipient-copy>small{font-size:13px;line-height:1.3;color:#c0bdba;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#deliveriesSection .delivery-status-badge{
+  display:inline-flex;justify-self:start;align-items:center;gap:5px;white-space:nowrap;
+  padding:6px 8px;border-radius:8px;border:1px solid var(--delivery-accent-border);
+  color:var(--delivery-accent);background:var(--delivery-accent-bg);font-size:12px;font-weight:750;line-height:1.15;
+}
+#deliveriesSection .delivery-status-badge::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
+#deliveriesSection .delivery-recipient-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#deliveriesSection .delivery-metric-block{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 11px;border-radius:12px;border:1px solid var(--metric-border);background:var(--metric-bg);color:var(--metric-color);min-width:0}
+#deliveriesSection .delivery-metric-pending{--metric-color:var(--delivery-pending);--metric-border:rgba(255,183,83,.24);--metric-bg:rgba(224,153,50,.075)}
+#deliveriesSection .delivery-metric-done{--metric-color:var(--delivery-done);--metric-border:rgba(93,211,151,.24);--metric-bg:rgba(62,182,118,.085)}
+#deliveriesSection .delivery-metric-block.is-zero{--metric-color:#a6a9b1;--metric-border:rgba(165,167,175,.15);--metric-bg:rgba(255,255,255,.025)}
+#deliveriesSection .delivery-metric-label{color:var(--metric-color);font-size:13px;font-weight:750;line-height:1.2}
+#deliveriesSection .delivery-metric-unit{display:flex;align-items:baseline;gap:7px;min-width:0;line-height:1.15}
+#deliveriesSection .delivery-metric-unit b{font-size:23px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--metric-color)}
+#deliveriesSection .delivery-metric-unit>span{color:#dbdad6;font-size:13px;font-weight:550;overflow-wrap:anywhere}
+#deliveriesSection .delivery-metric-block.is-zero .delivery-metric-unit>span{color:#a6a9b1}
+#deliveriesSection #deliverySummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#deliveriesSection #deliverySummary .summary-box{display:grid;gap:7px;padding:14px;min-width:0;border:1px solid var(--metric-border);border-radius:14px;background:var(--metric-bg);box-shadow:none}
+#deliveriesSection .delivery-summary-pending{--metric-color:var(--delivery-pending);--metric-border:var(--delivery-pending-border);--metric-bg:rgba(224,153,50,.075)}
+#deliveriesSection .delivery-summary-done{--metric-color:var(--delivery-done);--metric-border:var(--delivery-done-border);--metric-bg:rgba(62,182,118,.085)}
+#deliveriesSection #deliverySummary .summary-box.is-zero{--metric-color:#a6a9b1;--metric-border:rgba(165,167,175,.15);--metric-bg:rgba(255,255,255,.025)}
+#deliveriesSection #deliverySummary .summary-box span{font-size:14px;font-weight:650;color:var(--metric-color);line-height:1.3;text-transform:none;letter-spacing:normal}
+#deliveriesSection #deliverySummary .summary-box strong{font-size:30px;color:var(--metric-color);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.12}
+#deliveriesSection .delivery-cycle-card{border:1px solid var(--delivery-accent-border,var(--line));border-inline-start:4px solid var(--delivery-accent,var(--delivery-pending));background:linear-gradient(135deg,var(--delivery-accent-bg,rgba(224,153,50,.04)),transparent),#141519}
+#deliveriesSection .delivery-cycle-card strong{font-size:18px}
+#deliveriesSection .delivery-cycle-card small{font-size:14px;line-height:1.4;color:#c9c6c1}
+#deliveriesSection .delivery-cycle-card .btn{font-size:14px;min-height:44px}
+#deliveriesSection .delivery-cycle-group h3{font-size:15px;letter-spacing:.045em}
+#deliveriesSection .delivery-perfume-card{border:1px solid var(--delivery-accent-border);border-inline-start:4px solid var(--delivery-accent);border-radius:17px}
+#deliveriesSection .delivery-perfume-head{align-items:center;flex-direction:row;gap:12px;background:var(--delivery-accent-bg);border-bottom-color:var(--delivery-accent-border)}
+#deliveriesSection .delivery-perfume-head>div:first-child{min-width:0}
+#deliveriesSection .delivery-perfume-head h3{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+#deliveriesSection .delivery-perfume-head p{font-size:14px;line-height:1.35}
+#deliveriesSection .delivery-totals{flex:0 0 auto;text-align:right}
+#deliveriesSection .delivery-totals span{display:grid;gap:1px;font-size:13px;color:var(--delivery-accent);font-weight:650;white-space:normal}
+#deliveriesSection .delivery-totals strong{font-size:26px;color:var(--delivery-accent);line-height:1.08;font-weight:800}
+#deliveriesSection .delivery-allocation{border-bottom:1px solid #343438;padding:14px 15px;align-items:center;gap:12px}
+#deliveriesSection .delivery-allocation.is-delivered{opacity:1;background:rgba(62,182,118,.07)}
+#deliveriesSection .delivery-allocation-title{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+#deliveriesSection .delivery-allocation-title strong{font-size:17px;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+#deliveriesSection .delivery-allocation-title span{font-size:15px;font-weight:750;color:var(--delivery-pending)}
+#deliveriesSection .delivery-allocation.is-delivered .delivery-allocation-title span{color:var(--delivery-done)}
+#deliveriesSection .delivery-allocation-main small{font-size:13px;line-height:1.4;color:#bcbab6}
+#deliveriesSection .delivery-row-status{font-weight:750;color:var(--delivery-pending)}
+#deliveriesSection .delivery-allocation.is-delivered .delivery-row-status{color:var(--delivery-done)}
+#deliveriesSection .delivery-check{width:42px;height:42px;flex:0 0 42px;border-color:var(--delivery-pending-border);font-size:19px}
+#deliveriesSection .delivery-allocation.is-delivered .delivery-check{color:#07170e;background:var(--delivery-done);border-color:var(--delivery-done)}
+#deliveriesSection .delivery-allocation.is-selected .delivery-check{color:#1b1002;background:var(--delivery-pending);border-color:var(--delivery-pending)}
+#deliveriesSection .delivery-note{font-size:14px}
+#deliveriesSection .delivery-note span{font-size:12px}
+#deliveriesSection .delivery-type-btn{font-size:16px;min-height:56px}
+#deliveriesSection .delivery-type-btn strong{font-size:20px;min-width:34px;height:34px}
+#deliveriesSection #deliveryStatusFilters .filter-pill{font-size:14px;min-height:42px;padding:8px 12px}
+#deliveriesSection #deliveryStatusFilters [data-delivery-filter="pending"].is-active{color:var(--delivery-pending);border-color:var(--delivery-pending-border);background:rgba(224,153,50,.12)}
+#deliveriesSection #deliveryStatusFilters [data-delivery-filter="delivered"].is-active{color:var(--delivery-done);border-color:var(--delivery-done-border);background:rgba(62,182,118,.12)}
+#deliveriesSection #deliveryCount{font-size:16px;font-weight:750;color:#e5e1da}
+#deliveriesSection .delivery-selection-copy span{font-size:12px}
+#deliveriesSection .delivery-selection-copy strong{font-size:18px}
+#deliveriesSection .delivery-selection-actions .btn{font-size:14px;font-weight:700;min-height:44px}
+#deliveriesSection #markSelectedDeliveredBtn:not(:disabled){color:#102318;background:var(--delivery-done);border-color:var(--delivery-done)}
+#deliveriesSection .delivery-recipient-workspace-head .back-button{font-size:14px}
+@media(max-width:760px){
+  #deliveriesSection #deliverySummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #deliveriesSection .delivery-recipient-card{padding:13px}
+  #deliveriesSection .delivery-recipient-head{grid-template-columns:38px minmax(0,1fr) auto;gap:8px}
+  #deliveriesSection .delivery-recipient-icon{width:38px;height:38px;font-size:11px}
+  #deliveriesSection .delivery-recipient-copy>strong{font-size:19px}
+  #deliveriesSection .delivery-metric-block{padding:10px}
+  #deliveriesSection .delivery-selection-bar{top:72px}
+}
+@media(max-width:360px){
+  #deliveriesSection .delivery-recipient-head{grid-template-columns:36px minmax(0,1fr)}
+  #deliveriesSection .delivery-recipient-head .delivery-status-badge{grid-column:2}
+  #deliveriesSection .delivery-metric-block{padding:9px 8px}
+  #deliveriesSection .delivery-metric-unit{gap:5px}
+  #deliveriesSection .delivery-metric-unit b{font-size:21px}
+  #deliveriesSection .delivery-metric-unit>span{font-size:12px}
+}
+
+/* S28 V1.1 · Base visual del panel: lectura clara en todos los módulos. */
+.prive-admin .topbar{align-items:center;padding:4px 0 17px;border-bottom:1px solid var(--op-border);margin-bottom:20px}
+.prive-admin .topbar h1{font-size:clamp(26px,5vw,38px);line-height:1.08;letter-spacing:-.025em}
+.prive-admin .eyebrow,.prive-admin .auth-kicker{font-size:11px;letter-spacing:.11em}
+.prive-admin .topbar-actions{gap:8px;flex-wrap:wrap}
+.prive-admin .session-badge{font-size:13px;overflow-wrap:anywhere;max-width:260px}
+.prive-admin .btn,.prive-admin .back-button,.prive-admin .text-button{font-size:14px;font-weight:700;min-height:44px;line-height:1.2}
+.prive-admin .btn{border-radius:12px;padding:10px 15px}
+.prive-admin .btn-primary{background:linear-gradient(135deg,#f1d79b,#cba55b);color:#18120a;border:1px solid rgba(229,199,131,.3);box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.prive-admin .btn-ghost{border-color:#41434a;background:rgba(255,255,255,.025);color:#f2efea}
+.prive-admin .btn-danger-soft{color:var(--op-danger)}
+.prive-admin .btn:disabled{opacity:.48}
+.prive-admin .overview-grid{gap:12px}
+.prive-admin .metric-card{border-color:var(--op-border);background:var(--op-surface);border-radius:17px;padding:16px;min-width:0}
+.prive-admin .metric-card-accent{border-color:#806942;background:linear-gradient(140deg,rgba(216,179,95,.13),var(--op-surface))}
+.prive-admin .metric-card span{font-size:14px;text-transform:none;letter-spacing:normal;line-height:1.3;color:var(--op-secondary)}
+.prive-admin .metric-card strong{font-size:clamp(23px,4vw,33px);font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.prive-admin .metric-card-accent strong{font-size:clamp(19px,4vw,27px);color:var(--op-gold)}
+.prive-admin .metric-card small{font-size:13px;line-height:1.35;color:var(--op-secondary)}
+.prive-admin .panel-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:7px;border:1px solid var(--op-border);border-radius:16px;background:#101217;overflow:visible;margin:18px 0 24px}
+.prive-admin .panel-nav .nav-pill{border-radius:11px;border:1px solid transparent;background:transparent;font-size:14px;font-weight:650;color:var(--op-secondary);min-height:46px;padding:9px 7px;white-space:normal;line-height:1.2}
+.prive-admin .panel-nav .nav-pill.is-active{background:var(--op-gold);color:#19130a;border-color:var(--op-gold);font-weight:800}
+.prive-admin .section-heading{gap:14px}
+.prive-admin .section-heading h2{font-size:clamp(25px,5vw,34px);line-height:1.12}
+.prive-admin .section-heading .muted{font-size:14px;line-height:1.45;color:var(--op-secondary)}
+.prive-admin .filter-pill{font-size:14px;min-height:42px;line-height:1.2;padding:8px 13px;font-weight:650}
+.prive-admin .filter-pill.is-active{background:rgba(229,199,131,.13);border-color:#997c44;color:var(--op-gold-bright)}
+.prive-admin .search-box input{font-size:16px;min-height:48px;border-radius:12px}
+.prive-admin .results-count{font-size:14px;color:var(--op-secondary)}
+.prive-admin :is(.cycle-card,.order-card,.catalog-admin-card,.user-admin-card,.table-wrap){background:var(--op-surface);border:1px solid var(--op-border);border-radius:17px;padding:16px}
+.prive-admin .card-title,.prive-admin .catalog-admin-main h3,.prive-admin .user-admin-head h3{font-size:19px;line-height:1.3}
+.prive-admin .card-sub,.prive-admin .catalog-admin-meta,.prive-admin .user-admin-email{font-size:14px;line-height:1.4;color:var(--op-secondary)}
+.prive-admin .stats-row{gap:8px}
+.prive-admin .stat{background:#101217;border:1px solid #303239;border-radius:11px;padding:10px 7px;min-width:0}
+.prive-admin .stat strong{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.prive-admin .stat span{font-size:11px;line-height:1.25;letter-spacing:normal}
+.prive-admin .status-pill{font-size:11px;font-weight:750;letter-spacing:.015em;line-height:1.2;padding:6px 8px;white-space:normal;overflow-wrap:anywhere}
+.prive-admin .catalog-admin-code{font-size:14px;color:var(--op-gold)}
+.prive-admin .catalog-admin-actions,.prive-admin .user-admin-actions,.prive-admin .card-actions{gap:8px}
+.prive-admin .catalog-admin-actions .btn,.prive-admin .user-admin-actions .btn{font-size:13px;min-height:42px;padding:9px 12px}
+.prive-admin .user-admin-meta span{font-size:11px;line-height:1.25;color:var(--op-secondary)}
+.prive-admin .user-admin-meta strong{font-size:14px;line-height:1.3}
+.prive-admin .user-admin-head>div:first-child{min-width:0}
+.prive-admin .user-admin-head .catalog-admin-badges{justify-content:flex-end}
+.prive-admin .admin-modal-card,.prive-admin .auth-card{border:1px solid #575044;background:#17191e;border-radius:22px;padding:22px}
+.prive-admin .admin-modal-card h2,.prive-admin .auth-card h2{font-size:25px;line-height:1.15}
+.prive-admin .stack-form label,.prive-admin .perfume-admin-form label,.prive-admin .manual-order-form label,.prive-admin .analytics-controls label{font-size:14px;line-height:1.35;color:#e3e0da}
+.prive-admin :is(.stack-form,.perfume-admin-form,.manual-order-form,.analytics-controls) :is(input,select,textarea){font-size:16px;min-height:44px}
+.prive-admin .perfume-admin-form label small,.prive-admin .image-paste-label small{font-size:13px;color:var(--op-secondary);line-height:1.45}
+.prive-admin .source-import-heading,.prive-admin .source-import-field{line-height:1.4}
+.prive-admin .source-import-field :is(input,button){font-size:14px;min-height:44px}
+.prive-admin .table-wrap{padding:0;overflow-x:auto}
+.prive-admin .table-wrap :is(th,td){font-size:14px;line-height:1.4}
+.prive-admin .analytics-card h3{font-size:17px}
+.prive-admin .analytics-card{border-color:var(--op-border);background:var(--op-surface);border-radius:16px}
+.prive-admin .analytics-status,.prive-admin #analyticsStatus{font-size:14px}
+@media(max-width:760px){
+ .prive-admin .panel-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+ .prive-admin .panel-nav .nav-pill{font-size:13px;min-height:46px;padding:8px 4px}
+ .prive-admin .topbar{align-items:flex-start;flex-wrap:wrap}
+ .prive-admin .topbar-actions{width:100%;justify-content:flex-start}
+ .prive-admin .topbar-actions .btn{font-size:13px;min-height:40px}
+ .prive-admin .session-badge{max-width:100%;flex-basis:100%}
+ .prive-admin .overview-grid{gap:9px}
+ .prive-admin .metric-card{padding:12px}
+ .prive-admin .section-heading .btn{min-height:44px}
+ .prive-admin :is(.cycle-card,.order-card,.catalog-admin-card,.user-admin-card){padding:13px}
+ .prive-admin .catalog-admin-card{grid-template-columns:72px minmax(0,1fr);gap:11px}
+ .prive-admin .catalog-admin-actions .btn{flex:1 1 100%}
+ .prive-admin .user-admin-head{flex-wrap:wrap}
+ .prive-admin .user-admin-head .catalog-admin-badges{justify-content:flex-start}
+ .prive-admin .admin-modal-card{padding:17px}
+ .prive-admin .stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .prive-admin .stat strong{font-size:21px}
+ .prive-admin .stat span{font-size:12px}
+}
+/* No restablecer posición ni colores de los elementos específicos de logística. */
+#deliveriesSection .btn-ghost{font-size:14px}
+#deliveriesSection .delivery-cycle-card.delivery-status-complete .btn-primary{background:rgba(121,227,169,.14);color:var(--delivery-done);border:1px solid var(--delivery-done-border)}
+.prive-admin .panel-nav{width:100%;max-width:100%}
+@media(min-width:421px) and (max-width:760px){
+ .prive-admin .catalog-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .prive-admin .catalog-admin-actions [data-catalog-action="catalog-active"]{grid-column:1/-1}
+}
+.prive-admin .btn-compact{font-size:13px!important;min-height:40px!important}
+.prive-admin .source-import-field input{font-size:16px}
+@media(max-width:760px){
+ .prive-admin #analyticsSection .analytics-table :is(th,td){font-size:14px}
+ .prive-admin #analyticsSection .analytics-table-stacked tbody td:not(:first-child)::before{font-size:12px}
+}

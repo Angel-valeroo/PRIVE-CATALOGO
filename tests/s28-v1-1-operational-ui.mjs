@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const code=read('portal/portal.js');
+const catalog=code.slice(code.indexOf('  function renderCatalog()'),code.indexOf('\n  }',code.indexOf('  function renderCatalog()'))+4);
+const cart=code.slice(code.indexOf('  function renderCartItems()'),code.indexOf('  function showLogin('));
+const els=new Proxy({}, {get(o,k){return o[k]??=({innerHTML:'',textContent:'',hidden:false,querySelectorAll:()=>[]});}});
+const item={id:'p',name:'GENTLEMAN SOCIETY',designer:'GIVENCHY',category:'Caballero',code:'PRIVATE-CODE',availability_status:'available'};
+const state={filtered:[item],visibleCount:1,profile:{role:'reseller'},orderItems:[{item_id:'i',perfume_id:'p',perfume_name:item.name,designer:item.designer,quantity:3,sample_quantity:2,perfume_code:item.code,customer_note:'Cliente'}],perfumes:[item]};
+const ctx=vm.createContext({state,els,esc:x=>String(x??''),resolveImageUrl:()=>'',orderIsEditable:()=>true});
+vm.runInContext(catalog+'\n'+cart,ctx);
+vm.runInContext('renderCatalog();renderCartItems()',ctx);
+assert.doesNotMatch(els.catalogGrid.innerHTML+els.cartItems.innerHTML,/PRIVATE-CODE/);
+assert.match(els.cartItems.innerHTML,/<b>3<\/b> perfumes/);
+assert.match(els.cartItems.innerHTML,/<b>2<\/b> muestras/);
+assert.match(els.cartItems.innerHTML,/data-duplicate-item="i">Otra línea/);
+assert.match(els.catalogGrid.innerHTML,/data-perfume-id="p"/);
+state.profile.role='admin';vm.runInContext('renderCatalog();renderCartItems()',ctx);
+assert.match(els.catalogGrid.innerHTML,/PRIVATE-CODE/);assert.match(els.cartItems.innerHTML,/PRIVATE-CODE/);
+for(const f of ['admin/index.html','portal/index.html']) {const h=read(f);assert.match(h,/operational-ui\.css\?v=28\.1/);assert.match(h,/class="prive-operational prive-(admin|portal)"/);}
+const portal=read('portal/index.html');assert.match(portal,/id="floatingPerfumes">0<\/b><small>perfumes/);assert.match(portal,/id="floatingSamples">0<\/b><small>muestras/);
+console.log('PASS visual portal: preserved edit/add actions, quantity labels, admin-only code access and shared style');

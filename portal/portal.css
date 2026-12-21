@@ -791,3 +791,123 @@ body::after{
 /* S20 · La clave se muestra únicamente cuando portal.js valida rol Administrador. */
 .perfume-admin-code{margin:.42rem 0 0;font-size:.72rem;letter-spacing:.04em;color:#d9c17f}
 .perfume-admin-code strong{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:#f0d995;font-weight:700}
+
+/* S28 V1.1 · Portal renovado, optimizado para pedidos desde el teléfono. */
+.prive-portal .portal-topbar{padding-bottom:17px;border-color:var(--op-border)}
+.prive-portal .portal-brand{font-size:clamp(28px,6vw,38px);line-height:1.1}
+.prive-portal .portal-overline,.prive-portal .section-kicker{font-size:11px;letter-spacing:.1em}
+.prive-portal .session-badge{font-size:13px;color:var(--op-secondary);max-width:220px}
+.prive-portal :is(.ghost-btn,.secondary-btn,.primary-btn,.text-btn){font-size:14px;font-weight:700;min-height:44px;line-height:1.25}
+.prive-portal .ghost-btn{border-radius:12px;border-color:var(--op-border);background:#15171c;padding:10px 13px}
+.prive-portal .primary-btn{border-radius:13px;background:linear-gradient(135deg,#f1d79b,#cba55b);color:#18120a;border:1px solid rgba(229,199,131,.25);height:auto;min-height:48px;padding:12px 16px}
+.prive-portal .secondary-btn{border-radius:12px;color:var(--op-gold-bright);padding:10px 13px}
+.prive-portal .auth-card{background:var(--op-surface);border:1px solid #575044;border-radius:23px}
+.prive-portal .auth-card h1{font-size:clamp(31px,7vw,43px)}
+.prive-portal .auth-copy{font-size:16px;line-height:1.5}
+.prive-portal .auth-form label{font-size:14px}
+.prive-portal .auth-form input{font-size:16px;min-height:49px}
+.prive-portal .auth-note{font-size:13px;color:var(--op-secondary)}
+.prive-portal .welcome-row h1{font-size:clamp(28px,6vw,39px);line-height:1.12}
+.prive-portal .welcome-meta{font-size:14px;color:var(--op-secondary);line-height:1.4}
+.prive-portal .status-card{border-color:rgba(121,227,169,.25);background:rgba(121,227,169,.055);border-radius:12px;min-width:0;padding:10px 13px}
+.prive-portal .status-card small{font-size:12px}
+.prive-portal .status-card strong{font-size:14px;color:var(--op-success)}
+.prive-portal .portal-notice{font-size:13px;line-height:1.45;margin-top:16px;padding:11px 13px;border-radius:12px}
+.prive-portal .portal-notice span{color:var(--op-secondary)}
+.prive-portal .order-overview{border-color:#645338;background:linear-gradient(135deg,rgba(216,179,95,.10),var(--op-surface));padding:17px;border-radius:18px;gap:15px;margin-top:15px}
+.prive-portal .order-state-copy>strong{font-size:17px;line-height:1.25}
+.prive-portal .order-state-copy>small{font-size:13px;color:var(--op-secondary)}
+.prive-portal .order-state-badge{font-size:11px;padding:5px 9px;text-transform:none;letter-spacing:.02em;min-height:28px}
+.prive-portal .order-progress-head span{font-size:14px;line-height:1.4;color:#dedad2}
+.prive-portal .order-progress-head strong{font-size:18px;color:var(--op-gold);font-variant-numeric:tabular-nums}
+.prive-portal .progress-track{height:9px;border-radius:999px}
+.prive-portal .catalog-toolbar{gap:11px;margin-top:21px}
+.prive-portal .search-field input{font-size:16px;height:51px;border-radius:12px}
+.prive-portal .filter-pills{gap:7px}
+.prive-portal .filter-pill{font-size:14px;min-height:43px;padding:10px 13px;font-weight:650;border-radius:11px}
+.prive-portal .filter-pill.is-active{background:var(--op-gold);color:#19130a;border-color:var(--op-gold);font-weight:800}
+.prive-portal .catalog-summary{font-size:14px;color:var(--op-secondary);margin:12px 0;line-height:1.3}
+.prive-portal .catalog-grid{gap:13px;align-items:stretch}
+.prive-portal .perfume-card{display:flex;flex-direction:column;border-color:#383a40;background:var(--op-surface);border-radius:16px;min-width:0}
+.prive-portal .perfume-image-wrap{background:radial-gradient(ellipse at 50% 44%,#292a30 0%,#181a1f 55%,#13151a 100%);border-bottom:1px solid #303239;flex:none}
+.prive-portal .perfume-copy{display:flex;flex-direction:column;gap:7px;flex:1;padding:13px;min-width:0}
+.prive-portal .perfume-category{align-self:flex-start;color:var(--op-gold);font-size:11px;font-weight:650;letter-spacing:.04em;margin:0}
+.prive-portal .perfume-copy h2{font-family:Inter,system-ui,sans-serif;font-size:17px;font-weight:750;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+.prive-portal .perfume-designer{font-size:13px;line-height:1.3;color:var(--op-secondary);margin:0;overflow-wrap:anywhere}
+.prive-portal .perfume-admin-code,.prive-portal .stock-notice{font-size:12px;line-height:1.35;margin:0}
+.prive-portal .add-order-btn{font-size:14px;font-weight:750;min-height:44px;height:auto;line-height:1.22;white-space:normal;padding:9px 10px;margin-top:auto;border-radius:11px;background:rgba(229,199,131,.11);color:var(--op-gold-bright);border:1px solid #806942}
+.prive-portal .add-order-btn:not(:disabled):hover{background:var(--op-gold);color:#18120a}
+.prive-portal .add-order-btn:disabled{color:#9e9e9e;border-color:#45454a;background:#24252a}
+.prive-portal .floating-order{background:#181b20;border-color:#b69555;min-height:68px;border-radius:17px;color:#f7f4ef}
+.prive-portal .floating-order-copy strong{font-size:16px;line-height:1.2;color:var(--op-gold-bright)}
+.prive-portal .floating-order-copy small{font-size:12px}
+.prive-portal .floating-order-totals b{font-size:20px;line-height:1.1}
+.prive-portal .floating-order-totals small{font-size:12px}
+.prive-portal .cart-sheet,.prive-portal .history-sheet{background:#0e1014}
+.prive-portal .cart-sheet-head h2,.prive-portal .editor-modal h2,.prive-portal .confirm-modal h2{font-size:29px;line-height:1.12}
+.prive-portal .cart-item,.prive-portal .portal-history-card,.prive-portal .history-detail-item{background:var(--op-surface);border:1px solid var(--op-border);border-radius:14px;padding:13px}
+.prive-portal .cart-item-main h3,.prive-portal .history-card-top h3{font-size:17px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.prive-portal .cart-item-main small,.prive-portal .cart-note,.prive-portal .cart-code,.prive-portal .cart-presentation{font-size:13px;line-height:1.4;color:var(--op-secondary)}
+.prive-portal .cart-item-stats span{font-size:14px;color:var(--op-secondary)}
+.prive-portal .cart-item-stats b{font-size:19px;color:var(--op-gold);font-variant-numeric:tabular-nums}
+.prive-portal .cart-item-actions{gap:7px;flex-wrap:wrap}
+.prive-portal .cart-item-actions button{font-size:13px;min-height:42px;font-weight:700;border-radius:10px;padding:8px 10px}
+.prive-portal .cart-item-actions .is-danger{color:var(--op-danger)}
+.prive-portal .cart-totals-card small,.prive-portal .history-detail-summary small{font-size:14px;color:var(--op-secondary)}
+.prive-portal .cart-totals-card strong,.prive-portal .history-detail-summary strong{font-size:26px;color:var(--op-gold);font-variant-numeric:tabular-nums}
+.prive-portal .cart-status-strip,.prive-portal .history-help,.prive-portal .history-card-top small,.prive-portal .history-card-top span,.prive-portal .history-card-totals{font-size:13px;line-height:1.4}
+.prive-portal .history-card-totals strong{font-size:18px;color:var(--op-gold)}
+.prive-portal .editor-modal,.prive-portal .confirm-modal,.prive-portal .history-detail-modal{border-color:#575044;background:#17191e;border-radius:20px}
+.prive-portal .item-editor-form label,.prive-portal .editor-perfume,.prive-portal .confirm-warning,.prive-portal .confirm-check{font-size:15px;line-height:1.4}
+.prive-portal .stepper input{font-size:19px;font-weight:750}
+.prive-portal .stepper button{font-size:22px;min-height:44px}
+.prive-portal .item-editor-form :is(input,textarea){font-size:16px}
+.prive-portal .history-detail-item h3{font-size:17px}
+.prive-portal .history-detail-item :is(small,span){font-size:14px}
+@media(max-width:650px){
+ .prive-portal .portal-topbar{flex-direction:column;align-items:stretch;gap:13px}
+ .prive-portal .session-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:7px}
+ .prive-portal .session-badge{flex:1 0 100%;max-width:100%;font-size:12px}
+ .prive-portal .session-actions .ghost-btn{flex:1 1 auto;max-width:none;min-height:43px;font-size:13px}
+ .prive-portal .app-view{padding-top:22px}
+ .prive-portal .welcome-row{display:flex;align-items:center;gap:10px}
+ .prive-portal .welcome-row>div:first-child{min-width:0}
+ .prive-portal .welcome-row h1{overflow-wrap:anywhere}
+ .prive-portal .status-card{width:auto;flex:0 0 auto;padding:9px 9px}
+ .prive-portal .status-card small{font-size:11px}
+ .prive-portal .status-card strong{font-size:13px}
+ .prive-portal .portal-notice{margin-top:14px}
+ .prive-portal .filter-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:5px}
+ .prive-portal .filter-pill{min-width:0;padding:9px 4px;font-size:13px;white-space:normal}
+ .prive-portal .catalog-grid{gap:9px}
+ .prive-portal .perfume-copy{padding:10px}
+ .prive-portal .perfume-copy h2{font-size:16px}
+ .prive-portal .perfume-category{font-size:10px}
+ .prive-portal .perfume-designer{font-size:12px}
+ .prive-portal .add-order-btn{font-size:13px;padding:8px 5px}
+ .prive-portal .floating-order-copy strong{font-size:15px}
+ .prive-portal .floating-order-copy small{font-size:11px}
+ .prive-portal .cart-item{grid-template-columns:64px minmax(0,1fr);gap:10px}
+ .prive-portal .cart-item-image{width:64px;height:84px}
+ .prive-portal .cart-item-actions button{flex:1 1 auto;min-height:42px}
+}
+@media(max-width:360px){
+ .prive-portal .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .prive-portal .perfume-card{max-width:none}
+ .prive-portal .perfume-copy{padding:9px}
+ .prive-portal .perfume-copy h2{font-size:15px}
+ .prive-portal .welcome-row{align-items:flex-start;flex-wrap:wrap}
+}
+/* Cantidades identificadas también en teléfonos; no se ocultan sus unidades. */
+.prive-portal .floating-order-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:none!important}
+.prive-portal .floating-order-unit{min-width:0;display:grid;justify-items:center;gap:2px;padding-inline:3px;line-height:1.15}
+.prive-portal .floating-order-unit+.floating-order-unit{border-inline-start:1px solid #53504a;padding-inline-start:8px}
+.prive-portal .floating-order-unit small{display:block!important;font-size:11px;line-height:1.1;color:var(--op-secondary)}
+@media(max-width:360px){
+ .prive-portal .floating-order-totals{gap:3px}
+ .prive-portal .floating-order-unit{padding-inline:1px}
+ .prive-portal .floating-order-unit+.floating-order-unit{padding-inline-start:5px}
+ .prive-portal .floating-order-unit small{font-size:10px}
+ .prive-portal .floating-order-unit b{font-size:18px}
+ .prive-portal .floating-order-copy strong{font-size:14px}
+}

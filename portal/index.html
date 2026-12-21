@@ -14,9 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./portal.css?v=4.2">
+  <link rel="stylesheet" href="../assets/operational-ui.css?v=28.1">
+  <link rel="stylesheet" href="./portal.css?v=28.1">
 </head>
-<body>
+<body class="prive-operational prive-portal">
   <main class="portal-shell">
     <header class="portal-topbar">
       <div>
@@ -34,8 +35,8 @@
     <section id="loginView" class="auth-view">
       <div class="auth-card">
         <p class="section-kicker">ACCESO PRIVADO</p>
-        <h1>Distribuidores y administradores</h1>
-        <p class="auth-copy">Ingresa con tu cuenta individual de PRIVÉ para consultar el catálogo y gestionar tus pedidos.</p>
+        <h1>Bienvenido a PRIVÉ</h1>
+        <p class="auth-copy">Inicia sesión para consultar el catálogo y gestionar tus pedidos.</p>
         <form id="loginForm" class="auth-form" novalidate>
           <label>
             <span>Correo</span>
@@ -69,8 +70,8 @@
       </div>
 
       <div class="portal-notice">
-        <strong>Las claves son exclusivas del Administrador.</strong>
-        <span>Distribuidores pueden buscar por clave para localizar un perfume, pero la clave nunca se muestra en su cuenta.</span>
+        <strong>Búsqueda por clave</strong>
+        <span>Puedes buscar por clave. Solo el administrador puede visualizarla.</span>
       </div>
 
       <section class="order-overview" aria-label="Estado del pedido">
@@ -126,9 +127,8 @@
       <strong>Ver mi pedido</strong>
     </span>
     <span class="floating-order-totals">
-      <b id="floatingPerfumes">0</b><small>perfumes</small>
-      <i></i>
-      <b id="floatingSamples">0</b><small>muestras</small>
+      <span class="floating-order-unit"><b id="floatingPerfumes">0</b><small>perfumes</small></span>
+      <span class="floating-order-unit"><b id="floatingSamples">0</b><small>muestras</small></span>
     </span>
   </button>
 
@@ -138,7 +138,7 @@
     <header class="cart-sheet-head">
       <div>
         <p class="section-kicker">MI PEDIDO</p>
-        <h2>Resumen del pedido</h2>
+        <h2>Mi pedido</h2>
       </div>
       <button id="closeCartBtn" class="icon-btn" type="button" aria-label="Cerrar pedido">×</button>
     </header>
@@ -295,6 +295,6 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./portal.js?v=27.0" defer></script>
+  <script src="./portal.js?v=28.1" defer></script>
 </body>
 </html>

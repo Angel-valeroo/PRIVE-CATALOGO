@@ -14,9 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./admin.css?v=28.0">
+  <link rel="stylesheet" href="../assets/operational-ui.css?v=28.1">
+  <link rel="stylesheet" href="./admin.css?v=28.1">
 </head>
-<body>
+<body class="prive-operational prive-admin">
   <main class="admin-shell">
     <header class="topbar">
       <div>
@@ -34,7 +35,7 @@
       <div class="auth-card">
         <p class="auth-kicker">Acceso privado</p>
         <h2>Administrador PRIVÉ</h2>
-        <p class="muted">Inicia sesión con tu cuenta administrativa de Supabase.</p>
+        <p class="muted">Inicia sesión con tu cuenta administrativa de PRIVÉ.</p>
         <form id="loginForm" class="stack-form">
           <label>
             <span>Correo</span>
@@ -67,7 +68,7 @@
         <button class="nav-pill" type="button" data-panel-view="history">Historial</button>
         <button class="nav-pill" type="button" data-panel-view="catalog">Catálogo</button>
         <button class="nav-pill" type="button" data-panel-view="users">Distribuidores</button>
-        <button class="nav-pill" type="button" data-panel-view="deliveries">Pendientes de entrega</button>
+        <button class="nav-pill" type="button" data-panel-view="deliveries">Entregas</button>
         <button class="nav-pill" type="button" data-panel-view="analytics">Analíticas</button>
       </nav>
 
@@ -90,7 +91,7 @@
           <div>
             <p class="eyebrow">OPERACIÓN</p>
             <h2>Cortes de pedido</h2>
-            <p class="muted">Consulta cada corte, revisa sus pedidos y descarga el consolidado para proveedor.</p>
+            <p class="muted">Revisa tus cortes y descarga el consolidado para proveedor.</p>
           </div>
           <div class="section-actions"><button id="newExtraCycleBtn" class="btn btn-primary" type="button">+ Corte extraordinario</button><button id="refreshBtn" class="btn btn-ghost" type="button">Actualizar</button></div>
         </div>
@@ -136,7 +137,7 @@
           <div>
             <p class="eyebrow">CATÁLOGO</p>
             <h2>Perfumes</h2>
-            <p class="muted">Agrega, edita y controla disponibilidad. Los cambios operativos se reflejan en el Portal PRIVÉ desde Supabase.</p>
+            <p class="muted">Agrega perfumes y controla su disponibilidad.</p>
           </div>
           <button id="newPerfumeBtn" class="btn btn-primary" type="button">+ Nuevo perfume</button>
         </div>
@@ -543,6 +544,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="loadingLayer" class="loading-layer" hidden><div class="spinner"></div><span>Procesando…</span></div>
   </main>
-  <script src="./admin.js?v=28.0" defer></script>
+  <script src="./admin.js?v=28.1" defer></script>
 </body>
 </html>

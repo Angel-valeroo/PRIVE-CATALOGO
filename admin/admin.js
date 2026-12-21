@@ -1508,6 +1508,23 @@
     });
   }
 
+  function deliveryVisualStatus(pending, done) {
+    return pending > 0 ? (done > 0 ? 'partial' : 'pending') : 'complete';
+  }
+
+  function deliveryStatusText(status) {
+    return status === 'complete' ? 'Entregado' : status === 'partial' ? 'Parcial' : 'Pendiente';
+  }
+
+  function deliveryMetricBlock(kind, perfumes, samples) {
+    const isDone = kind === 'done';
+    return `<span class="delivery-metric-block delivery-metric-${kind} ${perfumes + samples === 0 ? 'is-zero' : ''}">
+      <span class="delivery-metric-label">${isDone ? 'Entregados' : 'Pendientes'}</span>
+      <span class="delivery-metric-unit"><b>${perfumes}</b><span>${deliveryUnitLabel(perfumes, 'perfumes')}</span></span>
+      <span class="delivery-metric-unit"><b>${samples}</b><span>${deliveryUnitLabel(samples, 'samples')}</span></span>
+    </span>`;
+  }
+
   function renderDeliveryCyclePicker() {
     const cycles = state.deliveryCycles.filter(c => !c.archived_at).sort(recentCycleFirst);
     if (!cycles.length) {
@@ -1528,14 +1545,19 @@
           </div>
           <button class="btn btn-ghost" type="button" data-delivery-action="activate">Iniciar entregas</button>
         </article>`).join('')}</div>` : ''}
-      ${active.length ? `<div class="delivery-cycle-group"><h3>En seguimiento</h3>${active.map(c => `
-        <article class="delivery-cycle-card ${state.selectedDeliveryCycle?.cycle_id === c.cycle_id ? 'is-selected' : ''}" data-delivery-cycle="${esc(c.cycle_id)}">
+      ${active.length ? `<div class="delivery-cycle-group"><h3>En seguimiento</h3>${active.map(c => {
+        const pending = (Number(c.pending_perfumes)||0) + (Number(c.pending_samples)||0);
+        const done = (Number(c.delivered_perfumes)||0) + (Number(c.delivered_samples)||0);
+        const status = deliveryVisualStatus(pending, done);
+        return `<article class="delivery-cycle-card delivery-status-${status} ${state.selectedDeliveryCycle?.cycle_id === c.cycle_id ? 'is-selected' : ''}" data-delivery-cycle="${esc(c.cycle_id)}">
           <div>
             <strong>${esc(c.cycle_name || 'Corte')}</strong>
+            <span class="delivery-status-badge">${deliveryStatusText(status)}</span>
             <small>${deliveryUnitText(Number(c.pending_perfumes)||0, 'perfumes')} · ${deliveryUnitText(Number(c.pending_samples)||0, 'samples')} pendientes</small>
           </div>
           <button class="btn btn-primary" type="button" data-delivery-action="open">Abrir</button>
-        </article>`).join('')}</div>` : ''}`;
+        </article>`;
+      }).join('')}</div>` : ''}`;
   }
 
   function renderDeliveryRecipients() {
@@ -1556,13 +1578,19 @@
       const meta = group.isAdmin
         ? 'Clientes directos, stock y muestras'
         : (group.distributorName && group.distributorName !== group.label ? group.distributorName : 'Distribuidor PRIVÉ');
-      return `<button class="delivery-recipient-card ${state.selectedDeliveryRecipient === group.key ? 'is-selected' : ''}" type="button" data-delivery-recipient="${esc(group.key)}">
-        <span class="delivery-recipient-icon">${group.isAdmin ? 'PRIVÉ' : esc(group.label.slice(0,2).toUpperCase())}</span>
-        <span class="delivery-recipient-copy">
-          <strong>${esc(group.label)}</strong>
-          <small>${esc(meta)}</small>
-          <span><b>${perfumePending}</b> ${deliveryUnitLabel(perfumePending, 'perfumes')} · <b>${samplePending}</b> ${deliveryUnitLabel(samplePending, 'samples')} pendientes</span>
-          <small class="delivery-recipient-done">Entregados: ${deliveryUnitText(perfumeDone, 'perfumes')} · ${deliveryUnitText(sampleDone, 'samples')}</small>
+      const status = deliveryVisualStatus(perfumePending + samplePending, perfumeDone + sampleDone);
+      return `<button class="delivery-recipient-card delivery-status-${status} ${state.selectedDeliveryRecipient === group.key ? 'is-selected' : ''}" type="button" data-delivery-recipient="${esc(group.key)}" aria-pressed="${state.selectedDeliveryRecipient === group.key ? 'true' : 'false'}">
+        <span class="delivery-recipient-head">
+          <span class="delivery-recipient-icon">${group.isAdmin ? 'PRIVÉ' : esc(group.label.slice(0,2).toUpperCase())}</span>
+          <span class="delivery-recipient-copy">
+            <strong>${esc(group.label)}</strong>
+            <small>${esc(meta)}</small>
+          </span>
+          <span class="delivery-status-badge">${deliveryStatusText(status)}</span>
+        </span>
+        <span class="delivery-recipient-metrics">
+          ${deliveryMetricBlock('pending', perfumePending, samplePending)}
+          ${deliveryMetricBlock('done', perfumeDone, sampleDone)}
         </span>
       </button>`;
     }).join('');
@@ -1599,11 +1627,11 @@
     const pendingPerfumes = pending.reduce((s,r)=>s+Number(r.quantity||0),0);
     const pendingSamples = pending.reduce((s,r)=>s+Number(r.sample_quantity||0),0);
     els.deliverySummary.innerHTML = [
-      ['Perfumes pendientes', pendingPerfumes],
-      ['Muestras pendientes', pendingSamples],
-      ['Perfumes entregados', deliveryUnits(delivered, 'perfumes')],
-      ['Muestras entregadas', deliveryUnits(delivered, 'samples')]
-    ].map(([label,value]) => `<div class="summary-box"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
+      ['Perfumes pendientes', pendingPerfumes, 'pending'],
+      ['Muestras pendientes', pendingSamples, 'pending'],
+      ['Perfumes entregados', deliveryUnits(delivered, 'perfumes'), 'done'],
+      ['Muestras entregadas', deliveryUnits(delivered, 'samples'), 'done']
+    ].map(([label,value,kind]) => `<div class="summary-box delivery-summary-${kind} ${value === 0 ? 'is-zero' : ''}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
 
     els.archiveDeliveryCycleBtn.disabled = pending.length !== 0 || state.deliveryItems.length === 0;
     renderDeliveryRecipients();
@@ -1638,10 +1666,11 @@
       const presentation = group.presentation === 'dama' ? 'Dama' : (group.presentation === 'caballero' ? 'Caballero' : '');
       const total = state.deliveryType === 'samples' ? samples : qty;
       const selectableRows = group.rows.filter(row => !row.delivered);
+      const groupStatus = deliveryVisualStatus(deliveryUnits(selectableRows), deliveryUnits(group.rows.filter(row => row.delivered)));
       const selectedRows = selectableRows.filter(row => state.deliverySelection.has(String(row.delivery_key || '')));
       const hasSelection = selectedRows.length > 0;
       const allSelected = selectableRows.length > 0 && selectedRows.length === selectableRows.length;
-      return `<article class="delivery-perfume-card ${hasSelection ? 'has-selection' : ''} ${allSelected ? 'is-selected' : ''}" aria-selected="${hasSelection ? 'true' : 'false'}">
+      return `<article class="delivery-perfume-card delivery-status-${groupStatus} ${hasSelection ? 'has-selection' : ''} ${allSelected ? 'is-selected' : ''}" aria-selected="${hasSelection ? 'true' : 'false'}">
         <div class="delivery-perfume-head">
           <div><h3>${esc(group.name || 'Perfume')}</h3><p>${esc(group.code || '')}${presentation ? ` · ${esc(presentation)}` : ''}</p></div>
           <div class="delivery-totals"><span><strong>${total}</strong> ${state.deliveryType === 'samples' ? `muestra${total===1?'':'s'}` : `perfume${total===1?'':'s'}`}</span></div>
@@ -1658,7 +1687,7 @@
               <div class="delivery-allocation-title"><strong>${esc(deliveryVisibleName(row))}</strong><span>${amount} ${state.deliveryType === 'samples' ? `muestra${amount===1?'':'s'}` : `perfume${amount===1?'':'s'}`}</span></div>
               ${row.delivery_kind === 'direct_client' ? '<p class="delivery-note"><span>Cliente directo</span>Entrega personal</p>' : ''}
               ${row.delivery_kind === 'admin_note_review' ? `<p class="delivery-note delivery-note-warning"><span>Revisar captura</span>La nota no coincide con la cantidad de perfumes: ${esc(row.customer_note || '')}</p>` : ''}
-              <small>${esc(row.folio || '')}${row.delivered_at ? ` · Entregado ${esc(formatDateTime(row.delivered_at))}` : ''}</small>
+              <small class="delivery-row-meta"><span class="delivery-row-status">${row.delivered ? 'Entregado' : 'Pendiente'}</span>${row.folio ? ` · ${esc(row.folio)}` : ''}${row.delivered_at ? ` · ${esc(formatDateTime(row.delivered_at))}` : ''}</small>
             </div>
           </div>`;
         }).join('')}</div>

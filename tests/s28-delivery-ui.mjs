@@ -12,20 +12,29 @@ const rows=[
  row('stock',2,0,false,{distributor_id:'admin',delivery_kind:'admin_stock'}),
  row('client',3,0,true,{distributor_id:'admin',delivery_kind:'direct_client',delivery_recipient:'Ana'}),
  row('client:pending',2,0,false,{distributor_id:'admin',delivery_kind:'direct_client',delivery_recipient:'Ana'}),
- row('adminsample',0,1,false,{distributor_id:'admin',delivery_kind:'admin_sample'})
+ row('adminsample',0,1,false,{distributor_id:'admin',delivery_kind:'admin_sample'}),
+ row('complete',25,0,true,{distributor_id:'azucena',distributor_alias:'Azucena'}),
+ row('pending',5,0,false,{distributor_id:'david',distributor_alias:'David'})
 ];
-const state={deliveryItems:rows,deliveryCycles:[],selectedDeliveryRecipient:'soto',deliveryType:'perfumes',deliveryFilter:'pending',deliverySearch:'',deliverySelection:new Set(['a','b']),deliveryBatchBusy:false};
+const state={deliveryItems:rows,deliveryCycles:[{cycle_id:'full',cycle_name:'Corte completo',activated_at:'now',pending_perfumes:0,pending_samples:0,delivered_perfumes:25,delivered_samples:2},{cycle_id:'partial',cycle_name:'Corte parcial',activated_at:'now',pending_perfumes:2,pending_samples:1,delivered_perfumes:3,delivered_samples:0}],selectedDeliveryRecipient:'soto',deliveryType:'perfumes',deliveryFilter:'pending',deliverySearch:'',deliverySelection:new Set(['a','b']),deliveryBatchBusy:false};
 const ctx=vm.createContext({state,els,esc:x=>String(x??''),formatDateTime:()=>'',recentCycleFirst:()=>0});
 vm.runInContext(code,ctx);
 const run=source=>vm.runInContext(source,ctx);
 run('renderDeliveries()');
+run('renderDeliveryCyclePicker()');
+assert.match(els.deliveryCyclePicker.innerHTML,/delivery-status-complete[^>]*data-delivery-cycle="full"/);
+assert.match(els.deliveryCyclePicker.innerHTML,/delivery-status-partial[^>]*data-delivery-cycle="partial"/);
 assert.equal(els.deliveryCount.textContent,'4 perfumes');
 assert.equal(els.deliverySelectionCount.textContent,'4 perfumes');
 assert.equal(els.markSelectedDeliveredBtn.textContent,'Entregar 4 perfumes');
 assert.equal(els.deliveryPerfumeTabCount.textContent,4);
 assert.equal(els.deliverySampleTabCount.textContent,2);
-assert.match(els.deliveryRecipientPicker.innerHTML,/<b>4<\/b> perfumes · <b>2<\/b> muestras pendientes/);
-assert.match(els.deliveryRecipientPicker.innerHTML,/Entregados: 2 perfumes · 1 muestra/);
+const sotoCard=els.deliveryRecipientPicker.innerHTML.split('data-delivery-recipient="soto"')[0].split('<button').at(-1);
+assert.match(sotoCard,/delivery-status-partial/);
+assert.match(els.deliveryRecipientPicker.innerHTML,/Pendientes<\/span>\s*<span class="delivery-metric-unit"><b>4<\/b><span>perfumes<\/span><\/span>\s*<span class="delivery-metric-unit"><b>2<\/b><span>muestras/);
+assert.match(els.deliveryRecipientPicker.innerHTML,/Entregados<\/span>\s*<span class="delivery-metric-unit"><b>2<\/b><span>perfumes<\/span><\/span>\s*<span class="delivery-metric-unit"><b>1<\/b><span>muestra/);
+assert.match(els.deliveryRecipientPicker.innerHTML,/delivery-status-complete[^>]*data-delivery-recipient="azucena"/);
+assert.match(els.deliveryRecipientPicker.innerHTML,/delivery-status-pending[^>]*data-delivery-recipient="david"/);
 assert.match(els.deliverySummary.innerHTML,/Perfumes entregados/);
 assert.doesNotMatch(els.deliveryRecipientPicker.innerHTML+els.deliverySummary.innerHTML+els.deliveryCount.textContent,/asignaci[oó]n/i);
 state.selectedDeliveryRecipient='admin';state.deliverySelection.clear();run('renderDeliveries()');

@@ -498,7 +498,7 @@
             <div class="cart-item-stats"><span><b>${Number(item.quantity || 0)}</b> perfume${Number(item.quantity || 0) === 1 ? '' : 's'}</span><span><b>${Number(item.sample_quantity || 0)}</b> muestra${Number(item.sample_quantity || 0) === 1 ? '' : 's'}</span></div>
             ${presentation}
             ${note}
-            ${editable ? `<div class="cart-item-actions"><button type="button" data-edit-item="${esc(item.item_id)}">Editar</button><button type="button" data-duplicate-item="${esc(item.item_id)}">Otra asignación</button><button class="is-danger" type="button" data-delete-item="${esc(item.item_id)}">Eliminar</button></div>` : ''}
+            ${editable ? `<div class="cart-item-actions"><button type="button" data-edit-item="${esc(item.item_id)}">Editar</button><button type="button" data-duplicate-item="${esc(item.item_id)}">Otra línea</button><button class="is-danger" type="button" data-delete-item="${esc(item.item_id)}">Eliminar</button></div>` : ''}
           </div>
         </article>`;
     }).join('');
@@ -582,7 +582,7 @@
     state.editorMode = item ? 'edit' : 'add';
     const image = resolveImageUrl(perfume.image_url);
     els.editorDesigner.textContent = perfume.designer || '';
-    els.editorTitle.textContent = item ? 'Editar asignación' : 'Agregar al pedido';
+    els.editorTitle.textContent = item ? 'Editar perfume' : 'Agregar al pedido';
     els.editorPerfume.textContent = perfume.name || '';
     els.itemQuantity.value = Math.max(1, Number(quantity || 1));
     els.itemSamples.value = Math.max(0, Number(samples || 0));

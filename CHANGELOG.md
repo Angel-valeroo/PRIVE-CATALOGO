@@ -1,3 +1,10 @@
+## S28 V1.1 · Renovación visual operativa (pruebas, 2026-12-20)
+- Entregas: estados completados verdes, pendientes y parciales ámbar; tarjetas con cantidades grandes y métricas separadas por perfumes y muestras. Se aplica al resumen, destinatarios y detalle.
+- Admin: navegación de módulos adaptada a móvil, jerarquía de texto, controles táctiles, tarjetas, formularios y tablas más legibles.
+- Portal de distribuidores: identidad negra y dorada, mejoras en acceso, catálogo, carrito, editor e historial; contadores de perfumes y muestras explícitos.
+- Hoja de estilos operativa compartida y versiones de recursos actualizadas. Sin cambios de SQL, reglas de negocio, permisos ni catálogo público.
+- Primera etapa de simplificación visual; pendiente validación en dispositivo antes de publicar main.
+
 ## S28 V1 · Pendientes de entrega por unidades (pruebas, 2026-12-20)
 - Usa la cantidad confirmada de cada línea: con un cliente solo (incluso una nota antigua con paréntesis), el total corresponde a ese cliente; sin nota, se muestra Stock. Con varios nombres se conserva NOMBRE (N), y los sobrantes aparecen como Stock; las cantidades incompatibles muestran REVISAR NOTA.
 - Tarjetas, resúmenes, filtros, pestañas, selección múltiple y conteos del corte solo indican unidades de perfumes y muestras, pendientes y entregadas; los distribuidores continúan consolidados y las muestras continúan individuales.

@@ -1,0 +1,16 @@
+/* PRIVÉ · S28 V1.1 · Shared operational design system; public catalog unchanged. */
+.prive-operational{
+  --op-gold:#e5c783;--op-gold-bright:#f4db9d;
+  --op-surface:#15171c;--op-surface-raised:#1b1d23;
+  --op-border:#383a40;--op-secondary:#c3c0bb;
+  --op-success:#79e3a9;--op-warning:#ffc36a;--op-danger:#ff9c9c;
+  background:radial-gradient(ellipse at 50% -10%,rgba(216,179,95,.12),transparent 35rem),#090b0f;
+  color:#f7f4ef;font-family:Inter,system-ui,-apple-system,sans-serif;
+}
+.prive-operational button,.prive-operational input,.prive-operational select,.prive-operational textarea{font-family:inherit}
+.prive-operational :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--op-gold-bright);outline-offset:3px}
+.prive-operational :is(button,input,select,textarea){font-size:16px}
+.prive-operational :is(button:disabled,input:disabled,select:disabled){cursor:not-allowed}
+.prive-operational :is(.form-error,.danger-note){font-size:14px;line-height:1.4;color:var(--op-danger)}
+.prive-operational .toast{font-size:15px;line-height:1.4;border-radius:15px}
+.prive-operational .empty-state{font-size:15px;line-height:1.5;color:var(--op-secondary)}
