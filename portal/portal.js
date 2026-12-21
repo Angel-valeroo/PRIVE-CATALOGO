@@ -482,6 +482,7 @@
     els.floatingPerfumes.textContent = totals.perfumes;
     els.floatingSamples.textContent = totals.samples;
     if (state.profile?.role === 'admin') {
+      document.querySelectorAll('#adminNewRail .s30-new-card').forEach(updateS30NewAction);
       const count = $('#adminOrderCount');
       count.textContent = totals.perfumes + totals.samples;
       count.hidden = !(totals.perfumes + totals.samples);
@@ -638,13 +639,48 @@
   function adminPageTop() {
     if (state.profile?.role === 'admin') window.scrollTo({top:0,behavior:'auto'});
   }
+  // S30.2: an editorial feature specifically for real new arrivals.
+  function renderS30NewCard(item) {
+    const card=document.createElement('button');card.type='button';card.className='s30-new-card';
+    const part=(tag,cls,copy)=>{const el=document.createElement(tag);el.className=cls;if(copy)el.textContent=copy;return el;};
+    const stage=part('span','s30-new-stage');
+    const badge=part('span','s30-new-badge','✦ Nuevo');
+    const glint=part('span','s30-new-glint','✧');glint.setAttribute('aria-hidden','true');
+    const fallback=part('span','s30-new-fallback','Imagen no disponible');fallback.hidden=!!item.image_url;
+    stage.append(badge,glint,fallback);
+    if(item.image_url){
+      const img=part('img','s30-new-bottle');img.alt='';img.loading='lazy';stage.append(img);
+      window.PriveImages.bind(img,item.image_url,()=>{img.hidden=true;fallback.hidden=false;});
+    }
+    const copy=part('span','s30-new-copy');
+    const category=part('span','s30-new-category',item.category||'');
+    if(['Dama','Caballero','Unisex'].includes(item.category))category.dataset.category=item.category;
+    category.hidden=!item.category;
+    const name=part('strong','s30-new-name',item.name);
+    const brand=part('small','s30-new-brand',item.designer||'');
+    const action=part('span','s30-new-action');
+    const soldOut=item.availability_status==='out_of_stock';
+    card.dataset.soldOut=String(soldOut);
+    card.disabled=soldOut;
+    copy.append(category,name,brand,action);card.append(stage,copy);
+    card.addEventListener('click',()=>openEditorForPerfume(item));
+    updateS30NewAction(card);
+    return card;
+  }
+  function updateS30NewAction(card) {
+    const action=card.querySelector('.s30-new-action');
+    action.textContent=card.dataset.soldOut==='true'?'Agotado':orderIsEditable()?'Agregar al pedido  +':'Pedido cerrado';
+    card.classList.toggle('is-closed',!orderIsEditable());
+  }
   function renderAdminDiscovery(target, rows, kind) {
     target.replaceChildren();
     const matching = (Array.isArray(rows) ? rows : []).filter(row => kind !== 'top' || row.scope === 'Todos');
     if (kind === 'top') matching.sort((a,b)=>Number(a.rank)-Number(b.rank));
     const products = matching.slice(0,5).map(row => ({row, item:state.perfumes.find(p=>String(p.id)===String(row.perfume_id))})).filter(x=>x.item);
+    if(kind==='new')target.classList.toggle('s30-new-single',products.length===1);
     if (!products.length) { if(kind==='top')$('#adminEditorial').hidden=true;else if(kind==='new')$('#s30NewEditorial').hidden=true;updateS30CampaignDots(); const p = document.createElement('p');p.textContent=kind==='top'?'Aún no hay ranking disponible.':kind==='new'?'Aún no hay novedades este mes.':'No hay perfumes disponibles para explorar.';target.append(p);return; }
     for (const {row,item} of products) {
+      if(kind==='new'){target.append(renderS30NewCard(item));continue;}
       const card=document.createElement('button');card.type='button';card.className='p29-rail-card';
       const stage=document.createElement('span');stage.className='p29-rail-stage';
       const tag=document.createElement('span');tag.className='p29-rail-tag';tag.textContent=kind==='top'?'#'+row.rank:'Nuevo';if(kind!=='explore')stage.append(tag);

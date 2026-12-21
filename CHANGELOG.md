@@ -1,3 +1,8 @@
+## S30 V1.2 · Novedades destacadas (pruebas, 2026-12-21)
+- Tarjeta editorial de Lo nuevo: ocupa todo el ancho si hay una novedad y se convierte en carrusel contenido si hay varias.
+- Botella completa, fondo pastel independiente de la categoría, destello suave, etiqueta Nuevo, marca, categoría y acceso al pedido existente.
+- Estados de agotado y pedido cerrado, navegación accesible y animación reducida. Solo administrador; sin cambios en datos, permisos ni lógica de entrega.
+
 ## S30 V1.1 · Refinamiento claro según referencia aprobada (pruebas, 2026-12-21)
 - Caballero, Dama y Unisex: iconos de gran tamaño en lugar de perfumes específicos.
 - Inicio compacto, lupa visible en Safari, bordes y foco azul/neutro; próximo corte después de Más vendidos.
