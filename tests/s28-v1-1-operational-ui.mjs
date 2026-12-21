@@ -18,6 +18,6 @@ assert.match(els.cartItems.innerHTML,/data-duplicate-item="i">Otra línea/);
 assert.match(els.catalogGrid.innerHTML,/data-perfume-id="p"/);
 state.profile.role='admin';vm.runInContext('renderCatalog();renderCartItems()',ctx);
 assert.match(els.catalogGrid.innerHTML,/PRIVATE-CODE/);assert.match(els.cartItems.innerHTML,/PRIVATE-CODE/);
-for(const f of ['admin/index.html','portal/index.html']) {const h=read(f);assert.match(h,/operational-ui\.css\?v=28\.1/);assert.match(h,/class="prive-operational prive-(admin|portal)"/);}
+for(const f of ['admin/index.html','portal/index.html']) {const h=read(f);assert.match(h,/operational-ui\.css\?v=28\.1/);assert.match(h,/class="prive-operational prive-(admin|portal)(?: s29-admin)?"/);}
 const portal=read('portal/index.html');assert.match(portal,/id="floatingPerfumes">0<\/b><small>perfumes/);assert.match(portal,/id="floatingSamples">0<\/b><small>muestras/);
 console.log('PASS visual portal: preserved edit/add actions, quantity labels, admin-only code access and shared style');

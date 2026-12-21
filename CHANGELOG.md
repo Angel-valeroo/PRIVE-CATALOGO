@@ -1,3 +1,10 @@
+## S29 V1 · Experiencia app administrativa (pruebas, 2026-12-20)
+- Primera fase aprobada conceptualmente: exclusivamente el administrador. Portal de distribuidores y catálogo público conservan su interfaz anterior.
+- Inicio independiente con bienvenida del perfil real, resumen del próximo corte, accesos con iconos y navegación inferior fija (Inicio, Pedidos, Entregas, Catálogo, Cuenta).
+- Menú lateral nativo accesible: todos los módulos, volver al portal y cerrar sesión; se conserva el mismo control de acceso y las acciones existentes.
+- Más vendidos y Lo nuevo: avances de los RPC públicos ya existentes, con imágenes reales, ranking sin unidades privadas, acceso al catálogo administrativo y manejo de errores. Destellos discretos limitados, transiciones, área segura del móvil y movimiento reducido.
+- Sin cambios en pedidos, entregas, permisos, SQL ni catálogo público; conserva S28 V1.1. Pendiente prueba visual y aprobación antes de producción.
+
 ## S28 V1.1 · Renovación visual operativa (pruebas, 2026-12-20)
 - Entregas: estados completados verdes, pendientes y parciales ámbar; tarjetas con cantidades grandes y métricas separadas por perfumes y muestras. Se aplica al resumen, destinatarios y detalle.
 - Admin: navegación de módulos adaptada a móvil, jerarquía de texto, controles táctiles, tarjetas, formularios y tablas más legibles.

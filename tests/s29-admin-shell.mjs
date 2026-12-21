@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const js=read('admin/admin.js'), html=read('admin/index.html'), css=read('admin/app-shell.css');
+const fn=(start,end)=>js.slice(js.indexOf('  function '+start),js.indexOf('  '+end,js.indexOf('  function '+start)));
+const mock=()=>({hidden:false,textContent:'',open:false,close(){this.open=false;}});
+const sections=['cycles','history','catalog','users','deliveries','orders','detail'];
+const els=Object.fromEntries(sections.map(x=>[x+'Section',mock()]));
+const nodes=Object.fromEntries(['#homeSection','#accountSection','#appMenu','#appTitle','#analyticsSection'].map(x=>[x,mock()]));
+const tabs=['home','cycles','deliveries','catalog','account'].map(panelView=>{
+  const attributes={};const classes=new Set(['s29-tab']);
+  return {dataset:{panelView},attributes,classes,classList:{contains:k=>classes.has(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)},setAttribute:(k,v)=>attributes[k]=v,removeAttribute:k=>delete attributes[k]};
+});
+const ctx=vm.createContext({els,$:x=>nodes[x],document:{querySelectorAll:()=>tabs}});
+vm.runInContext(fn('showPanelSection(', 'async function login('),ctx);
+for(const view of ['home','account','cycles','catalog','deliveries','users','analytics','history','orders','detail']){
+  nodes['#appMenu'].open=true;
+  vm.runInContext('showPanelSection('+JSON.stringify(view)+')',ctx);
+  assert.equal(nodes['#homeSection'].hidden,view!=='home');
+  assert.equal(nodes['#accountSection'].hidden,view!=='account');
+  assert.equal(nodes['#analyticsSection'].hidden,view!=='analytics');
+  assert.equal(nodes['#appMenu'].open,false);
+  for(const key of sections)assert.equal(els[key+'Section'].hidden,key!==view);
+  assert.equal(tabs.filter(t=>t.attributes['aria-current']==='page').length,1);
+}
+vm.runInContext(fn('appHighlightRows(', 'function renderAppHighlights('),ctx);
+const top=vm.runInContext('appHighlightRows([{scope:"Todos",rank:2},{scope:"Caballero",rank:1},{scope:"Todos",rank:1}],"top").map(x=>x.rank).join(",")',ctx);
+assert.equal(top,'1,2');
+assert.equal(vm.runInContext('appHighlightRows([{added_at:"2026-12-01"},{added_at:"2026-12-20"}],"new")[0].added_at',ctx),'2026-12-20');
+assert.match(html,/id="appView" hidden/);
+assert.match(html,/id="appMenuBtn"[^>]+hidden/);
+assert.match(js,/profile.role !== 'admin' \|\| profile.status !== 'active'/);
+assert.match(js,/get_public_monthly_bestsellers/);
+assert.match(js,/get_public_monthly_arrivals/);
+assert.match(css,/prefers-reduced-motion:reduce/);
+assert.match(css,/env\(safe-area-inset-bottom\)/);
+assert.match(css,/\.s29-dock\{position:fixed/);
+assert.match(read('tools/build-netlify-preview.sh'),/admin\/app-shell.css/);
+console.log('PASS S29: all sections exclusive, menu closes, active tab, real ranking sorting, authorization and app layout contracts');

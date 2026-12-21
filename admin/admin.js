@@ -225,9 +225,17 @@
     els.appView.hidden = name !== 'app';
     els.logoutBtn.hidden = name !== 'app';
     els.sessionBadge.hidden = name !== 'app';
+    $('#appMenuBtn').hidden = name !== 'app';
+    $('#appAccountBtn').hidden = name !== 'app';
+    if (name !== 'app' && $('#appMenu').open) $('#appMenu').close();
   }
 
   function showPanelSection(name) {
+    $('#homeSection').hidden = name !== 'home';
+    $('#accountSection').hidden = name !== 'account';
+    if ($('#appMenu').open) $('#appMenu').close();
+    const titles = {home:'ADMINISTRACIÓN', account:'MI CUENTA', cycles:'PEDIDOS', orders:'PEDIDOS', detail:'PEDIDO', history:'HISTORIAL', catalog:'CATÁLOGO', users:'DISTRIBUIDORES', deliveries:'ENTREGAS', analytics:'ESTADÍSTICAS'};
+    $('#appTitle').textContent = titles[name] || 'ADMINISTRACIÓN';
     $('#analyticsSection').hidden = name !== 'analytics';
     els.cyclesSection.hidden = name !== 'cycles';
     els.historySection.hidden = name !== 'history';
@@ -237,7 +245,14 @@
     els.ordersSection.hidden = name !== 'orders';
     els.detailSection.hidden = name !== 'detail';
     document.querySelectorAll('[data-panel-view]').forEach(button => {
-      button.classList.toggle('is-active', button.dataset.panelView === name);
+      const active = button.dataset.panelView === name ||
+        (button.classList.contains('s29-tab') && button.dataset.panelView === 'cycles' && (name === 'orders' || name === 'detail' || name === 'history')) ||
+        (button.classList.contains('s29-tab') && button.dataset.panelView === 'account' && (name === 'analytics' || name === 'users'));
+      button.classList.toggle('is-active', active);
+      if (button.classList.contains('s29-tab')) {
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
     });
   }
 
@@ -262,13 +277,17 @@
   async function verifyAdminProfile() {
     if (!state.session?.user?.id) throw new Error('No se pudo identificar la cuenta administrativa.');
     const userId = encodeURIComponent(state.session.user.id);
-    const res = await request(`/rest/v1/profiles?id=eq.${userId}&select=role,status`, { method: 'GET' });
+    const res = await request(`/rest/v1/profiles?id=eq.${userId}&select=role,status,alias,full_name`, { method: 'GET' });
     const data = await res.json().catch(() => []);
     if (!res.ok) throw new Error(data?.message || 'No fue posible verificar el perfil administrativo.');
     const profile = Array.isArray(data) ? data[0] : null;
     if (!profile || profile.role !== 'admin' || profile.status !== 'active') {
       throw new Error('Esta cuenta no tiene acceso administrativo activo.');
     }
+    const adminName = profile.alias || profile.full_name || 'Administrador';
+    $('#appGreeting').textContent = 'Hola, ' + adminName;
+    $('#appProfileName').textContent = adminName;
+    $('#appMenuName').textContent = adminName;
     return true;
   }
 
@@ -2203,8 +2222,9 @@
       els.passwordInput.value = '';
       els.sessionBadge.textContent = data.user?.email || 'Admin';
       showView('app');
-      showPanelSection('cycles');
+      showPanelSection('home');
       await loadCycles();
+      loadAppHighlights();
     } catch (error) {
       const friendly = friendlyNetworkError(error);
       if (/acceso administrativo/i.test(friendly.message)) {
@@ -2241,7 +2261,10 @@
 
   document.querySelectorAll('[data-panel-view]').forEach(button => button.addEventListener('click', async () => {
     const view = button.dataset.panelView;
-    if (view === 'analytics') {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (view === 'home' || view === 'account') {
+      showPanelSection(view);
+    } else if (view === 'analytics') {
       showPanelSection('analytics');
       await loadAnalytics();
     } else if (view === 'history') {
@@ -2267,9 +2290,84 @@
     } else {
       showPanelSection('cycles');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
 
+
+  // S29 · Navigation only. Existing loaders, order state and permissions remain authoritative.
+  const appMenu = $('#appMenu');
+  const appMenuBtn = $('#appMenuBtn');
+  appMenuBtn.addEventListener('click', () => {
+    if (!appMenu.open) { appMenu.showModal(); appMenuBtn.setAttribute('aria-expanded', 'true'); }
+  });
+  $('#appMenuClose').addEventListener('click', () => appMenu.close());
+  appMenu.addEventListener('click', event => {
+    if (event.target === appMenu) {
+      const bounds = appMenu.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) appMenu.close();
+    }
+  });
+  appMenu.addEventListener('close', () => appMenuBtn.setAttribute('aria-expanded', 'false'));
+  $('#appMenuLogout').addEventListener('click', () => { appMenu.close(); els.logoutBtn.click(); });
+
+  function appHighlightRows(rows, kind) {
+    const list = Array.isArray(rows) ? rows : [];
+    return (kind === 'top'
+      ? list.filter(row => row.scope === 'Todos').sort((a,b) => Number(a.rank) - Number(b.rank))
+      : [...list].sort((a,b) => String(b.added_at || '').localeCompare(String(a.added_at || '')))).slice(0,5);
+  }
+
+  function renderAppHighlights(target, rows, kind) {
+    target.replaceChildren();
+    const visible = appHighlightRows(rows, kind);
+    if (!visible.length) {
+      const note = document.createElement('p');
+      note.textContent = kind === 'top' ? 'Aún no hay un ranking de este mes.' : 'Todavía no hay incorporaciones este mes.';
+      target.append(note);
+      return;
+    }
+    visible.forEach(row => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 's29-product';
+      const imageWrap = document.createElement('span'); imageWrap.className = 's29-product-img';
+      const tag = document.createElement('span'); tag.className = 's29-product-tag'; tag.textContent = kind === 'top' ? '#' + row.rank : 'Nuevo';
+      imageWrap.append(tag);
+      if (row.image_url) {
+        const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+        imageWrap.append(img);
+        window.PriveImages.bind(img, row.image_url, failed => failed.remove());
+      }
+      const name = document.createElement('strong'); name.textContent = row.perfume_name || 'Perfume';
+      const designer = document.createElement('small'); designer.textContent = row.designer || 'PRIVÉ';
+      button.append(imageWrap, name, designer);
+      button.addEventListener('click', () => {
+        els.catalogAdminSearchInput.value = [row.designer, row.perfume_name].filter(Boolean).join(' ');
+        state.catalogFilter = 'all';
+        els.catalogAvailabilityFilters.querySelectorAll('[data-catalog-filter]').forEach(node => node.classList.toggle('is-active', node.dataset.catalogFilter === 'all'));
+        els.catalogAdminSearchInput.dispatchEvent(new Event('input'));
+        document.querySelector('.s29-dock [data-panel-view="catalog"]').click();
+      });
+      target.append(button);
+    });
+  }
+
+  async function loadAppHighlights() {
+    const today = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Mexico_City', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date());
+    const part = kind => today.find(x => x.type === kind)?.value;
+    const month = part('year') + '-' + part('month') + '-' + part('day');
+    await Promise.allSettled([
+      ['appTop','get_public_monthly_bestsellers','top'],
+      ['appNew','get_public_monthly_arrivals','new']
+    ].map(async ([id, name, kind]) => {
+      const target = document.getElementById(id);
+      try { renderAppHighlights(target, await rpc(name, {p_month:month}), kind); }
+      catch {
+        target.replaceChildren();
+        const note = document.createElement('p'); note.textContent = 'No pudimos cargar esta sección.';
+        const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn btn-ghost'; retry.textContent = 'Reintentar';
+        retry.addEventListener('click', loadAppHighlights, {once:true}); target.append(note, retry);
+      }
+    }));
+  }
 
   // S25 V1.3 · Analytics are fetched only on demand, never embedded in public assets.
   let analyticsData=null, analyticsGeneration=0, analyticsExport=[];
@@ -3082,8 +3180,9 @@
       await verifyAdminProfile();
       els.sessionBadge.textContent = state.session.user?.email || 'Admin';
       showView('app');
-      showPanelSection('cycles');
+      showPanelSection('home');
       await loadCycles();
+      loadAppHighlights();
     } catch (error) {
       const friendly = friendlyNetworkError(error);
       // Si la cuenta no es admin, vuelve al portal con la misma sesión.
