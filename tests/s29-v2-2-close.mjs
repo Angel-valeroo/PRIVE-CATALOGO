@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const css=read('admin/premium-pages.css'), html=read('portal/index.html');
+assert.match(css,/\.s29-admin-order \.modal-layer>section:has\(>\.modal-close\)\{position:relative!important;inset:auto!important\}/);
+assert.match(css,/\.s29-admin-order \.modal-layer>section>\.modal-close\{position:absolute;inset:14px 14px auto auto;z-index:1;width:44px;height:44px/);
+assert.match(css,/\.s29-admin-order \.editor-modal \.editor-product\{padding-right:46px\}/);
+assert.match(css,/\.s29-admin-order \.history-detail-modal>:is\(\.section-kicker,h2,\.history-detail-meta\)\{padding-right:48px/);
+for (const id of ['closeEditorBtn','closeHistoryDetailBtn']) assert.match(html,new RegExp('<section[^>]*>\\s*<button id="'+id+'"'));
+console.log('PASS: admin close controls anchored to their own card and titles reserve space');

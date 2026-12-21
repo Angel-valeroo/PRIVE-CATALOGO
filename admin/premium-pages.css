@@ -188,3 +188,10 @@ body.s29-admin-order,body.s29-admin{width:100%;max-width:100%;min-width:0;overfl
 .s29-admin-order .p29-rail-title>*{min-width:0}
 .s29-admin-order .catalog-summary{flex-wrap:wrap}
 @media(max-width:359px){.s29-admin-order .p29-rail-card{flex-basis:128px}.s29-admin-order .p29-product-stage .perfume-image{inset:27px 7px 8px;width:calc(100% - 14px);height:calc(100% - 35px)}.s29-admin-order .s29-tab,.s29-admin .s29-tab{font-size:10px!important}}
+
+/* S29 V2.2 — anchor the close control to its own page card, never to the global header. */
+.s29-admin-order .modal-layer>section:has(>.modal-close){position:relative!important;inset:auto!important}
+.s29-admin-order .modal-layer>section>.modal-close{position:absolute;inset:14px 14px auto auto;z-index:1;width:44px;height:44px;margin:0;display:grid;place-items:center;border-radius:13px}
+.s29-admin-order .editor-modal .editor-product{padding-right:46px}
+.s29-admin-order .history-detail-modal>:is(.section-kicker,h2,.history-detail-meta){padding-right:48px;overflow-wrap:anywhere}
+@media(max-width:359px){.s29-admin-order .editor-modal .editor-product{grid-template-columns:74px minmax(0,1fr);gap:10px}.s29-admin-order .editor-modal .editor-image-wrap{width:74px;height:100px}.s29-admin-order .editor-modal h2{font-size:23px}}

@@ -1,3 +1,7 @@
+## S29 V2.2 · Cierre dentro de cada pantalla (pruebas, 2026-12-20)
+- Botón de cierre de Agregar/Editar perfume y Detalle del pedido anclado a su tarjeta, separado del perfil y con espacio reservado para textos.
+- Mantiene la navegación independiente, el menú y la barra inferior. Sin cambios operativos ni en el portal exclusivo de distribuidores.
+
 ## S29 V2.1 · Ajustes móviles e imágenes completas (pruebas, 2026-12-20)
 - Inicio y demás pantallas del administrador limitados al ancho del dispositivo; carruseles con desplazamiento horizontal independiente y barra inferior fija.
 - Botellas completas, centradas y sin recorte en Más vendidos, Lo nuevo, catálogo, banner y pedido; se conserva la proporción de origen.

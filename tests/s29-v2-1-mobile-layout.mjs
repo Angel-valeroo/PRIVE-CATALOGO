@@ -22,5 +22,5 @@ for(const tone of ['amber','rose','olive']) {
  assert.match(rule('.p29-tone-'+tone+' .p29-product-category'),/background:#[a-f0-9]{6};color:#[a-f0-9]{6}/);
 }
 assert.match(rule('.s29-admin-order .s29-dock,.s29-admin .s29-dock'),/position:fixed;left:0;right:0;bottom:0/);
-for (const p of ['portal/index.html','admin/index.html']) assert.match(read(p),/premium-pages\.css\?v=29\.4/);
+for (const p of ['portal/index.html','admin/index.html']) assert.match(read(p),/premium-pages\.css\?v=29\.5/);
 console.log('PASS V2.1: bounded page and rails, full-image contain geometry, neutral stages, category labels, fixed dock, cache version');
