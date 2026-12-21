@@ -7,7 +7,7 @@ const layout=portal.slice(portal.indexOf('  function setAdminOrderLayout('),port
 const nodes={};
 const changes=[];
 const node=(s)=>nodes[s]??={hidden:false,open:false,textContent:'',href:'',parentNode:{insertBefore:(a,b)=>changes.push([a,b])}};
-const ctx=vm.createContext({$:node,document:{body:{classList:{toggle:(c,v)=>changes.push([c,v])}}},els:{welcomeMeta:{},adminPanelLink:{}},displayName:()=>'Ángel',setAdminCartTab:()=>{}});
+const ctx=vm.createContext({$:node,document:{body:{classList:{toggle:(c,v)=>changes.push([c,v])}}},els:{welcomeMeta:{},adminPanelLink:{}},displayName:()=>'Ángel',setAdminCartTab:()=>{},configureAdminPages:()=>{}});
 vm.runInContext(layout,ctx);
 vm.runInContext('setAdminOrderLayout(true)',ctx);
 assert.equal(node('#adminOrderHeader').hidden,false);

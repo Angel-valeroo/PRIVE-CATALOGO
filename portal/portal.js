@@ -401,6 +401,10 @@
     const total = state.filtered.length;
     const visible = state.filtered.slice(0, state.visibleCount);
     const editable = orderIsEditable();
+    if (state.profile?.role === 'admin') {
+      $('#adminHomeDiscovery').hidden = Boolean(state.search.trim()) || state.category !== 'all';
+      $('#adminCatalogTitle').textContent = state.search.trim() ? 'Resultados' : (state.category === 'all' ? 'Explora el catálogo' : state.category);
+    }
     els.catalogCount.textContent = state.codeLookupPending ? 'Buscando clave…' : `${total} ${total === 1 ? 'perfume' : 'perfumes'}`;
     els.emptyState.hidden = total !== 0 || state.codeLookupPending;
     els.loadMoreBtn.hidden = state.visibleCount >= total;
@@ -412,6 +416,20 @@
       const adminCode = state.profile?.role === 'admin' && item.code
         ? `<p class="perfume-admin-code">Clave: <strong>${esc(item.code)}</strong></p>`
         : '';
+      if (state.profile?.role === 'admin') {
+        const tone = item.category === 'Dama' ? 'rose' : item.category === 'Unisex' ? 'olive' : 'amber';
+        return `<article class="perfume-card p29-perfume-card p29-tone-${tone} ${outOfStock ? 'is-out-of-stock' : ''}">
+          <div class="perfume-image-wrap p29-product-stage">
+            ${image ? `<img class="perfume-image" alt="${esc(item.name)}" loading="lazy" decoding="async">` : '<img class="perfume-image is-missing" alt="">'}
+            <span class="image-fallback">PRIVÉ</span>
+            <span class="p29-product-category">${esc(item.category || '')}</span>
+          </div>
+          <div class="p29-product-info">
+            <div class="p29-product-name"><small>${esc(item.designer || '')}</small><h2>${esc(item.name || '')}</h2>${adminCode}</div>
+            <button class="add-order-btn p29-add" type="button" data-perfume-id="${esc(item.id)}" aria-label="Agregar ${esc(item.name || 'perfume')}" ${canAdd ? '' : 'disabled'}>${canAdd ? '+' : (outOfStock ? 'Agotado' : 'Cerrado')}</button>
+          </div>
+        </article>`;
+      }
       return `
         <article class="perfume-card ${outOfStock ? 'is-out-of-stock' : ''}">
           <div class="perfume-image-wrap">
@@ -494,6 +512,13 @@
       const presentation = item.presentation
         ? `<span class="cart-presentation">Presentación: <strong>${item.presentation === 'dama' ? 'Dama' : 'Caballero'}</strong></span>`
         : '';
+      if (state.profile?.role === 'admin') return `<article class="p29-cart-line" data-item-id="${esc(item.item_id)}">
+        <div class="p29-cart-product"><div class="p29-cart-photo">${image ? `<img src="${esc(image)}" alt="${esc(item.perfume_name)}" loading="lazy">` : '<span>PRIVÉ</span>'}</div>
+          <div class="p29-cart-description"><small>${esc(item.designer || '')}</small><h3>${esc(item.perfume_name || '')}</h3>
+          ${adminCode ? `<span class="cart-code">Clave: <strong>${esc(adminCode)}</strong></span>` : ''}${presentation}${note}</div></div>
+        <div class="p29-cart-units"><span><b>${Number(item.quantity || 0)}</b> perfumes</span><span><b>${Number(item.sample_quantity || 0)}</b> muestras</span></div>
+        ${editable ? `<div class="p29-line-actions"><button type="button" data-edit-item="${esc(item.item_id)}">✎ Editar</button><button type="button" data-duplicate-item="${esc(item.item_id)}">＋ Otra línea</button><button class="is-danger" type="button" data-delete-item="${esc(item.item_id)}">Eliminar</button></div>` : ''}
+      </article>`;
       return `
         <article class="cart-item" data-item-id="${esc(item.item_id)}">
           <div class="cart-item-image">${image ? `<img src="${esc(image)}" alt="${esc(item.perfume_name)}">` : '<span>PRIVÉ</span>'}</div>
@@ -563,15 +588,88 @@
       await loadProfile();
       showApp();
       await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]);
+      if (state.profile?.role === 'admin') loadAdminDiscovery();
       openAdminOrderEntry();
     } catch (error) {
       clearSession(); state.session = null; showLogin(error.message || 'No fue posible restaurar la sesión.');
     } finally { setLoading(false); }
   }
 
+  // S29 V2: full-page navigation in the admin experience.
+  const adminPageAnchors = new Map();
+  function configureAdminPages(enabled) {
+    const dock = $('#adminOrderDock');
+    const pageNodes = [els.cartSheet, els.historySheet, els.editorModal, els.confirmModal, els.historyDetailModal, els.successModal];
+    for (const page of pageNodes) {
+      if (enabled && !adminPageAnchors.has(page)) {
+        const anchor = document.createComment('original portal page position');
+        page.before(anchor); adminPageAnchors.set(page, anchor);
+        dock.before(page);
+      } else if (!enabled && adminPageAnchors.has(page)) {
+        const anchor = adminPageAnchors.get(page); anchor.after(page); anchor.remove(); adminPageAnchors.delete(page);
+      }
+      const panel = page.matches('.modal-layer') ? page.querySelector('[role="dialog"]') : page;
+      if (panel) {
+        panel.setAttribute('role', enabled ? 'region' : 'dialog');
+        if (enabled) panel.removeAttribute('aria-modal'); else panel.setAttribute('aria-modal','true');
+      }
+    }
+    for (const id of ['adminCatalogTitle','adminCartLinesTitle','adminContinueShopping']) $('#'+id).hidden = !enabled;
+    $('.p29-search-icon').hidden = !enabled;
+    $('#adminHomeDiscovery').hidden = !enabled;
+    els.closeCartBtn.textContent = enabled ? '←' : '×';
+    els.closeHistoryBtn.textContent = enabled ? '←' : '×';
+    if (enabled) {
+      els.closeCartBtn.setAttribute('aria-label','Volver al inicio');
+      els.closeHistoryBtn.setAttribute('aria-label','Volver al inicio');
+    } else {
+      els.closeCartBtn.setAttribute('aria-label','Cerrar pedido');
+      els.closeHistoryBtn.setAttribute('aria-label','Cerrar historial');
+    }
+  }
+  function closeAdminTransientPages() {
+    closeEditor(); closeConfirmModal(); closeHistoryDetail(); closeSuccessModal();
+  }
+  function adminPageTop() {
+    if (state.profile?.role === 'admin') window.scrollTo({top:0,behavior:'auto'});
+  }
+  function renderAdminDiscovery(target, rows, kind) {
+    target.replaceChildren();
+    const matching = (Array.isArray(rows) ? rows : []).filter(row => kind === 'new' || row.scope === 'Todos');
+    if (kind === 'top') matching.sort((a,b)=>Number(a.rank)-Number(b.rank));
+    const products = matching.slice(0,5).map(row => ({row, item:state.perfumes.find(p=>String(p.id)===String(row.perfume_id))})).filter(x=>x.item);
+    if (!products.length) { const p = document.createElement('p');p.textContent=kind==='top'?'Aún no hay ranking disponible.':'Aún no hay novedades este mes.';target.append(p);return; }
+    for (const {row,item} of products) {
+      const card=document.createElement('button');card.type='button';card.className='p29-rail-card';
+      const stage=document.createElement('span');stage.className='p29-rail-stage';
+      const tag=document.createElement('span');tag.className='p29-rail-tag';tag.textContent=kind==='top'?'#'+row.rank:'Nuevo';stage.append(tag);
+      if (item.image_url) { const img=document.createElement('img');img.alt='';img.loading='lazy';stage.append(img);window.PriveImages.bind(img,item.image_url); }
+      const name=document.createElement('strong');name.textContent=item.name;
+      const add=document.createElement('span');add.className='p29-rail-add';add.textContent='+';
+      card.append(stage,name,add);card.addEventListener('click',()=>openEditorForPerfume(item));target.append(card);
+    }
+    if (kind==='top') {
+      const item=products[0].item, banner=$('#adminEditorial'), img=$('#adminEditorialImage');
+      $('#adminEditorialName').textContent=item.name;
+      img.hidden=!item.image_url;if(item.image_url)window.PriveImages.bind(img,item.image_url);
+      banner.onclick=()=>openEditorForPerfume(item);banner.hidden=false;
+    }
+  }
+  async function loadAdminDiscovery() {
+    if (state.profile?.role!=='admin') return;
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const get=type=>parts.find(p=>p.type===type)?.value;const date=[get('year'),get('month'),get('day')].join('-');
+    await Promise.allSettled([['adminTopRail','get_public_monthly_bestsellers','top'],['adminNewRail','get_public_monthly_arrivals','new']].map(async([id,rpcName,kind])=>{
+      const target=$('#'+id);
+      try{const rows=await rpc(rpcName,{p_month:date});if(state.profile?.role==='admin')renderAdminDiscovery(target,rows,kind);}
+      catch{target.textContent='No se pudo cargar esta sección.';}
+    }));
+  }
+
   // S29 V1.2: same account, same order flows; only admin gets the app navigation.
   function setAdminOrderLayout(enabled) {
     document.body.classList.toggle('s29-admin-order', enabled);
+    configureAdminPages(enabled);
     $('#adminOrderHeader').hidden = !enabled;
     $('#adminOrderDock').hidden = !enabled;
     if (!enabled && $('#adminOrderMenu').open) $('#adminOrderMenu').close();
@@ -589,13 +687,15 @@
   }
   function setAdminCartTab(active) {
     if (state.profile?.role !== 'admin') return;
-    const home = $('#adminOrderHome'), cart = $('#adminOrderCart');
-    home.classList.toggle('is-active', !active); cart.classList.toggle('is-active', active);
-    (active ? cart : home).setAttribute('aria-current','page');
-    (active ? home : cart).removeAttribute('aria-current');
+    const home = $('#adminOrderHome'), cart = $('#adminOrderCart'), account = $('#adminOrderAccountTab');
+    const selected = active === 'history' ? account : (active ? cart : home);
+    [home,cart,account].forEach(tab => {
+      tab.classList.toggle('is-active', tab === selected);
+      if (tab === selected) tab.setAttribute('aria-current','page'); else tab.removeAttribute('aria-current');
+    });
   }
   function adminOrderHome() {
-    closeCart(); closeHistory(); closeHistoryDetail();
+    closeAdminTransientPages(); closeCart(); closeHistory();
     window.scrollTo({top:0, behavior:'auto'});
   }
 
@@ -614,16 +714,24 @@
       if (perfume) openEditorForPerfume(perfume);
       else toast('Este perfume ya no está disponible en el catálogo.', true);
     } else if (view === 'carrito') openCart();
+    else if (view === 'historial') openHistory();
     else els.searchInput.scrollIntoView({block:'start', behavior:'auto'});
   }
 
   function openCart() {
     if (!state.order) return;
     renderOrderUI();
-    els.cartBackdrop.hidden = false;
-    els.cartSheet.hidden = false;
-    document.body.classList.add('sheet-open');
-    setAdminCartTab(true);
+    if (state.profile?.role === 'admin') {
+      closeAdminTransientPages(); closeHistory();
+      els.appView.hidden = true;
+      els.cartBackdrop.hidden = true;
+      els.cartSheet.hidden = false;
+      document.body.classList.remove('sheet-open');
+      setAdminCartTab(true); adminPageTop();
+    } else {
+      els.cartBackdrop.hidden = false; els.cartSheet.hidden = false;
+      document.body.classList.add('sheet-open');
+    }
   }
 
   function closeCart() {
@@ -631,6 +739,7 @@
     els.cartSheet.hidden = true;
     document.body.classList.remove('sheet-open');
     setAdminCartTab(false);
+    if (state.profile?.role === 'admin' && els.historySheet.hidden) els.appView.hidden = false;
   }
 
   function openEditorForPerfume(perfume, { quantity = 1, samples = 0, note = '', presentation = null, item = null } = {}) {
@@ -666,7 +775,8 @@
     }
     els.editorModal.hidden = false;
     document.body.classList.add('modal-open');
-    setTimeout(() => els.itemNote.focus({ preventScroll: true }), 80);
+    if (state.profile?.role === 'admin') adminPageTop();
+    else setTimeout(() => els.itemNote.focus({ preventScroll: true }), 80);
   }
 
   function closeEditor() {
@@ -693,6 +803,7 @@
     els.finalConfirmBtn.disabled = true;
     els.confirmModal.hidden = false;
     document.body.classList.add('modal-open');
+    adminPageTop();
   }
 
   function closeConfirmModal() {
@@ -772,6 +883,7 @@
         : `<strong>Pedido registrado.</strong><span>${esc(progress.message)}</span>`;
       els.successModal.hidden = false;
       document.body.classList.add('modal-open');
+      adminPageTop();
       toast(`Pedido confirmado${row?.folio ? ` · ${row.folio}` : ''}.`);
     } catch (error) { toast(error.message || 'No fue posible confirmar el pedido.', true); }
     finally { setLoading(false); }
@@ -814,9 +926,14 @@
   }
 
   async function openHistory() {
-    els.historyBackdrop.hidden = false;
-    els.historySheet.hidden = false;
-    document.body.classList.add('sheet-open');
+    if (state.profile?.role === 'admin') {
+      closeAdminTransientPages(); closeCart();
+      els.appView.hidden = true; els.historyBackdrop.hidden = true; els.historySheet.hidden = false;
+      document.body.classList.remove('sheet-open'); setAdminCartTab('history'); adminPageTop();
+    } else {
+      els.historyBackdrop.hidden = false; els.historySheet.hidden = false;
+      document.body.classList.add('sheet-open');
+    }
     setLoading(true, 'Cargando tus pedidos…');
     try {
       await loadHistory();
@@ -831,6 +948,7 @@
     els.historyBackdrop.hidden = true;
     els.historySheet.hidden = true;
     document.body.classList.remove('sheet-open');
+    if (state.profile?.role === 'admin' && els.cartSheet.hidden) { els.appView.hidden = false; setAdminCartTab(false); }
   }
 
   async function openHistoryDetail(orderId) {
@@ -865,6 +983,7 @@
       `).join('');
       els.historyDetailModal.hidden = false;
       document.body.classList.add('modal-open');
+      adminPageTop();
     } catch (error) {
       toast(error.message || 'No fue posible abrir el pedido.', true);
     } finally {
@@ -912,6 +1031,7 @@
       await loadProfile();
       showApp();
       await Promise.all([loadPerfumes({ quiet: true }), loadOrder({ quiet: true })]);
+      if (state.profile?.role === 'admin') loadAdminDiscovery();
       openAdminOrderEntry();
       els.passwordInput.value = '';
     } catch (error) {
@@ -967,6 +1087,7 @@
     const r = adminOrderMenu.getBoundingClientRect();
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) adminOrderMenu.close();
   });
+  $('#adminContinueShopping').addEventListener('click', adminOrderHome);
   $('#adminOrderHome').addEventListener('click', adminOrderHome);
   $('#adminOrderCart').addEventListener('click', openCart);
   for (const [id, action] of [['adminMenuHome',adminOrderHome],['adminMenuCart',openCart],['adminMenuHistory',openHistory],['adminMenuLogout',()=>els.logoutBtn.click()]]) {

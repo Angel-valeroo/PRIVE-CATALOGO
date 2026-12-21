@@ -1,3 +1,9 @@
+## S29 V2 · Interfaz premium por pantallas (pruebas, 2026-12-20)
+- Nuevo diseño de Inicio de la cuenta dual: búsqueda operativa, tarjetas de perfumes con imagen real y botón +, colores cálidos por categoría, banner y carruseles de top mensual/novedades con datos existentes. Los resultados de búsqueda ocultan descubrimiento para evitar ruido.
+- Mi pedido, historial, detalle, editor de perfume, revisión y confirmación se muestran como páginas independientes; se conserva la barra inferior. Acciones de edición, duplicación, eliminación, cantidades, muestras y notas mantienen su lógica existente.
+- Gestión administrativa: tema premium consistente, formularios en páginas sin fondo superpuesto, navegación y menú lateral conservados; Cuenta con unidades de pedidos personales confirmados del mes.
+- Sin cambios de base de datos, permisos, datos o lógica de negocio. El portal de distribuidores conserva sus pantallas actuales; se requiere validación visual real en iPhone y aprobación antes de producción.
+
 ## S29 V1.2 · Inicio de pedidos para cuenta dual (pruebas, 2026-12-20)
 - Inicio del administrador abre directamente el catálogo operativo de su propia cuenta, con el buscador original, categorías y editor de perfumes/muestras/notas. La misma sesión mantiene sus permisos administrativos.
 - Barra inferior compartida: Inicio, Mi pedido (carrito con contador), Cortes, Entregas y Cuenta. El panel administrativo aprobado se conserva en el menú lateral; también siguen disponibles gestión de catálogo, distribuidores, estadísticas e historial.

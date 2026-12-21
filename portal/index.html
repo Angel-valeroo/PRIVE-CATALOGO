@@ -16,7 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/operational-ui.css?v=28.1">
   <link rel="stylesheet" href="./portal.css?v=29.2">
-  <link rel="stylesheet" href="../admin/app-shell.css?v=29.2">
+  <link rel="stylesheet" href="../admin/app-shell.css?v=29.3">
+  <link rel="stylesheet" href="../admin/premium-pages.css?v=29.3">
 </head>
 <body class="prive-operational prive-portal">
   <main class="portal-shell">
@@ -97,7 +98,7 @@
 
       <div class="catalog-toolbar">
         <label class="search-field">
-          <span class="sr-only">Buscar perfume o marca</span>
+          <span class="sr-only">Buscar perfume o marca</span><svg class="p29-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
           <input id="searchInput" type="search" placeholder="Buscar perfume, marca o clave" autocomplete="off">
         </label>
         <div id="categoryFilters" class="filter-pills" aria-label="Filtrar por categoría">
@@ -108,6 +109,15 @@
         </div>
       </div>
 
+      <section id="adminHomeDiscovery" class="p29-discovery" hidden aria-label="Descubre perfumes">
+        <button id="adminEditorial" type="button" class="p29-editorial" hidden>
+          <div class="p29-editorial-copy"><small>DESTACADO DEL MES</small><strong>Más vendidos</strong><span id="adminEditorialName"></span><span class="p29-editorial-action">Descubrir perfume →</span></div>
+          <img id="adminEditorialImage" alt="" hidden>
+        </button>
+        <section class="p29-rail-section"><div class="p29-rail-title"><h2>Más vendidos</h2><span>Del mes</span></div><div id="adminTopRail" class="p29-rail"><p>Cargando ranking…</p></div></section>
+        <section class="p29-rail-section"><div class="p29-rail-title"><h2>Lo nuevo</h2><span>Recién incorporados</span></div><div id="adminNewRail" class="p29-rail"><p>Cargando novedades…</p></div></section>
+      </section>
+      <h2 id="adminCatalogTitle" class="p29-catalog-title" hidden>Explora el catálogo</h2>
       <div class="catalog-summary">
         <span id="catalogCount">0 perfumes</span>
         <button id="refreshBtn" class="text-btn" type="button">Actualizar catálogo</button>
@@ -127,7 +137,7 @@
       <button type="button" id="adminOrderCart" class="s29-tab s29-cart-tab" aria-label="Mi pedido"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8ZM8 8V6a4 4 0 0 1 8 0v2"/></svg><span>Mi pedido</span><b id="adminOrderCount" hidden>0</b></button>
       <a class="s29-tab" href="../admin/?apartado=cycles" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><span>Cortes</span></a>
       <a class="s29-tab" href="../admin/?apartado=deliveries" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 9h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg><span>Entregas</span></a>
-      <a class="s29-tab" href="../admin/?apartado=account" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Cuenta</span></a>
+      <a class="s29-tab" id="adminOrderAccountTab" href="../admin/?apartado=account" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Cuenta</span></a>
     </nav>
     <dialog id="adminOrderMenu" class="s29-drawer" aria-label="Menú PRIVÉ">
       <div class="s29-drawer-head"><strong>PRIVÉ</strong><button id="adminOrderMenuClose" type="button" class="s29-icon-button" aria-label="Cerrar menú"><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -183,6 +193,7 @@
       </div>
       <div class="progress-track"><span id="cartDiscountProgress"></span></div>
     </div>
+    <h3 id="adminCartLinesTitle" class="p29-catalog-title" hidden>Perfumes de tu pedido</h3>
     <div id="cartItems" class="cart-items"></div>
     <div id="cartEmpty" class="cart-empty">
       <strong>Tu pedido está vacío.</strong>
@@ -200,6 +211,7 @@
         <button id="closedOrderPdfBtn" class="secondary-btn" type="button">Descargar PDF</button>
       </div>
     </div>
+    <button type="button" id="adminContinueShopping" class="p29-continue" hidden>＋ Agregar más perfumes</button>
     <button id="confirmOrderBtn" class="primary-btn cart-confirm-btn" type="button" disabled>Revisar y confirmar pedido</button>
   </aside>
 
@@ -325,6 +337,6 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./portal.js?v=29.2" defer></script>
+  <script src="./portal.js?v=29.3" defer></script>
 </body>
 </html>

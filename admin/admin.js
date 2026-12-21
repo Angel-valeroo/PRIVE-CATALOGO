@@ -2258,9 +2258,11 @@
 
   document.querySelectorAll('[data-panel-view]').forEach(button => button.addEventListener('click', async () => {
     const view = button.dataset.panelView;
+    document.querySelectorAll('.admin-modal:not([hidden]) .modal-close').forEach(close => close.click());
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (view === 'home' || view === 'account') {
       showPanelSection(view);
+      if (view === 'account') loadAccountMonth();
     } else if (view === 'analytics') {
       showPanelSection('analytics');
       await loadAnalytics();
@@ -2289,6 +2291,25 @@
     }
   }));
 
+
+  // Account summary is derived exclusively from the authenticated user's own confirmed history.
+  async function loadAccountMonth() {
+    const status=$('#accountMonthStatus'), p=$('#accountPerfumes'), m=$('#accountSamples');
+    p.textContent='—';m.textContent='—';status.textContent='Cargando tus pedidos…';
+    try {
+      const rows=await rpc('get_my_confirmed_order_history');
+      const month=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit'});
+      const key=month.format(new Date());
+      const list=(Array.isArray(rows)?rows:[]).filter(r=>r.confirmed_at && !isNaN(Date.parse(r.confirmed_at)) && month.format(new Date(r.confirmed_at))===key);
+      p.textContent=list.reduce((n,r)=>n+Number(r.total_perfumes||0),0);
+      m.textContent=list.reduce((n,r)=>n+Number(r.total_samples||0),0);
+      status.textContent='Pedidos personales confirmados';
+    } catch {status.textContent='No se pudieron cargar tus estadísticas.';}
+  }
+  const s29FormObserver = new MutationObserver(records => {
+    if (records.some(record => !record.target.hidden)) window.scrollTo({top:0,behavior:'auto'});
+  });
+  document.querySelectorAll('.admin-modal').forEach(page => s29FormObserver.observe(page,{attributes:true,attributeFilter:['hidden']}));
 
   // S29 · Navigation only. Existing loaders, order state and permissions remain authoritative.
   const appMenu = $('#appMenu');
@@ -3170,7 +3191,8 @@
     showPanelSection(view === 'panel' ? 'home' : view);
     await loadCycles();
     if (view === 'panel') loadAppHighlights();
-    else if (view !== 'cycles' && view !== 'account') {
+    else if (view === 'account') loadAccountMonth();
+    else if (view !== 'cycles') {
       document.querySelector('[data-panel-view="' + view + '"]').click();
     }
   }
