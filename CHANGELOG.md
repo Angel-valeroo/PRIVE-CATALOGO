@@ -1,3 +1,10 @@
+## S28 V1 · Pendientes de entrega por unidades (pruebas, 2026-12-20)
+- Usa la cantidad confirmada de cada línea: con un cliente solo (incluso una nota antigua con paréntesis), el total corresponde a ese cliente; sin nota, se muestra Stock. Con varios nombres se conserva NOMBRE (N), y los sobrantes aparecen como Stock; las cantidades incompatibles muestran REVISAR NOTA.
+- Tarjetas, resúmenes, filtros, pestañas, selección múltiple y conteos del corte solo indican unidades de perfumes y muestras, pendientes y entregadas; los distribuidores continúan consolidados y las muestras continúan individuales.
+- Guarda la cantidad que se marcó entregada para distinguir las unidades nuevas si se incrementa después. Conserva las marcas históricas, y valida la cantidad visible antes de aceptar una entrega. Se refrescan los pendientes al volver a la sección y marcar.
+- Migración aditiva `sql/PRIVE-S28-V1-ENTREGAS-UNIDADES.sql` con RPC versionados para la vista de prueba. Se conserva el comportamiento de los RPCs previos de S27; no se modifica ningún pedido ni su cantidad. Las marcas previas reciben metadatos de unidades, sin cambiar estado, fecha o destinatario.
+- Base S27 V1.1. Sin modificaciones al catálogo público, carga de imágenes, portal, cortes, reportes ni permisos de usuario. Pendiente validación visual de Ángel antes de publicar main.
+
 ## S27 V1.1 · Codificación WebP compatible con Safari (pruebas, 2026-12-18)
 - Corrige el error reportado al importar un perfume desde Fragrantica en iPhone: el canvas devuelve un formato distinto a WebP cuando no puede codificarlo de forma nativa.
 - Conserva la validación MIME y RIFF/WEBP de S27; cuando falla el codificador nativo, convierte los píxeles RGBA ya preparados a WebP con libwebp WebAssembly local. Usa un worker bajo demanda, con modo directo de respaldo.

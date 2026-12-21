@@ -1382,7 +1382,7 @@
   }
 
   function deliveryIsAdminRow(row) {
-    return ['direct_client', 'admin_samples', 'admin_note_review'].includes(String(row.delivery_kind || ''));
+    return ['direct_client', 'admin_sample', 'admin_samples', 'admin_stock', 'admin_note_review'].includes(String(row.delivery_kind || ''));
   }
 
   function deliveryPersonKey(row) {
@@ -1397,11 +1397,24 @@
   function deliveryVisibleName(row) {
     if (row.delivery_kind === 'direct_client') return row.delivery_recipient || row.customer_note || 'Cliente';
     if (row.delivery_kind === 'admin_note_review') return 'REVISAR NOTA';
+    if (row.delivery_kind === 'admin_stock') return 'Stock';
     return deliveryPersonLabel(row);
   }
 
   function deliveryIsSample(row) {
     return Number(row.sample_quantity || 0) > 0 && Number(row.quantity || 0) === 0;
+  }
+
+  function deliveryUnits(rows, type = state.deliveryType) {
+    return rows.reduce((sum, row) => sum + Number((type === 'samples' ? row.sample_quantity : row.quantity) || 0), 0);
+  }
+
+  function deliveryUnitLabel(units, type = state.deliveryType) {
+    return type === 'samples' ? `muestra${units === 1 ? '' : 's'}` : `perfume${units === 1 ? '' : 's'}`;
+  }
+
+  function deliveryUnitText(units, type = state.deliveryType) {
+    return `${units} ${deliveryUnitLabel(units, type)}`;
   }
 
   function deliveryMatches(row) {
@@ -1451,21 +1464,19 @@
       return;
     }
 
-    const units = rows.reduce((sum, row) => sum + (state.deliveryType === 'samples' ? Number(row.sample_quantity || 0) : Number(row.quantity || 0)), 0);
-    const unitLabel = state.deliveryType === 'samples' ? `muestra${units === 1 ? '' : 's'}` : `perfume${units === 1 ? '' : 's'}`;
+    const units = deliveryUnits(rows);
+    const selectableUnits = deliveryUnits(selectableRows);
     const allSelected = selectableRows.every(row => state.deliverySelection.has(String(row.delivery_key || '')));
     const allLabel = state.deliveryType === 'samples' ? 'Seleccionar todas' : 'Seleccionar todos';
     const selectedAllLabel = state.deliveryType === 'samples' ? 'Todas seleccionadas' : 'Todos seleccionados';
 
     els.deliverySelectionBar.hidden = false;
-    els.deliverySelectionCount.textContent = rows.length
-      ? `${rows.length} ${rows.length === 1 ? 'seleccionado' : 'seleccionados'} · ${units} ${unitLabel}`
-      : '0 seleccionados';
+    els.deliverySelectionCount.textContent = deliveryUnitText(units);
     els.selectAllDeliveryBtn.disabled = state.deliveryBatchBusy || allSelected;
-    els.selectAllDeliveryBtn.textContent = allSelected ? `${selectedAllLabel} (${selectableRows.length})` : `${allLabel} (${selectableRows.length})`;
+    els.selectAllDeliveryBtn.textContent = allSelected ? `${selectedAllLabel} (${selectableUnits})` : `${allLabel} (${selectableUnits})`;
     els.clearDeliverySelectionBtn.disabled = state.deliveryBatchBusy || !rows.length;
     els.markSelectedDeliveredBtn.disabled = state.deliveryBatchBusy || !rows.length;
-    els.markSelectedDeliveredBtn.textContent = rows.length === 1 ? 'Marcar como entregado' : `Marcar como entregados (${rows.length})`;
+    els.markSelectedDeliveredBtn.textContent = `Entregar ${deliveryUnitText(units)}`;
   }
 
   function deliveryPersonGroups() {
@@ -1521,7 +1532,7 @@
         <article class="delivery-cycle-card ${state.selectedDeliveryCycle?.cycle_id === c.cycle_id ? 'is-selected' : ''}" data-delivery-cycle="${esc(c.cycle_id)}">
           <div>
             <strong>${esc(c.cycle_name || 'Corte')}</strong>
-            <small>${Number(c.pending_allocations)||0} pendientes · ${Number(c.delivered_allocations)||0} entregadas</small>
+            <small>${deliveryUnitText(Number(c.pending_perfumes)||0, 'perfumes')} · ${deliveryUnitText(Number(c.pending_samples)||0, 'samples')} pendientes</small>
           </div>
           <button class="btn btn-primary" type="button" data-delivery-action="open">Abrir</button>
         </article>`).join('')}</div>` : ''}`;
@@ -1530,7 +1541,7 @@
   function renderDeliveryRecipients() {
     const groups = deliveryPersonGroups();
     if (!groups.length) {
-      els.deliveryRecipientPicker.innerHTML = '<div class="empty-state">Este corte no tiene entregas operativas pendientes. Los perfumes de stock de tu cuenta no aparecen aquí.</div>';
+      els.deliveryRecipientPicker.innerHTML = '<div class="empty-state">Este corte no tiene perfumes ni muestras para entregar.</div>';
       els.deliveryRecipientWorkspace.hidden = true;
       return;
     }
@@ -1539,19 +1550,20 @@
       const pending = group.rows.filter(r => !r.delivered);
       const perfumePending = pending.reduce((sum, r) => sum + Number(r.quantity || 0), 0);
       const samplePending = pending.reduce((sum, r) => sum + Number(r.sample_quantity || 0), 0);
-      const deliveredCount = group.rows.filter(r => r.delivered).length;
-      const totalCount = group.rows.length;
+      const done = group.rows.filter(r => r.delivered);
+      const perfumeDone = deliveryUnits(done, 'perfumes');
+      const sampleDone = deliveryUnits(done, 'samples');
       const meta = group.isAdmin
-        ? 'Clientes directos + muestras de tu cuenta'
+        ? 'Clientes directos, stock y muestras'
         : (group.distributorName && group.distributorName !== group.label ? group.distributorName : 'Distribuidor PRIVÉ');
       return `<button class="delivery-recipient-card ${state.selectedDeliveryRecipient === group.key ? 'is-selected' : ''}" type="button" data-delivery-recipient="${esc(group.key)}">
         <span class="delivery-recipient-icon">${group.isAdmin ? 'PRIVÉ' : esc(group.label.slice(0,2).toUpperCase())}</span>
         <span class="delivery-recipient-copy">
           <strong>${esc(group.label)}</strong>
           <small>${esc(meta)}</small>
-          <span><b>${perfumePending}</b> perfumes pendientes · <b>${samplePending}</b> muestras pendientes</span>
+          <span><b>${perfumePending}</b> ${deliveryUnitLabel(perfumePending, 'perfumes')} · <b>${samplePending}</b> ${deliveryUnitLabel(samplePending, 'samples')} pendientes</span>
+          <small class="delivery-recipient-done">Entregados: ${deliveryUnitText(perfumeDone, 'perfumes')} · ${deliveryUnitText(sampleDone, 'samples')}</small>
         </span>
-        <span class="delivery-recipient-progress">${deliveredCount}/${totalCount}<small>asignaciones</small></span>
       </button>`;
     }).join('');
   }
@@ -1571,8 +1583,9 @@
     const folios = [...group.folios];
     els.deliveryRecipientMeta.textContent = `${group.isAdmin ? 'Pedido directo del administrador' : 'Pedido consolidado del distribuidor'}${folios.length ? ` · ${folios.join(', ')}` : ''}`;
 
-    const perfumes = group.rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
-    const samples = group.rows.reduce((sum, row) => sum + Number(row.sample_quantity || 0), 0);
+    const filtered = group.rows.filter(row => state.deliveryFilter === 'all' || (state.deliveryFilter === 'pending' ? !row.delivered : row.delivered));
+    const perfumes = deliveryUnits(filtered, 'perfumes');
+    const samples = deliveryUnits(filtered, 'samples');
     els.deliveryPerfumeTabCount.textContent = perfumes;
     els.deliverySampleTabCount.textContent = samples;
     els.deliveryTypeFilters.querySelectorAll('[data-delivery-type]').forEach(btn => {
@@ -1586,10 +1599,10 @@
     const pendingPerfumes = pending.reduce((s,r)=>s+Number(r.quantity||0),0);
     const pendingSamples = pending.reduce((s,r)=>s+Number(r.sample_quantity||0),0);
     els.deliverySummary.innerHTML = [
-      ['Personas', deliveryPersonGroups().length],
       ['Perfumes pendientes', pendingPerfumes],
       ['Muestras pendientes', pendingSamples],
-      ['Asignaciones entregadas', delivered.length]
+      ['Perfumes entregados', deliveryUnits(delivered, 'perfumes')],
+      ['Muestras entregadas', deliveryUnits(delivered, 'samples')]
     ].map(([label,value]) => `<div class="summary-box"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
 
     els.archiveDeliveryCycleBtn.disabled = pending.length !== 0 || state.deliveryItems.length === 0;
@@ -1604,9 +1617,8 @@
     }
 
     const rows = state.deliveryItems.filter(deliveryMatches);
-    const unitLabel = state.deliveryType === 'samples' ? 'muestra' : 'perfume';
-    const units = rows.reduce((sum, row) => sum + (state.deliveryType === 'samples' ? Number(row.sample_quantity || 0) : Number(row.quantity || 0)), 0);
-    els.deliveryCount.textContent = `${rows.length} ${rows.length === 1 ? 'asignación' : 'asignaciones'} · ${units} ${unitLabel}${units === 1 ? '' : 's'}`;
+    const units = deliveryUnits(rows);
+    els.deliveryCount.textContent = deliveryUnitText(units);
 
     if (!rows.length) {
       els.deliveryList.innerHTML = `<div class="empty-state">${state.deliveryFilter === 'pending' ? `No quedan ${state.deliveryType === 'samples' ? 'muestras' : 'perfumes'} pendientes para esta persona.` : 'No hay resultados con este filtro.'}</div>`;
@@ -1645,7 +1657,7 @@
             <div class="delivery-allocation-main">
               <div class="delivery-allocation-title"><strong>${esc(deliveryVisibleName(row))}</strong><span>${amount} ${state.deliveryType === 'samples' ? `muestra${amount===1?'':'s'}` : `perfume${amount===1?'':'s'}`}</span></div>
               ${row.delivery_kind === 'direct_client' ? '<p class="delivery-note"><span>Cliente directo</span>Entrega personal</p>' : ''}
-              ${row.delivery_kind === 'admin_note_review' ? `<p class="delivery-note delivery-note-warning"><span>Revisar captura</span>La cantidad indicada en la nota supera los perfumes de esta línea: ${esc(row.customer_note || '')}</p>` : ''}
+              ${row.delivery_kind === 'admin_note_review' ? `<p class="delivery-note delivery-note-warning"><span>Revisar captura</span>La nota no coincide con la cantidad de perfumes: ${esc(row.customer_note || '')}</p>` : ''}
               <small>${esc(row.folio || '')}${row.delivered_at ? ` · Entregado ${esc(formatDateTime(row.delivered_at))}` : ''}</small>
             </div>
           </div>`;
@@ -1679,7 +1691,7 @@
     if (!force && state.deliveryCycles.length) { renderDeliveryCyclePicker(); return; }
     setLoading(true, 'Cargando entregas…');
     try {
-      const rows = await rpc('admin_get_delivery_cycles');
+      const rows = await rpc('admin_get_delivery_cycles_v28');
       state.deliveryCycles = Array.isArray(rows) ? rows : [];
       if (state.selectedDeliveryCycle) {
         state.selectedDeliveryCycle = state.deliveryCycles.find(c => c.cycle_id === state.selectedDeliveryCycle.cycle_id) || null;
@@ -1694,7 +1706,7 @@
     state.selectedDeliveryCycle = cycle;
     setLoading(true, 'Cargando pendientes…');
     try {
-      state.deliveryItems = await rpc('admin_get_delivery_items', { p_cycle_id: cycleId });
+      state.deliveryItems = await rpc('admin_get_delivery_items_v28', { p_cycle_id: cycleId });
       state.deliverySelection.clear();
       state.selectedDeliveryRecipient = null;
       state.deliveryType = 'perfumes';
@@ -1730,21 +1742,31 @@
     } finally { setLoading(false); }
   }
 
+  async function refreshDeliveryTracking(cycleId) {
+    const [items, cycles] = await Promise.all([
+      rpc('admin_get_delivery_items_v28', { p_cycle_id: cycleId }),
+      rpc('admin_get_delivery_cycles_v28')
+    ]);
+    if (state.selectedDeliveryCycle?.cycle_id !== cycleId) return;
+    state.deliveryItems = Array.isArray(items) ? items : [];
+    state.deliveryCycles = Array.isArray(cycles) ? cycles : [];
+    state.selectedDeliveryCycle = state.deliveryCycles.find(c => c.cycle_id === cycleId) || state.selectedDeliveryCycle;
+    state.deliverySelection.clear();
+    renderDeliveryCyclePicker();
+    renderDeliveries();
+  }
+
   async function setDeliveryItem(deliveryKey, orderItemId, delivered) {
+    const row = state.deliveryItems.find(r => r.delivery_key === deliveryKey && r.order_item_id === orderItemId);
+    const cycleId = state.selectedDeliveryCycle?.cycle_id;
+    if (!row || !cycleId) return;
     setLoading(true, delivered ? 'Marcando entregado…' : 'Regresando a pendientes…');
     try {
-      await rpc('admin_set_delivery_item', { p_delivery_key: deliveryKey, p_order_item_id: orderItemId, p_delivered: delivered });
-      const row = state.deliveryItems.find(r => r.delivery_key === deliveryKey);
-      if (row) { row.delivered = delivered; row.delivered_at = delivered ? new Date().toISOString() : null; }
-      renderDeliveries();
-      state.deliveryCycles = [];
-      const cycleId = state.selectedDeliveryCycle?.cycle_id;
-      if (cycleId) {
-        const fresh = await rpc('admin_get_delivery_cycles');
-        state.deliveryCycles = Array.isArray(fresh) ? fresh : [];
-        state.selectedDeliveryCycle = state.deliveryCycles.find(c => c.cycle_id === cycleId) || state.selectedDeliveryCycle;
-        renderDeliveryCyclePicker();
-      }
+      await rpc('admin_set_delivery_units_v28', {
+        p_delivery_keys: [deliveryKey], p_order_item_ids: [orderItemId],
+        p_units: [Number(row.quantity || 0) + Number(row.sample_quantity || 0)], p_delivered: delivered
+      });
+      await refreshDeliveryTracking(cycleId);
       toast(delivered ? 'Entrega marcada.' : 'Volvió a pendientes.');
     } finally { setLoading(false); }
   }
@@ -1752,37 +1774,23 @@
   async function setSelectedDeliveries() {
     if (state.deliveryBatchBusy) return;
     const rows = selectedDeliveryRows();
-    if (!rows.length) return;
+    const cycleId = state.selectedDeliveryCycle?.cycle_id;
+    if (!rows.length || !cycleId) return;
+    const units = deliveryUnits(rows);
+    const unitText = deliveryUnitText(units);
 
     state.deliveryBatchBusy = true;
     renderDeliverySelectionBar();
-    setLoading(true, rows.length === 1 ? 'Marcando entrega…' : `Marcando ${rows.length} entregas…`);
+    setLoading(true, `Marcando ${unitText}…`);
     try {
-      await rpc('admin_set_delivery_items', {
+      await rpc('admin_set_delivery_units_v28', {
         p_delivery_keys: rows.map(row => row.delivery_key),
         p_order_item_ids: rows.map(row => row.order_item_id),
+        p_units: rows.map(row => Number(row.quantity || 0) + Number(row.sample_quantity || 0)),
         p_delivered: true
       });
-
-      const deliveredAt = new Date().toISOString();
-      const deliveredKeys = new Set(rows.map(row => String(row.delivery_key)));
-      state.deliveryItems.forEach(row => {
-        if (deliveredKeys.has(String(row.delivery_key))) {
-          row.delivered = true;
-          row.delivered_at = deliveredAt;
-        }
-      });
-      state.deliverySelection.clear();
-      renderDeliveries();
-
-      const cycleId = state.selectedDeliveryCycle?.cycle_id;
-      if (cycleId) {
-        const fresh = await rpc('admin_get_delivery_cycles');
-        state.deliveryCycles = Array.isArray(fresh) ? fresh : [];
-        state.selectedDeliveryCycle = state.deliveryCycles.find(c => c.cycle_id === cycleId) || state.selectedDeliveryCycle;
-        renderDeliveryCyclePicker();
-      }
-      toast(rows.length === 1 ? 'Entrega marcada.' : `${rows.length} entregas marcadas al mismo tiempo.`);
+      await refreshDeliveryTracking(cycleId);
+      toast(`Entrega registrada: ${unitText}.`);
     } finally {
       state.deliveryBatchBusy = false;
       setLoading(false);
@@ -1796,7 +1804,7 @@
     if (!window.confirm('¿Archivar este ciclo de entregas? Los pedidos originales seguirán intactos en Historial.')) return;
     setLoading(true, 'Archivando entregas…');
     try {
-      await rpc('admin_archive_delivery_cycle', { p_cycle_id: cycleId });
+      await rpc('admin_archive_delivery_cycle_v28', { p_cycle_id: cycleId });
       state.selectedDeliveryCycle = null;
       state.selectedDeliveryRecipient = null;
       state.deliverySelection.clear();
@@ -2218,7 +2226,15 @@
       try { await loadUsers(); } catch (error) { toast(friendlyNetworkError(error).message, true); }
     } else if (view === 'deliveries') {
       showPanelSection('deliveries');
-      try { await loadDeliveryCycles(); } catch (error) { toast(friendlyNetworkError(error).message, true); }
+      try {
+        const current = state.selectedDeliveryCycle?.cycle_id;
+        await loadDeliveryCycles(true);
+        if (current && state.selectedDeliveryCycle?.cycle_id === current) {
+          await openDeliveryCycle(current, { scrollToWorkspace: false });
+        } else if (current) {
+          els.deliveryWorkspace.hidden = true;
+        }
+      } catch (error) { toast(friendlyNetworkError(error).message, true); }
     } else {
       showPanelSection('cycles');
     }
