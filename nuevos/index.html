@@ -3,26 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07090d">
+  <meta name="theme-color" content="#ffffff">
   <title>Descubre lo nuevo · PRIVÉ</title>
   <meta name="description" content="Todas las nuevas fragancias agregadas a PRIVÉ durante este mes.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./nuevos.css?v=24.0">
+<link rel="stylesheet" href="/s32-editorial.css?v=32.15"><link rel="stylesheet" href="/s32-app.css?v=32.15"><link rel="stylesheet" href="/s32-polish.css?v=32.12">
 </head>
-<body>
+<body class="s32-public s32-subpage s32-nuevos">
   <main class="new-page">
     <header class="new-hero">
-      <a class="new-back" href="/?entry=catalog" aria-label="Volver al catálogo">← <span>Catálogo</span></a>
-      <div class="new-brand"><p>PERFUMERÍA PRIVÉ</p><strong>PRIVÉ</strong></div>
+      <div class="new-hero-nav"><a class="new-back" href="/?entry=catalog&view=catalog" aria-label="Volver al catálogo"><span aria-hidden="true">‹</span> Catálogo</a><a class="new-hero-logo" href="/?entry=catalog&view=home" aria-label="Inicio PRIVÉ">PRIVÉ</a></div>
       <div class="new-intro">
-        <p class="new-kicker">RECIÉN LLEGADOS A LA COLECCIÓN</p>
-        <h1>Descubre lo nuevo</h1>
-        <p id="newMonth" class="new-month">Cargando incorporaciones del mes…</p>
-        <p class="new-explainer">Todas las fragancias incorporadas a nuestro catálogo durante este mes, reunidas en un solo lugar.</p>
+        <span class="new-launch-icon" aria-hidden="true">✦</span>
+        <h1>Descubre<br>lo nuevo<span>.</span></h1>
+        <p id="newMonth" class="new-month">Cargando incorporaciones…</p>
       </div>
-      <div class="new-spark" aria-hidden="true">✦</div>
     </header>
 
     <section class="new-content" aria-labelledby="newTitle">
@@ -34,7 +32,7 @@
       </div>
 
       <div class="new-heading-row">
-        <div><p class="new-section-label">NUEVAS INCORPORACIONES</p><h2 id="newTitle">Lo último en PRIVÉ</h2></div>
+        <h2 id="newTitle">Recién llegados</h2>
         <span id="newCount" class="new-count">Cargando…</span>
       </div>
 
@@ -44,6 +42,7 @@
     </section>
   </main>
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./nuevos.js?v=27.0" defer></script>
-</body>
+  <script src="/public-data-cache.js?v=32.11" defer></script>
+  <script src="./nuevos.js?v=32.13" defer></script>
+<nav class="s32-dock" aria-label="Navegación principal"><a href="/?entry=catalog&view=home" data-s32-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg><span>Inicio</span></a><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Catálogo</span></a><a href="/?entry=catalog&view=advisor" data-s32-nav="advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Asesor</span></a><a href="/nuevos/" data-s32-nav="new" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-8-3.6-8-8 0-4 3-7 6-11 0 4 2 5 3 7 2-1 3-3 3-5 3 4 4 6 4 9 0 4.4-3 8-8 8z"/><path d="M9 18c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-6 0z"/></svg><span>Nuevo</span></a></nav></body>
 </html>

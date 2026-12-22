@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Descubre tu fragancia ideal en Perfumería PRIVÉ. Explora nuestro catálogo inteligente por diseñador, categoría, ocasión, clima y perfil olfativo.">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#07090d">
-  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#faf7f2">
+  <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="canonical" href="https://www.perfumeriaprive.com/">
@@ -16,14 +16,15 @@
   <meta property="og:title" content="Perfumería PRIVÉ | Catálogo inteligente de fragancias">
   <meta property="og:description" content="Encuentra la fragancia ideal para ti con el catálogo y Asesor Inteligente PRIVÉ.">
   <meta property="og:url" content="https://www.perfumeriaprive.com/">
-  <meta property="og:image" content="https://www.perfumeriaprive.com/assets/og-prive.png">
+  <meta property="og:image" content="https://www.perfumeriaprive.com/assets/og-prive-s32.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Perfumería PRIVÉ — Catálogo inteligente de fragancias">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Perfumería PRIVÉ | Catálogo inteligente de fragancias">
   <meta name="twitter:description" content="Encuentra la fragancia ideal para ti con el catálogo y Asesor Inteligente PRIVÉ.">
-  <meta name="twitter:image" content="https://www.perfumeriaprive.com/assets/og-prive.png">
+  <meta name="twitter:image" content="https://www.perfumeriaprive.com/assets/og-prive-s32.jpg">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/assets/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
@@ -65,18 +66,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/access-gate.css?v=4.0">
-  <script src="/access-gate.js?v=27.0" defer></script>
+  <script src="/s32-entry.js?v=32.15" defer></script>
+
   <link rel="stylesheet" href="styles.css?v=25.3.3">
   <link rel="stylesheet" href="/trust-center.css?v=2.1">
   <script src="/trust-center.js?v=1.4" defer></script>
+
   <script>
     if (location.hash === "#catalogo" || location.hash === "#inicio") {
       history.replaceState(null, "", location.pathname + location.search);
     }
   </script>
+  <link rel="stylesheet" href="/s32-editorial.css?v=32.15"><link rel="stylesheet" href="/s32-app.css?v=32.15">
+<link rel="stylesheet" href="/s32-polish.css?v=32.12"><link rel="stylesheet" href="/s32-journey.css?v=32.14">
 </head>
-<body>
-
+<body class="s32-public" data-s32-view="home">
   <!-- S17 V1: shell crítico renderizado en HTML. No depende de JS para aparecer. -->
   <section id="priveAccessGate" role="dialog" aria-modal="true" aria-labelledby="priveGateTitle">
     <div class="prive-gate-bottles" aria-hidden="true">
@@ -137,11 +141,15 @@
     </div>
   </section>
 
+
+
   <a class="prive-home-fixed" href="/?entry=home" aria-label="Regresar al inicio">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9Z"/></svg>
     <span>Inicio</span>
   </a>
   <noscript><p style="margin:0;padding:12px 18px;background:#07090d;color:#f5f2eb;text-align:center">Para usar el catálogo interactivo activa JavaScript. También puedes consultar el <a href="/perfumes/" style="color:#d8c79f">índice de fragancias</a>.</p></noscript>
+  <header class="s32-header"><button id="s32Menu" type="button" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a href="/?entry=catalog&view=home" data-s32-nav="home" class="s32-brand">PRIVÉ</a><span class="s32-header-space"></span></header>
+  <dialog id="s32Drawer" class="s32-drawer"><div class="s32-drawer-head"><strong>PRIVÉ</strong><button id="s32CloseMenu" aria-label="Cerrar menú">×</button></div><a href="/?entry=catalog&view=home" data-s32-nav="home">Inicio</a><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog">Catálogo</a><a href="/?entry=catalog&view=advisor" data-s32-nav="advisor">Asesor inteligente</a><a href="/top/">Más vendidos</a><a href="/nuevos/">Lo nuevo</a><a href="/distribuidores.html">Distribuidores autorizados</a><a href="/portal/">Portal de distribuidores</a><a href="/?entry=home">Elegir tipo de acceso</a></dialog>
   <main>
     <section id="inicio" class="hero">
       <div class="hero-atmosphere" aria-hidden="true">
@@ -165,7 +173,7 @@
         <div class="search-area reveal reveal--three">
           <label class="search-box" for="search">
             <svg class="search-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
-            <input id="search" type="search" autocomplete="off" placeholder="Busca por nombre, diseñador o clave...">
+            <input id="search" type="search" autocomplete="off" placeholder="Buscar perfume o marca">
             <button id="submitSearch" class="search-submit" type="button" aria-label="Buscar perfumes">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.65a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg>
             </button>
@@ -185,6 +193,7 @@
           </div>
         </div>
 
+        <div class="s32-home-only s32-categories" aria-label="Explora por género"><button type="button" data-s32-category="Caballero"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M9 15l3 3 3-3"/></svg><strong>Caballero</strong></button><button type="button" data-s32-category="Dama"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V7a7 7 0 0 1 14 0v6l2 2h-4c-1 3-3 4-5 4s-4-1-5-4H3zM4 23c1-3 4-4 8-4s7 1 8 4"/></svg><strong>Dama</strong></button><button type="button" data-s32-category="Unisex"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="17" cy="8" r="4"/><path d="M1 22v-3a7 7 0 0 1 14 0v3M15 16a6 6 0 0 1 8 5"/></svg><strong>Unisex</strong></button></div>
                 <section class="prive-banner-carousel reveal reveal--five" aria-label="Destacados PRIVÉ">
           <div class="prive-banner-viewport" id="priveBannerViewport">
             <div class="prive-banner-track" id="priveBannerTrack" aria-live="polite"></div>
@@ -194,36 +203,19 @@
           <div class="prive-banner-dots" id="priveBannerDots" aria-label="Seleccionar banner"></div>
         </section>
 
-        <div class="entry-paths reveal reveal--four" aria-label="Formas de encontrar un perfume">
-          <button id="openAdvisor" class="entry-card entry-card--primary" type="button">
-            <span class="entry-index">01</span>
-            <span class="entry-copy"><strong>Ayúdame a elegir</strong><small>Deja que el Asesor Inteligente PRIVÉ encuentre tu fragancia ideal.</small></span>
-            <span class="entry-arrow entry-arrow--advisor" aria-hidden="true">✦</span>
-          </button>
-          <a class="entry-card entry-card--top" href="/top/">
-            <span class="entry-index">02</span>
-            <span class="entry-copy"><strong>Top más vendidos</strong><small>Descubre el ranking real del mes en PRIVÉ.</small></span>
-            <span class="entry-arrow entry-arrow--bestsellers" aria-hidden="true">🏅</span>
-          </a>
-          <a class="entry-card entry-card--new" href="/nuevos/">
-            <span class="entry-index">03</span>
-            <span class="entry-copy"><strong>Descubre lo nuevo</strong><small>Conoce todas las fragancias agregadas a PRIVÉ durante este mes.</small></span>
-            <span class="entry-arrow entry-arrow--new" aria-hidden="true">✦</span>
-          </a>
-          <a class="entry-card" href="#catalogo">
-            <span class="entry-index">04</span>
-            <span class="entry-copy"><strong>Explorar catálogo</strong><small>Conoce la colección completa de PRIVÉ.</small></span>
-            <span class="entry-arrow" aria-hidden="true">↓</span>
-          </a>
-        </div>
+
+        <section class="s32-home-only s32-feature"><header><h2><span class="s32-hot-flame" aria-hidden="true"><i></i><b></b><u></u></span> Más vendidos <span class="s32-hot-flame" aria-hidden="true"><i></i><b></b><u></u></span></h2><a href="/top/">Ver todos</a></header><div id="topSalesGrid" class="s32-rail"><p>Cargando favoritos…</p></div></section>
+        <section class="s32-home-only s32-feature"><header><h2>Lo nuevo <span class="s32-glint" aria-hidden="true">✦</span></h2><a href="/nuevos/">Ver todos</a></header><div id="s32NewRail" class="s32-rail"><p>Cargando novedades…</p></div></section>
+        <button id="openAdvisor" class="s32-home-only s32-advisor-banner" type="button"><span><strong>Encuentra tu aroma</strong><small>Deja que nuestro asesor te ayude a elegir.</small><b>Comenzar asesor</b></span></button>
+        <section class="s32-home-only s32-feature"><header><h2>Explora el catálogo</h2><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog">Ver todos</a></header><div id="s32ExploreRail" class="s32-rail"></div></section>
       </div>
     </section>
 
     <section id="catalogo" class="catalog-shell" aria-labelledby="catalogTitle">
       <div class="section-heading">
         <div>
-          <p class="section-kicker">COLECCIÓN PRIVÉ</p>
-          <h2 id="catalogTitle">Colección de perfumes</h2>
+
+          <h2 id="catalogTitle">Catálogo</h2>
         </div>
         <p>Explora nuestra selección y abre cada fragancia para conocer su carácter, ocasión y perfil olfativo.</p>
       </div>
@@ -278,7 +270,7 @@
         <p class="product-code"></p>
         <p class="card-meta" hidden></p>
         <div class="card-footer">
-          <span class="card-prompt">Conoce su perfil</span>
+          <span class="s32-gender"></span>
           <button class="details-link" type="button" aria-label="Ver perfil de la fragancia"><span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -308,44 +300,47 @@
       </div>
       <div class="advisor-theme-ripple" aria-hidden="true"><span class="advisor-theme-ripple__fill"></span></div>
       <div class="advisor-head">
-        <p class="detail-eyebrow">ASESOR INTELIGENTE PRIVÉ</p>
-        <h2 id="advisorTitle">Encuentra una fragancia que se sienta tuya.</h2>
-        <p>Seis señales simples nos ayudan a afinar el perfil. Puedes omitir cualquiera; la edad siempre se usa como orientación, nunca como regla.</p>
+        <div class="journey-header"><div class="journey-wordmark">PRIVÉ <span>ASESOR</span></div><h2 id="advisorTitle" class="journey-sr-only">Encuentra tu perfume ideal</h2><p id="advisorProgressText" class="advisor-progress-text">Paso 1 de 6</p></div>
         <div class="advisor-progress" aria-hidden="true"><span id="advisorProgressBar"></span></div>
-        <p id="advisorProgressText" class="advisor-progress-text">Paso 1 de 6</p>
       </div>
 
       <div id="advisorSteps" class="advisor-steps">
         <section class="advisor-step is-active" data-step="0">
-          <p class="advisor-step-label">01 · Categoría</p>
-          <p class="advisor-question">¿Para quién buscas el perfume?</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu esencia</p>
+          <p class="advisor-question">¿Para quién buscas el perfume?</p></div></div>
+
           <div class="advisor-options advisor-options--category" data-field="category"></div>
         </section>
         <section class="advisor-step" data-step="1">
-          <p class="advisor-step-label">02 · Afinidad</p>
-          <p class="advisor-question">¿Para qué edad está dirigido el perfume que buscas?</p>
-          <p class="advisor-question-note">Es una tendencia de afinidad, no una restricción de uso.</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu etapa</p>
+          <p class="advisor-question">¿Para qué edad buscas el perfume?</p>
+          <p class="advisor-question-note">Es una tendencia de afinidad, no una restricción de uso.</p></div></div>
+
           <div class="advisor-options advisor-options--age" data-field="age"></div>
         </section>
         <section class="advisor-step" data-step="2">
-          <p class="advisor-step-label">03 · Momento</p>
-          <p class="advisor-question">¿Cuándo lo usarás?</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu momento</p>
+          <p class="advisor-question">¿Cuándo lo usarás?</p></div></div>
+
           <div class="advisor-options" data-field="occasion"></div>
         </section>
         <section class="advisor-step" data-step="3">
-          <p class="advisor-step-label">04 · Aroma</p>
-          <p class="advisor-question">¿Qué estilo aromático prefieres?</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu estilo aromático</p>
+          <p class="advisor-question">¿Qué estilo aromático prefieres?</p></div></div>
+
           <div class="advisor-options advisor-options--profiles" data-field="profile"></div>
         </section>
         <section class="advisor-step" data-step="4">
-          <p class="advisor-step-label">05 · Presencia</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu presencia</p>
           <p class="advisor-question">¿Qué tan intenso quieres que se sienta?</p>
-          <p class="advisor-question-note">Desde algo discreto y cómodo hasta una fragancia con mucha presencia.</p>
+          <p class="advisor-question-note">Desde algo discreto y cómodo hasta una fragancia con mucha presencia.</p></div></div>
+
           <div class="advisor-options advisor-options--intensity" data-field="intensity"></div>
         </section>
         <section class="advisor-step" data-step="5">
-          <p class="advisor-step-label">06 · Clima</p>
-          <p class="advisor-question">¿En qué clima lo usarás?</p>
+          <div class="journey-prompt"><div class="journey-prompt-art" aria-hidden="true"></div><div class="journey-prompt-copy"><p class="advisor-step-label">Tu entorno</p>
+          <p class="advisor-question">¿En qué clima lo usarás?</p></div></div>
+
           <div class="advisor-options advisor-options--climate" data-field="climate"></div>
         </section>
       </div>
@@ -353,9 +348,9 @@
       <section id="advisorResults" class="advisor-results" hidden>
         <div class="advisor-results-heading">
           <p class="detail-eyebrow">ASESOR INTELIGENTE PRIVÉ</p>
-          <h3>Estos son tus resultados</h3>
+          <h3>Tu aroma,<br>tu esencia.</h3>
           <p id="advisorResultsIntro"></p>
-          <p class="advisor-results-subtitle">Tus cinco mejores coincidencias</p>
+
         </div>
         <div id="advisorRecommendations" class="advisor-recommendations"></div>
         <div id="advisorNoMatch" class="advisor-no-match" hidden>
@@ -370,7 +365,7 @@
         <button id="advisorNext" class="advisor-primary" type="button">Continuar</button>
         <button id="advisorRestart" class="advisor-secondary" type="button" hidden>Volver a intentar</button>
       </div>
-    </div>
+    </div><nav class="s32-dock" aria-label="Navegación principal"><a href="/?entry=catalog&view=home" data-s32-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg><span>Inicio</span></a><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Catálogo</span></a><a href="/?entry=catalog&view=advisor" data-s32-nav="advisor" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Asesor</span></a><a href="/nuevos/" data-s32-nav="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-8-3.6-8-8 0-4 3-7 6-11 0 4 2 5 3 7 2-1 3-3 3-5 3 4 4 6 4 9 0 4.4-3 8-8 8z"/><path d="M9 18c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-6 0z"/></svg><span>Nuevo</span></a></nav>
   </dialog>
 
   <dialog id="perfumeDialog" class="perfume-dialog" aria-labelledby="detailName">
@@ -386,9 +381,9 @@
           </div>
           <div class="detail-bottle-stage">
             <div class="detail-atmosphere" aria-hidden="true"></div>
-            <div class="detail-brand-mark" aria-hidden="true">PRIVÉ</div>
+            <div class="detail-brand-mark" aria-hidden="true"><span class="s32-mark-main">PRIVÉ</span></div>
             <img id="detailImage" class="detail-image" src="" alt="">
-            <div id="detailFallback" class="detail-fallback" aria-hidden="true"><span id="detailMonogram" class="monogram"></span></div>
+            <div id="detailFallback" class="detail-fallback"><span id="detailMonogram" class="monogram" aria-hidden="true"></span><span id="detailImageStatus" role="status">Cargando imagen…</span></div>
             <div id="detailStockOverlay" class="detail-stock-overlay" hidden aria-live="polite">
               <strong>AGOTADO</strong>
               <span>Temporalmente</span>
@@ -422,14 +417,14 @@
         </section>
         <section id="familySection" class="detail-section" hidden>
           <p class="detail-label">Familia olfativa</p>
-          <button id="detailFamily" class="family-link" type="button"></button>
+          <button id="detailFamily" class="family-link s32-family-card" type="button"><span class="s32-family-photo" aria-hidden="true"></span><span class="s32-family-copy"><strong id="detailFamilyName"></strong><small>Explorar esta familia</small></span><span class="s32-family-chevron" aria-hidden="true">›</span></button>
         </section>
         <section id="notesSection" class="detail-section" hidden>
           <p class="detail-label">Pirámide olfativa</p>
           <div class="notes-grid">
-            <div id="topNotesGroup"><span>Salida</span><p id="detailTopNotes"></p></div>
-            <div id="heartNotesGroup"><span>Corazón</span><p id="detailHeartNotes"></p></div>
-            <div id="baseNotesGroup"><span>Fondo</span><p id="detailBaseNotes"></p></div>
+            <div id="topNotesGroup"><header><span class="s32-note-symbol" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Notas de salida</strong><small>La primera impresión</small></div></header><ul id="detailTopNotes" class="s32-note-list"></ul></div>
+            <div id="heartNotesGroup"><header><span class="s32-note-symbol" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Notas de corazón</strong><small>La esencia del aroma</small></div></header><ul id="detailHeartNotes" class="s32-note-list"></ul></div>
+            <div id="baseNotesGroup"><header><span class="s32-note-symbol" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Notas de fondo</strong><small>La huella que permanece</small></div></header><ul id="detailBaseNotes" class="s32-note-list"></ul></div>
           </div>
         </section>
         <div id="pendingData" class="pending-data">
@@ -445,11 +440,16 @@
           <div id="relatedPerfumes" class="related-grid"></div>
         </section>
       </div>
-    </div>
+    </div><nav class="s32-dock" aria-label="Navegación principal"><a href="/?entry=catalog&view=home" data-s32-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg><span>Inicio</span></a><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Catálogo</span></a><a href="/?entry=catalog&view=advisor" data-s32-nav="advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Asesor</span></a><a href="/nuevos/" data-s32-nav="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-8-3.6-8-8 0-4 3-7 6-11 0 4 2 5 3 7 2-1 3-3 3-5 3 4 4 6 4 9 0 4.4-3 8-8 8z"/><path d="M9 18c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-6 0z"/></svg><span>Nuevo</span></a></nav>
   </dialog>
 
+<button id="s32ScrollHint" type="button" hidden aria-label="Desliza para descubrir más perfumes"><span>Descubre más</span><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+<nav class="s32-dock" aria-label="Navegación principal"><a href="/?entry=catalog&view=home" data-s32-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg><span>Inicio</span></a><a href="/?entry=catalog&view=catalog" data-s32-nav="catalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Catálogo</span></a><a href="/?entry=catalog&view=advisor" data-s32-nav="advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span>Asesor</span></a><a href="/nuevos/" data-s32-nav="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-8-3.6-8-8 0-4 3-7 6-11 0 4 2 5 3 7 2-1 3-3 3-5 3 4 4 6 4 9 0 4.4-3 8-8 8z"/><path d="M9 18c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-6 0z"/></svg><span>Nuevo</span></a></nav>
   <script src="core-adapter.js?v=7.0" defer></script>
   <script src="image-resilience.js?v=27.0" defer></script>
-  <script src="app.js?v=27.0" defer></script>
+  <script src="/assets/s32-note-art.js?v=32.8" defer></script>
+  <script src="/public-data-cache.js?v=32.11" defer></script>
+  <script src="app.js?v=32.15" defer></script>
+  <script src="/s32-editorial.js?v=32.14" defer></script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const makeStore=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+let now=1000000, calls=0, fail=false;
+const context={window:{},sessionStorage:makeStore(),localStorage:makeStore(),Date:class extends Date{static now(){return now}},AbortController,setTimeout,clearTimeout,fetch:async (url)=>{calls++;if(fail)throw Error('offline');return {ok:true,json:async()=>[{url}]}}};
+vm.runInNewContext(fs.readFileSync(new URL('../public-data-cache.js',import.meta.url),'utf8'),context);
+const cache=context.window.PrivePublicCache;
+cache.write('live:catalog',[1]);assert.equal(cache.read('live:catalog',90000)[0],1);assert.equal(cache.read('demo:catalog',90000),null);now+=90000;assert.equal(cache.read('live:catalog',90000),null);
+const [a,b]=await Promise.all([cache.discovery('top','',''),cache.discovery('top','','')]);assert.equal(calls,1);assert.equal(a,b);assert.equal(a[0].url,'/data/s32-top.json');
+await cache.discovery('top','','');assert.equal(calls,1);now+=300000;await cache.discovery('top','','');assert.equal(calls,2);
+fail=true;await assert.rejects(cache.discovery('arrivals','',''));fail=false;await cache.discovery('arrivals','','');assert.equal(calls,4);
+await cache.discovery('top','https://example.invalid','test');assert.equal(calls,5);
+assert.equal(cache.monthKey(new Date(2026,11,21)), '2026-12-01');
+console.log('OK: cache expiry, demo/live isolation, concurrent deduplication, failure retry, month key');

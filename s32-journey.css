@@ -1,0 +1,164 @@
+/* S32.13 / El viaje olfativo: a separate visual language for the quiz. */
+.s32-public #advisorDialog[open]{background:#f9fbfd!important;--journey-ink:#142b3a;--journey-muted:#4c6475;--journey-accent:#14688a;--journey-pale:#e7f4fa}
+.s32-public #advisorDialog .advisor-shell{max-width:780px!important;padding:12px 18px 12px!important;gap:0!important}
+.s32-public #advisorDialog .advisor-head{display:block!important;position:relative!important;padding:0 0 12px!important;margin:0!important;border:0!important;min-height:0!important}
+.journey-header{height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:45px}
+.journey-wordmark{font:900 23px/1 var(--s32-serif);color:var(--journey-ink);letter-spacing:.045em;white-space:nowrap}
+.journey-wordmark span{font:750 10px/1 var(--s32-serif);color:#456c83;letter-spacing:.12em;border-left:1px solid #c8dce7;padding-left:7px;margin-left:4px;vertical-align:middle}
+.journey-sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap}
+.s32-public #advisorDialog .advisor-close{top:19px!important;right:18px!important;width:34px!important;height:34px!important;border:0!important;background:#e7edf2!important;box-shadow:none!important;outline-offset:2px;font-size:24px}
+.s32-public #advisorDialog .advisor-progress-text{font:750 12px/1 var(--s32-serif)!important;color:#365c70!important;white-space:nowrap;margin:0!important;letter-spacing:0!important;text-transform:none!important}
+.s32-public #advisorDialog .advisor-progress{height:5px!important;background:#dce8ee!important;border-radius:8px!important;margin:0!important}
+.s32-public #advisorDialog .advisor-progress::after{background:repeating-linear-gradient(to right,transparent 0,transparent calc(16.666% - 3px),#f9fbfd calc(16.666% - 3px),#f9fbfd 16.666%)}
+.s32-public #advisorDialog #advisorProgressBar{background:#14688a!important;transition:width .4s cubic-bezier(.2,.7,.2,1)!important}
+.s32-public #advisorDialog .advisor-step.is-active{display:flex!important;gap:16px!important;padding:0 0 14px!important;animation:journey-reveal .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes journey-reveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.journey-prompt{position:relative;min-height:155px;display:grid;align-items:center;overflow:hidden;border-radius:24px;background:#e5f1f7;isolation:isolate;box-shadow:0 5px 16px #1b40530b}
+.journey-prompt-art{position:absolute;inset:0;z-index:-2;background-image:url('/assets/s32-campaign-scenarios.webp');background-size:300% 200%;background-position:0 0;background-repeat:no-repeat;transform:scale(1.02)}
+.journey-prompt::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f3f9fceb 0%,#f3f9fcd9 45%,#f3f9fc1a 100%)}
+.journey-prompt-copy{position:relative;max-width:83%;padding:20px}
+.s32-public #advisorDialog .advisor-step-label{display:inline-block!important;margin:0 0 10px!important;text-transform:none!important;color:#155c7e!important;letter-spacing:.055em!important;font:750 13px/1.2 var(--s32-serif)!important}
+.s32-public #advisorDialog .advisor-question{font:850 clamp(25px,7vw,39px)/1.08 var(--s32-serif)!important;letter-spacing:-.045em!important;margin:0!important;color:#142b3a!important;text-wrap:balance}
+.s32-public #advisorDialog .advisor-question-note{font:500 13px/1.4 var(--s32-serif)!important;color:#405869!important;margin:8px 0 0!important}
+.advisor-step[data-step="1"] .journey-prompt-art{background-position:50% 100%}
+.advisor-step[data-step="1"] .journey-prompt::after{background:linear-gradient(90deg,#fff8f0f5 0%,#fff8efd9 58%,#fff8ef0b)}
+.advisor-step[data-step="2"] .journey-prompt-art{background-position:0 100%}
+.advisor-step[data-step="3"] .journey-prompt-art{background-position:100% 0}
+.advisor-step[data-step="4"] .journey-prompt-art{background-position:50% 0}
+.advisor-step[data-step="4"] .journey-prompt::after{background:linear-gradient(90deg,#fff4f7ee 0%,#fff4f7de 57%,#fff4f700)}
+.advisor-step[data-step="5"] .journey-prompt-art{background-position:100% 100%}
+.s32-public #advisorDialog .advisor-option{isolation:isolate;position:relative!important;min-height:0!important;padding:0!important;gap:0!important;border:1px solid #dae6ed!important;border-radius:18px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 4px 12px #142b3a0b!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;transition:background .2s,transform .2s,border-color .2s!important}
+.s32-public #advisorDialog .advisor-option .journey-option-art{flex:0 0 auto;display:grid!important;place-items:center;min-width:0;width:100%;height:70px;border-radius:0!important;margin:0!important;color:#245b73!important;background:#e9f4f8!important;font-size:29px!important}
+.s32-public #advisorDialog .advisor-option .journey-option-text{display:flex!important;flex:1 1 auto!important;flex-direction:column;justify-content:center;align-items:start!important;gap:3px;min-width:0;width:100%!important;height:auto!important;background:transparent!important;border-radius:0!important;padding:11px 12px!important;margin:0!important}
+.s32-public #advisorDialog .advisor-option .journey-option-text strong{display:block;font:750 15px/1.2 var(--s32-serif)!important;text-align:left!important;color:#142b3a!important}
+.s32-public #advisorDialog .advisor-option small{font:500 12px/1.25 var(--s32-serif)!important;color:#4c6475!important}
+.s32-public #advisorDialog .advisor-option.is-selected{border:2px solid #14688a!important;background:#edf7fc!important;box-shadow:0 0 0 2px #14688a17!important}
+.s32-public #advisorDialog .advisor-option.is-selected::after{position:absolute;content:"✓";top:8px;right:8px;width:23px;height:23px;background:#14688a;color:white;border:2px solid white;border-radius:50%;display:grid;place-items:center;font:850 13px/1 var(--s32-serif);z-index:4}
+.s32-public #advisorDialog .advisor-option:not(.is-selected)::after{content:none!important}
+/* Category: photographs spanning the cards, with a text panel only on the left. */
+.s32-public #advisorDialog .advisor-options--category{grid-template-columns:1fr!important;gap:10px!important}
+.s32-public #advisorDialog .advisor-options--category .advisor-option{isolation:isolate;display:flex!important;flex-direction:row-reverse!important;align-items:stretch!important;min-height:86px!important;padding:0!important;background:#fff!important;gap:0!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-art{width:42%!important;height:auto!important;min-height:86px;border-radius:0!important;background:url('/assets/s32-campaign-scenarios.webp') 0 0/300% 200% no-repeat!important;position:relative;overflow:hidden}
+.s32-public #advisorDialog .advisor-options--category .journey-option-art svg{display:none!important}
+.s32-public #advisorDialog .advisor-options--category [data-value="Dama"] .journey-option-art{background-position:50% 0!important}
+.s32-public #advisorDialog .advisor-options--category [data-value="Unisex"] .journey-option-art{background-position:100% 0!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-text{width:auto!important;flex:1!important;padding:11px 14px!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-text strong{font:820 20px/1.1 var(--s32-serif)!important}
+.s32-public #advisorDialog .advisor-options--category .advisor-option.is-selected::after{position:absolute!important;top:8px!important;right:8px!important}
+/* Age: four editorial numbers, not generic pictograms. */
+.s32-public #advisorDialog .advisor-options--age{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.s32-public #advisorDialog .advisor-options--age .advisor-option{min-height:118px!important;background:linear-gradient(145deg,#fff5e9,#fff)!important}
+.s32-public #advisorDialog .advisor-options--age .journey-option-art{height:70px!important;justify-content:start!important;padding:16px 12px 0;background:none!important}
+.s32-public #advisorDialog .advisor-options--age .journey-option-art::before{content:attr(data-none)}
+.s32-public #advisorDialog .advisor-options--age .advisor-option::before{content:attr(data-age-label)!important;position:absolute!important;left:12px;top:12px;font:850 clamp(28px,7vw,44px)/1 var(--s32-serif);letter-spacing:-.055em;color:#94623d;z-index:1}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(2){background:linear-gradient(145deg,#e7f2fc,#fff)!important}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(3){background:linear-gradient(145deg,#e7f3eb,#fff)!important}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(4){background:linear-gradient(145deg,#f4eaf5,#fff)!important}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(2)::before{color:#336b92}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(3)::before{color:#397558}
+.s32-public #advisorDialog .advisor-options--age .advisor-option:nth-child(4)::before{color:#865489}
+/* Occasion: a colorful, compact mosaic. */
+.s32-public #advisorDialog [data-field=occasion]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.s32-public #advisorDialog [data-field=occasion] .advisor-option{min-height:78px!important}
+.s32-public #advisorDialog [data-field=occasion] .journey-option-art{height:48px!important;background:linear-gradient(130deg,#eef5fc,#fff)!important;font-size:28px!important}
+.s32-public #advisorDialog [data-field=occasion] .advisor-option:nth-child(3n+2) .journey-option-art{background:linear-gradient(130deg,#faedf4,#fff)!important}
+.s32-public #advisorDialog [data-field=occasion] .advisor-option:nth-child(3n+3) .journey-option-art{background:linear-gradient(130deg,#e8f5eb,#fff)!important}
+.s32-public #advisorDialog [data-field=occasion] .journey-option-text{align-items:center!important;padding:6px 2px!important}
+.s32-public #advisorDialog [data-field=occasion] strong{text-align:center!important;font-size:13px!important}
+ /* Aroma: a gallery of real ingredients, with absolutely no clipping of the labels. */
+.s32-public #advisorDialog .advisor-options--profiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.s32-public #advisorDialog .advisor-options--profiles .s32-profile-photo{background-image:url('/assets/s32-aroma-grid.webp')!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important}
+.s32-public #advisorDialog .advisor-options--profiles .journey-option-text{padding:6px 2px!important;align-items:center!important}
+.s32-public #advisorDialog .advisor-options--profiles .journey-option-text strong{padding:3px 1px!important;min-height:0!important;text-align:center!important;font-size:13px!important}
+ /* Intensity: bars convey strength independently of labels. */
+.s32-public #advisorDialog .advisor-options--intensity,.s32-public #advisorDialog .advisor-options--climate{grid-template-columns:1fr!important;gap:10px!important}
+.s32-public #advisorDialog .advisor-options--intensity .advisor-option,.s32-public #advisorDialog .advisor-options--climate .advisor-option{flex-direction:row-reverse!important;min-height:90px!important;align-items:stretch!important}
+.s32-public #advisorDialog .advisor-options--intensity .journey-option-art,.s32-public #advisorDialog .advisor-options--climate .journey-option-art{width:40%!important;height:auto!important;min-height:90px!important}
+.s32-public #advisorDialog .advisor-options--intensity .journey-option-art{font-size:0!important;background:linear-gradient(145deg,#edf7fc,#d8edf9)!important}
+.s32-public #advisorDialog .advisor-options--intensity .journey-option-art::before{content:""!important;position:static!important;width:58px!important;height:35px!important;display:block!important;transform:none!important;background:linear-gradient(to top,#93c2db,#93c2db) 0 100%/13px 11px no-repeat,linear-gradient(to top,#cadddf,#cadddf) 50% 100%/13px 23px no-repeat,linear-gradient(to top,#cadddf,#cadddf) 100% 100%/13px 35px no-repeat}
+.s32-public #advisorDialog .advisor-options--intensity [data-level="2"] .journey-option-art::before{background:linear-gradient(#3789b1,#3789b1) 0 100%/13px 11px no-repeat,linear-gradient(#3789b1,#3789b1) 50% 100%/13px 23px no-repeat,linear-gradient(#cadddf,#cadddf) 100% 100%/13px 35px no-repeat}
+.s32-public #advisorDialog .advisor-options--intensity [data-level="3"] .journey-option-art::before{background:linear-gradient(#145c80,#145c80) 0 100%/13px 11px no-repeat,linear-gradient(#145c80,#145c80) 50% 100%/13px 23px no-repeat,linear-gradient(#145c80,#145c80) 100% 100%/13px 35px no-repeat}
+.s32-public #advisorDialog .advisor-options--climate .journey-option-art{font-size:0!important;background:url('/assets/s32-campaign-scenarios.webp') 100% 0/300% 200% no-repeat!important}
+.s32-public #advisorDialog .advisor-options--climate [data-value="Calor"] .journey-option-art{background:linear-gradient(115deg,#ffde90,#f9ba69)!important;font-size:32px!important}
+.s32-public #advisorDialog .advisor-options--climate [data-value="Frío"] .journey-option-art{background-position:100% 100%!important}
+.s32-public #advisorDialog :is(.advisor-options--intensity,.advisor-options--climate) .journey-option-text strong{font-size:19px!important}
+.s32-public #advisorDialog :is(.advisor-options--intensity,.advisor-options--climate) .journey-option-text{width:auto!important;flex:1!important}
+/* Footer: full-size primary CTA separated from back and skip. */
+.s32-public #advisorDialog .advisor-actions{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-areas:"next next" "back skip";gap:7px!important;padding:10px 0 0!important;background:#f9fbfd!important;border-top:1px solid #e1eaf0!important;margin:auto 0 0!important}
+.s32-public #advisorDialog #advisorNext{grid-area:next;min-height:50px!important;border-radius:15px!important;font-size:16px!important;box-shadow:0 4px 13px #14688a33!important;background:linear-gradient(100deg,#125c82,#2384a9)!important}
+.s32-public #advisorDialog #advisorBack{grid-area:back}
+.s32-public #advisorDialog #advisorSkip{grid-area:skip}
+.s32-public #advisorDialog :is(#advisorBack,#advisorSkip){background:transparent!important;border:0!important;box-shadow:none!important;min-height:36px!important;color:#3c6378!important;padding:6px!important}
+.s32-public #advisorDialog.is-results .advisor-actions{display:flex!important;border-top:0!important}
+.s32-public #advisorDialog.is-results #advisorRestart{width:100%;min-height:48px!important;background:#e3f0f7!important}
+.s32-public #advisorDialog [hidden]{display:none!important}
+.s32-public #advisorDialog.is-results .advisor-head{display:none!important}
+.s32-public #advisorDialog.is-results .advisor-results{padding-top:46px!important}
+.s32-public #advisorDialog .advisor-results-heading{padding:27px 20px!important;border-radius:24px;background:linear-gradient(100deg,#e5f3fbe8,#f2f9fbd0),url('/assets/s32-campaign-scenarios.webp') 0 100%/300% 200%;margin-bottom:16px!important}
+.s32-public #advisorDialog .advisor-results-heading h3{font:850 clamp(34px,9vw,46px)/.98 var(--s32-serif)!important;letter-spacing:-.05em!important}
+.s32-public #advisorDialog .advisor-results-heading #advisorResultsIntro{margin-top:10px!important}
+.s32-public #advisorDialog .advisor-result-card{border-radius:22px!important;padding:16px!important}
+.s32-public #advisorDialog .advisor-result-card:first-child .advisor-result-top{grid-template-columns:1fr!important}
+.s32-public #advisorDialog .advisor-result-card:first-child .s32-result-stage{aspect-ratio:1.65/1!important;max-height:240px!important;background:radial-gradient(ellipse at 50% 40%,#fff,#d5eaf5)!important}
+.s32-public #advisorDialog .advisor-result-card:first-child .s32-result-stage img{max-height:205px!important}
+.s32-public #advisorDialog .advisor-result-card:first-child .s32-result-copy h4{font:850 23px/1.1 var(--s32-serif)!important}
+.s32-public #advisorDialog .advisor-result-card:first-child .advisor-score{background:#d8f2e5!important;color:#216947!important;border-radius:30px;padding:7px 12px}
+.s32-link-notice{padding:14px;background:#eef5fa;border:1px solid #c7dfec;border-radius:12px;color:#27485a;font-weight:600}
+@media(min-width:660px){
+.s32-public #advisorDialog .advisor-options--category{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.s32-public #advisorDialog .advisor-options--category .advisor-option{flex-direction:column!important;min-height:210px!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-art{width:100%!important;height:140px!important}
+.s32-public #advisorDialog .advisor-options--profiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.s32-public #advisorDialog .advisor-options--profiles .s32-profile-photo{aspect-ratio:1.35/1!important}
+}
+@media(max-width:360px){
+.s32-public #advisorDialog .advisor-shell{padding-inline:12px!important}
+.journey-wordmark{font-size:20px}.journey-wordmark span{font-size:9px}
+.journey-header{padding-right:39px}
+.s32-public #advisorDialog .advisor-progress-text{font-size:11px!important}
+.journey-prompt-copy{max-width:88%;padding:16px}.journey-prompt{min-height:142px}
+}
+@media(prefers-reduced-motion:reduce){.s32-public #advisorDialog .advisor-step.is-active{animation:none!important}}
+
+/* S32.14: dedicated, individually encoded photographs, never CSS sprite crops. */
+.s32-public #advisorDialog .journey-prompt-art{background-size:cover!important;background-position:center!important;transform:none!important;background-repeat:no-repeat!important}
+.s32-public #advisorDialog [data-step="0"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-1.webp')!important}
+.s32-public #advisorDialog [data-step="1"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-2.webp')!important}
+.s32-public #advisorDialog [data-step="2"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-3.webp')!important}
+.s32-public #advisorDialog [data-step="3"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-4.webp')!important}
+.s32-public #advisorDialog [data-step="4"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-5.webp')!important}
+.s32-public #advisorDialog [data-step="5"] .journey-prompt-art{background-image:url('/assets/advisor-v14/banner-6.webp')!important}
+.s32-public #advisorDialog .journey-prompt::after{background:linear-gradient(90deg,#f4f9fcf7 0%,#f4f9fce5 36%,#f4f9fc94 63%,#f4f9fc00 100%)!important}
+.s32-public #advisorDialog .journey-prompt{min-height:138px;border-radius:20px}
+.s32-public #advisorDialog .journey-prompt-copy{max-width:89%;padding:17px}
+.s32-public #advisorDialog .advisor-question{font-size:clamp(22px,6.4vw,36px)!important}
+.s32-public #advisorDialog .advisor-step.is-active{gap:12px!important}
+.s32-public #advisorDialog .advisor-option .journey-photo{position:relative!important;overflow:hidden!important;background:#e9eff2!important;border:0!important;display:block!important;box-shadow:none!important;border-radius:0!important;transform:none!important;min-width:0!important;padding:0!important}
+.s32-public #advisorDialog .advisor-option .journey-photo img{display:block!important;width:100%!important;height:100%!important;position:absolute!important;inset:0!important;object-fit:cover!important;object-position:center!important;max-width:none!important;max-height:none!important;border:0!important;transform:none!important;border-radius:0!important;transition:scale .28s ease}
+.s32-public #advisorDialog .advisor-option.is-selected .journey-photo img{scale:1.045}
+.s32-public #advisorDialog .advisor-option .journey-photo::before,.s32-public #advisorDialog .advisor-option .journey-photo::after,.s32-public #advisorDialog .advisor-option .journey-option-text::before,.s32-public #advisorDialog .advisor-option .journey-option-text::after,.s32-public #advisorDialog .advisor-options--age .advisor-option::before{content:none!important;display:none!important}
+.s32-public #advisorDialog .advisor-option .journey-option-text{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#142b3a!important}
+.s32-public #advisorDialog .advisor-option .journey-option-text strong{color:#142b3a!important}
+.s32-public #advisorDialog .advisor-options--category .journey-photo,.s32-public #advisorDialog .advisor-options--intensity .journey-photo,.s32-public #advisorDialog .advisor-options--climate .journey-photo{width:42%!important;min-height:88px!important;height:auto!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-text,.s32-public #advisorDialog .advisor-options--intensity .journey-option-text,.s32-public #advisorDialog .advisor-options--climate .journey-option-text{width:auto!important;flex:1!important;align-items:flex-start!important;text-align:left!important}
+.s32-public #advisorDialog .advisor-options--intensity .advisor-option:nth-child(1){background:linear-gradient(90deg,#fff,#eaf5f8)!important}
+.s32-public #advisorDialog .advisor-options--intensity .advisor-option:nth-child(2){background:linear-gradient(90deg,#fff,#e0edf2)!important}
+.s32-public #advisorDialog .advisor-options--intensity .advisor-option:nth-child(3){background:linear-gradient(90deg,#fff,#c8dce8)!important}
+.s32-public #advisorDialog .advisor-options--intensity .journey-photo{background:#dcebf1!important}
+.s32-public #advisorDialog .advisor-options--age .advisor-option{min-height:0!important;background:#fff!important}
+.s32-public #advisorDialog .advisor-options--age .journey-photo{width:100%!important;height:auto!important;aspect-ratio:1.65/1!important}
+.s32-public #advisorDialog .advisor-options--age .journey-option-text{align-items:center!important;padding:9px 4px!important}
+.s32-public #advisorDialog .advisor-options--age strong{font-size:17px!important;text-align:center!important}
+.s32-public #advisorDialog :is([data-field=occasion],.advisor-options--profiles) .journey-photo{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1.55/1!important}
+.s32-public #advisorDialog :is([data-field=occasion],.advisor-options--profiles) .journey-option-text{min-height:30px!important;padding:5px 2px!important;align-items:center!important;justify-content:center!important}
+.s32-public #advisorDialog :is([data-field=occasion],.advisor-options--profiles) .journey-option-text strong{font-size:clamp(12px,3.5vw,15px)!important;text-align:center!important;min-height:0!important;padding:0!important}
+.s32-public #advisorDialog .advisor-results-heading{background:linear-gradient(125deg,#d7eaf5,#f5fafb)!important}
+@media(min-width:660px){
+.s32-public #advisorDialog .advisor-options--category .journey-photo{width:100%!important;height:155px!important}
+.s32-public #advisorDialog .advisor-options--category .journey-option-text{align-items:center!important}
+}
+@media(prefers-reduced-motion:reduce){.s32-public #advisorDialog .advisor-option .journey-photo img{transition:none!important;scale:1!important}}
+.s32-public #advisorDialog :is(.advisor-options--category,.advisor-options--age) .journey-photo img{object-position:center 23%!important}
+.s32-public #advisorDialog :is([data-field=occasion],.advisor-options--profiles) .journey-photo{aspect-ratio:auto!important;height:clamp(60px,18vw,115px)!important}
+@media(min-width:660px){.s32-public #advisorDialog [data-field=occasion]{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-height:750px){.s32-public #advisorDialog .journey-prompt{min-height:115px}.s32-public #advisorDialog .journey-prompt-copy{padding:13px 16px}.s32-public #advisorDialog .advisor-step-label{margin-bottom:6px!important}}

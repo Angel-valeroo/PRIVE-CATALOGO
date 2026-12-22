@@ -16,10 +16,10 @@ assert.equal(img.src,`${local}.webp`);img.onerror();assert.equal(img.src,`${loca
 console.log('PASS local WebP, AVIF fallback, external URLs unchanged, finite failures');
 const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const code=app.slice(app.indexOf('async function loadProductionCatalog()'),app.indexOf('let catalogDockFrame'));
-let calls=[], waits=[], errors=2;
-const ctx=vm.createContext({loadPublicCatalogFromSupabase:async timeout=>{calls.push(timeout);if(errors-- >0)throw new Error('network');return [{id:'1'}]},wait:async ms=>waits.push(ms),elements:{catalog:{querySelector:()=>null}}});
+let calls=[], waits=[], errors=1;
+const ctx=vm.createContext({PUBLIC_SUPABASE_URL:"https://example.invalid",window:{PrivePublicCache:{read:()=>null,write:()=>{}}},loadPublicCatalogFromSupabase:async timeout=>{calls.push(timeout);if(errors-- >0)throw new Error('network');return [{id:'1'}]},wait:async ms=>waits.push(ms),elements:{catalog:{querySelector:()=>null}}});
 vm.runInContext(code,ctx);
-let result=await vm.runInContext('loadProductionCatalog()',ctx);assert.equal(result.source,'supabase-retry');assert.deepEqual(calls,[20000,30000,40000]);assert.deepEqual(waits,[1000,2200]);
+let result=await vm.runInContext('loadProductionCatalog()',ctx);assert.equal(result.source,'supabase-retry');assert.deepEqual(calls,[20000,30000]);assert.deepEqual(waits,[1000]);
 ctx.loadPublicCatalogFromSupabase=async()=>{throw Object.assign(new Error('quota'),{status:402})};calls=[];waits=[];await assert.rejects(vm.runInContext('loadProductionCatalog()',ctx),/quota/);assert.deepEqual(waits,[]);
 console.log('PASS transient retry with progressive timeouts, permanent error without retry');
 // Exercise the actual card loader with a perfume with no private code, like public RPC output.

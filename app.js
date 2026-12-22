@@ -17,8 +17,8 @@ const CATALOG_BATCH_SIZE = IS_MOBILE_CATALOG ? 32 : 40;
 const CATALOG_INITIAL_BATCH_SIZE = CATALOG_BATCH_SIZE;
 const CATALOG_IMAGE_CACHE_LIMIT = IS_MOBILE_CATALOG ? 28 : 180;
 const CATALOG_IMAGE_RELEASE_DISTANCE = IS_MOBILE_CATALOG ? 2 : 11;
-const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "650px 0px" : "1200px 0px";
-const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 3 : 5;
+const CATALOG_IMAGE_ROOT_MARGIN = IS_MOBILE_CATALOG ? "350px 0px" : "600px 0px";
+const CATALOG_IMAGE_CONCURRENCY = IS_MOBILE_CATALOG ? 3 : 4;
 const CATALOG_IDLE_DELAY = IS_MOBILE_CATALOG ? 250 : 500;
 
 const DISCOVERY_GROUPS = [
@@ -163,6 +163,7 @@ function alphaBoundsForImage(image) {
 }
 
 function layoutDetailBottle() {
+  if (document.body.classList.contains("s32-public")) return;
   cancelAnimationFrame(detailLayoutFrame);
   detailLayoutFrame = requestAnimationFrame(() => {
     const image = elements.detailImage;
@@ -387,6 +388,57 @@ function loadImage(image, fallback, monogram, perfume, onSettled = null) {
   };
   tryNextExtension();
 }
+// S32: detail photos are independent of the catalog queue and scroll animations.
+function loadS32DetailImage(perfume, sequence) {
+  const image = elements.detailImage, fallback = elements.detailFallback;
+  const status = document.getElementById("detailImageStatus");
+  const stage = elements.detailBottleStage;
+  const urls = window.PriveImages.candidates(perfume.image_url || perfume.imageUrl);
+  if (perfume.code) for (const ext of IMAGE_EXTENSIONS) {
+    const path = `${IMAGE_BASE_PATH}/${encodeURIComponent(perfume.category)}/${encodeURIComponent(perfume.code)}.${ext}`;
+    for (const url of window.PriveImages.candidates(path)) if (!urls.includes(url)) urls.push(url);
+  }
+  let timer, attempt = 0, done = false;
+  const active = () => !done && sequence === detailOpenSequence;
+  const clean = () => { clearTimeout(timer); image.onload = image.onerror = null; };
+  image.alt = `${perfume.name} de ${perfume.designer}`;
+  image.loading = "eager"; image.fetchPriority = "high";
+  image.classList.remove("s32-image-ready"); image.classList.add("is-loading");
+  image.hidden = false; fallback.hidden = false;
+  stage.classList.remove("s32-bottle-ready");
+  stage.style.removeProperty("--s32-bottle-mask");
+  elements.detailMonogram.textContent = initials(perfume.designer);
+  status.textContent = "Cargando imagen…";
+  elements.dialog.classList.remove("detail-switching");
+  const finish = success => {
+    if (!active()) return;
+    done = true; clean(); image._cancelCatalogLoad = null;
+    image.classList.remove("is-loading"); image.hidden = !success;
+    fallback.hidden = success;
+    if (success) {
+      stage.style.setProperty("--s32-bottle-mask", `url(${JSON.stringify(image.currentSrc || image.src)})`);
+      image.classList.add("s32-image-ready"); stage.classList.add("s32-bottle-ready");
+      status.textContent = "";
+    } else { image.removeAttribute("src"); status.textContent = "Imagen no disponible"; }
+  };
+  const next = () => {
+    if (!active()) return;
+    clean();
+    if (attempt >= urls.length) { finish(false); return; }
+    const url = urls[attempt++], currentAttempt = attempt;
+    const current = () => active() && attempt === currentAttempt;
+    image.onload = () => { if (current() && image.naturalWidth > 0) finish(true); };
+    image.onerror = () => { if (current()) next(); };
+    timer = setTimeout(() => { if (current()) next(); }, 9000);
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) queueMicrotask(() => {
+      if (current() && image.complete && image.naturalWidth > 0) finish(true);
+    });
+  };
+  image._cancelCatalogLoad = () => { done = true; clean(); image._cancelCatalogLoad = null; };
+  next();
+}
+
 function unloadCatalogImage(image) {
   if (!image || image === elements.detailImage) return;
   // Nunca cancelar una petición activa. Antes se liberaban imágenes con
@@ -416,7 +468,7 @@ function imageDistanceFromViewport(image) {
 }
 
 function pumpCatalogImageQueue() {
-  if (catalogPruning) return;
+  if (catalogPruning || document.body.dataset.s32View !== "catalog") return;
   if (IS_MOBILE_CATALOG) {
     // Drop obsolete queued loads before decoding distant images during a fling.
     for (let i = catalogImageQueue.length - 1; i >= 0; i--) {
@@ -458,9 +510,9 @@ function pumpCatalogImageQueue() {
           image.dataset.failedAt = String(Date.now());
           const failures = Number(image.dataset.loadFailures || 0) + 1;
           image.dataset.loadFailures = String(failures);
-          if (failures <= 2 && generation === catalogImageGeneration) {
+          if (failures <= 1 && generation === catalogImageGeneration) {
             window.setTimeout(() => {
-              if (image.isConnected && generation === catalogImageGeneration && imageDistanceFromViewport(image) < 650) queueCatalogImage(image);
+              if (image.isConnected && generation === catalogImageGeneration && imageDistanceFromViewport(image) < 350) queueCatalogImage(image);
             }, failures * 5000 + 100);
           }
         } else image.dataset.loadFailures = "0";
@@ -475,6 +527,7 @@ function pumpCatalogImageQueue() {
 }
 
 function queueCatalogImage(image) {
+  if (document.body.dataset.s32View !== "catalog" || !image?.getBoundingClientRect().width) return;
   if (!image || image.dataset.loadState === "loaded" || image.dataset.loadState === "loading" || image.dataset.loadState === "queued" || catalogImageQueued.has(image)) return;
   if (image.dataset.loadState === "failed" && Date.now() - Number(image.dataset.failedAt || 0) < Math.min(30000, Number(image.dataset.loadFailures || 1) * 5000)) return;
   const card = image.closest(".perfume-card");
@@ -491,12 +544,13 @@ function queueCatalogImage(image) {
 function queueNearbyCatalogImages() {
   cancelAnimationFrame(catalogImageSweepFrame);
   catalogImageSweepFrame = requestAnimationFrame(() => {
-    const preloadDistance = IS_MOBILE_CATALOG ? (catalogScrollBusy ? 180 : 650) : 1200;
+    if (document.body.dataset.s32View !== "catalog") return;
+    const preloadDistance = IS_MOBILE_CATALOG ? (catalogScrollBusy ? 180 : 350) : 600;
     const viewportHeight = Math.max(window.innerHeight, 1);
     const candidates = [...elements.catalog.querySelectorAll('.perfume-image[data-load-state="idle"], .perfume-image[data-load-state="failed"]')]
       .filter(image => {
         const rect = image.getBoundingClientRect();
-        return rect.bottom >= -preloadDistance && rect.top <= viewportHeight + preloadDistance;
+        return rect.width > 0 && rect.height > 0 && rect.bottom >= -preloadDistance && rect.top <= viewportHeight + preloadDistance;
       })
       .sort((a, b) => imageDistanceFromViewport(a) - imageDistanceFromViewport(b));
     candidates.forEach(queueCatalogImage);
@@ -548,6 +602,7 @@ function configureImage(card, perfume) {
   else loadImage(image, fallback, monogram, perfume);
 }
 function scrollToCatalog(behavior = "smooth") {
+  if(window.PriveS32) { window.PriveS32.go("catalog", {keepFilters:true}); return; }
   $("#catalogo").scrollIntoView({ behavior, block: "start" });
 }
 function setFilter(type, value, shouldScroll = true) {
@@ -599,11 +654,57 @@ function recommendationsFor(perfume) {
 }
 function createRelatedButton(perfume) {
   const button = document.createElement("button"); button.className = "related-card"; button.type = "button";
-  button.innerHTML = `<span>${perfume.name}</span><small>${perfume.designer}</small>`;
+  const stage = document.createElement("span"); stage.className = "s32-related-stage";
+  const img = document.createElement("img"); img.alt = perfume.name; img.loading = "lazy";
+  const fallback = document.createElement("span"); fallback.className = "s32-related-fallback"; fallback.hidden = true; fallback.textContent = "Imagen no disponible";
+  stage.append(img, fallback); button.append(stage);
+  const url = perfume.image_url || perfume.imageUrl;
+  if (url) window.PriveImages.bind(img, url, () => { img.hidden = true; fallback.hidden = false; });
+  else { img.hidden = true; fallback.hidden = false; }
+  const name = document.createElement("strong"); name.textContent = perfume.name;
+  const designer = document.createElement("small"); designer.textContent = perfume.designer;
+  button.append(name, designer);
+  const tag=document.createElement("em");tag.className="s32-gender";tag.textContent=perfume.category||"";tag.dataset.gender=perfume.category||"";button.append(tag);
   button.addEventListener("click", () => openPerfume(perfume, true, { fromAdvisorResults: state.advisor.resultReturnActive })); return button;
 }
+function notePhoto(name) {
+  const tile = window.PriveNoteArt?.[normalize(name)];
+  if (!tile) return null;
+  const art = document.createElement("span");
+  art.className = "s32-note-photo";
+  art.setAttribute("aria-hidden", "true");
+  art.style.backgroundImage = `url('/assets/s32-note-atlas-${tile[0]}.webp')`;
+  art.style.backgroundPosition = `${tile[1]*25}% ${tile[2]*25}%`;
+  return art;
+}
+function renderFamilyArt(family) {
+  const art = elements.detailFamily.querySelector(".s32-family-photo");
+  const names = [];
+  const patterns = [
+    [/cuero/, "Cuero"], [/ambar/, "Ámbar"], [/vainilla/, "Vainilla"],
+    [/gourmand/, "Notas dulces"], [/fougere/, "Lavanda"], [/chipre/, "Musgo de roble"],
+    [/amaderad/, "Notas amaderadas"], [/almizcl/, "Almizcle"], [/aromatic/, "Notas aromáticas"],
+    [/floral/, "Notas florales"], [/frutal/, "Notas afrutadas"], [/acuatic/, "Notas acuáticas"],
+    [/citric/, "Cítricos"], [/verde/, "Notas verdes"], [/especiad/, "Notas especiadas"],
+    [/aldehidic/, "Notas aldehídicas"], [/fresca/, "Notas frescas"]
+  ];
+  for(const [pattern, name] of patterns) if(pattern.test(normalize(family))) names.push(name);
+  const photos = names.map(notePhoto).filter(Boolean);
+  art.replaceChildren(...photos);
+  art.dataset.count = photos.length;
+  art.hidden = photos.length === 0;
+  elements.detailFamily.classList.toggle("s32-no-family-art", !photos.length);
+}
 function renderNoteGroup(group, output, notes) {
-  const list = asList(notes); group.hidden = list.length === 0; output.textContent = list.join(" · "); return list.length > 0;
+  const list = asList(notes); group.hidden = list.length === 0;
+  output.replaceChildren(...list.map(note => {
+    const li = document.createElement("li");
+    const art = notePhoto(note);
+    if(art) li.append(art); else li.classList.add("s32-note-text-only");
+    const label = document.createElement("span"); label.textContent = note; li.append(label);
+    return li;
+  }));
+  return list.length > 0;
 }
 function createProfileChip(value) {
   const button = document.createElement("button"); button.type = "button"; button.className = "profile-chip";
@@ -695,14 +796,17 @@ function openPerfume(perfume, updateHash = true, options = {}) {
   elements.dialog.classList.toggle("is-out-of-stock", detailOutOfStock);
   const detailStockOverlay = document.getElementById("detailStockOverlay");
   if (detailStockOverlay) detailStockOverlay.hidden = !detailOutOfStock;
+  elements.detailCategory.dataset.gender = perfume.category || "";
   elements.detailCategory.textContent = detailOutOfStock
-    ? `COLECCIÓN ${String(perfume.category || "PRIVÉ").toUpperCase()} · AGOTADO TEMPORALMENTE`
-    : `COLECCIÓN ${String(perfume.category || "PRIVÉ").toUpperCase()}`;
+    ? `${perfume.category || "PRIVÉ"} · Agotado`
+    : perfume.category || "PRIVÉ";
   elements.detailDescription.textContent = perfume.description || "Una fragancia de la colección PRIVÉ. Su información olfativa se incorporará progresivamente a la base de datos.";
-  loadImage(elements.detailImage, elements.detailFallback, elements.detailMonogram, perfume);
+
   const chips = profileValues(perfume).map(createProfileChip);
   elements.profileChips.replaceChildren(...chips); elements.profileChips.hidden = chips.length === 0; elements.useSection.hidden = chips.length === 0;
-  elements.familySection.hidden = !perfume.family; elements.detailFamily.textContent = perfume.family || "";
+  elements.familySection.hidden = !perfume.family;
+  document.getElementById("detailFamilyName").textContent = perfume.family || "";
+  renderFamilyArt(perfume.family);
   elements.detailFamily.onclick = perfume.family ? () => setFilter("family", perfume.family) : null;
   const hasNotes = [
     renderNoteGroup(elements.topNotesGroup,elements.detailTopNotes,perfume.topNotes),
@@ -717,6 +821,8 @@ function openPerfume(perfume, updateHash = true, options = {}) {
   elements.viewDesigner.onclick = () => setFilter("designer", perfume.designer);
   elements.detailDesigner.onclick = () => setFilter("designer", perfume.designer);
   if (!elements.dialog.open) elements.dialog.showModal();
+  loadS32DetailImage(perfume, openingSequence);
+  window.PriveS32?.setTab(options.fromAdvisorResults ? "advisor" : document.body.dataset.s32View || "home");
   forceDetailScrollToTop();
   resetDetailScrollCue();
   stabilizeDetailOpening(openingSequence);
@@ -740,7 +846,10 @@ function closePerfume(updateHash = true, options = {}) {
     updateCatalogSearchVisualViewport();
     scheduleCatalogSearchDockUpdate();
   }));
-  if (updateHash && location.hash.startsWith("#perfume=")) history.pushState({}, "", location.pathname + location.search);
+  if (updateHash && requestedPerfumeId()) {
+    const url = new URL(location.href); url.searchParams.delete("perfume"); url.searchParams.delete("from"); url.hash="";
+    history.pushState({}, "", url.pathname + url.search);
+  }
 }
 function createCatalogCard(perfume, index) {
   const card = elements.template.content.cloneNode(true);
@@ -752,6 +861,7 @@ function createCatalogCard(perfume, index) {
   card.querySelector(".perfume-name").textContent = perfume.name;
   card.querySelector(".product-code").textContent = "";
   article.dataset.perfumeId = perfume.id;
+  const gender = card.querySelector(".s32-gender"); if(gender){gender.textContent=perfume.category||"";gender.dataset.gender=perfume.category||"";}
   article.style.setProperty("--card-index", Math.min(index, 18));
   const cardNumber = card.querySelector(".card-number");
   if (cardNumber) cardNumber.textContent = String(index + 1).padStart(2, "0");
@@ -945,10 +1055,34 @@ function populateFilters() {
   populateSelect(elements.designerFilter,designers); populateSelect(elements.familyFilter,families);
   elements.familyFilterField.hidden=families.length===0;
 }
+function requestedPerfumeId() {
+  const queryId = new URLSearchParams(location.search).get("perfume");
+  if (queryId) return queryId;
+  if (!location.hash.startsWith("#perfume=")) return "";
+  try { return decodeURIComponent(location.hash.slice(9)); } catch (_) { return ""; }
+}
 function openFromHash() {
-  if (!location.hash.startsWith("#perfume=")) return;
-  const id=decodeURIComponent(location.hash.replace("#perfume=",""));
-  const perfume=state.perfumes.find(item=>item.id===id); if (perfume) openPerfume(perfume,false);
+  const id = requestedPerfumeId();
+  if (!id || !state.perfumes.length) return;
+  const perfume = state.perfumes.find(item => String(item.id) === id || String(item.database_id) === id);
+  if (perfume) {
+    document.body.dataset.s32View = "catalog";
+    const url = new URL(location.href);
+    if (url.searchParams.has("perfume")) {
+      url.searchParams.delete("perfume");
+      url.hash = "perfume=" + encodeURIComponent(perfume.id);
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    openPerfume(perfume, false);
+  } else {
+    const url = new URL(location.href);
+    url.searchParams.delete("perfume");url.hash="";
+    history.replaceState(history.state,"",url.pathname+url.search);
+    const notice=document.createElement("p");
+    notice.className="s32-link-notice";notice.setAttribute("role","status");
+    notice.textContent="Esta fragancia ya no está disponible en el catálogo.";
+    elements.catalog.before(notice);
+  }
 }
 
 /* Asesor Inteligente */
@@ -969,7 +1103,14 @@ function renderAdvisorOptions() {
       button.dataset.value = value;
       button.setAttribute("aria-pressed", String(state.advisor.answers[field] === value));
       if (state.advisor.answers[field] === value) button.classList.add("is-selected");
-      button.innerHTML = `<span aria-hidden="true">${ADVISOR_OPTION_ICONS[value] || TAG_ICONS[value] || "•"}</span><strong>${value}</strong>`;
+      const detail = {
+        category: {Caballero:"Explorar fragancias masculinas",Dama:"Explorar fragancias femeninas",Unisex:"Aromas para todos"},
+        intensity: {Sutil:"Suave y discreto",Equilibrado:"Presencia moderada",Intenso:"Con carácter"},
+        climate: {Calor:"Días cálidos",Templado:"Temperatura agradable",Frío:"Días fríos"}
+      }[field]?.[value] || "";
+      const photo = `/assets/advisor-v14/${field}-${values.indexOf(value)+1}.webp`;
+      button.innerHTML = `<span class="journey-option-art journey-photo" aria-hidden="true"><img src="${photo}" alt="" loading="lazy" decoding="async"></span><span class="journey-option-text"><strong>${value}</strong>${detail ? `<small>${detail}</small>` : ""}</span>`;
+
       button.addEventListener("click", () => {
         const selecting = state.advisor.answers[field] !== value;
         state.advisor.answers[field] = selecting ? value : "";
@@ -1002,8 +1143,8 @@ function advisorThemeColor(field, value) {
   }[key] || "#171a1f";
 }
 
-const DEFAULT_BROWSER_THEME_COLOR = "#07090d";
-const ADVISOR_NEUTRAL_COLOR = "#171a1f";
+const DEFAULT_BROWSER_THEME_COLOR = "#ffffff";
+const ADVISOR_NEUTRAL_COLOR = "#ffffff";
 const ADVISOR_THEME_DURATION = 1680;
 let advisorThemeAnimation = null;
 let advisorThemePending = null;
@@ -1042,7 +1183,7 @@ function advisorThemeDescriptor(theme) {
 }
 
 function setAdvisorExtendedBackground(color, { animate = false, commitMeta = false } = {}) {
-  const resolved = color || ADVISOR_NEUTRAL_COLOR;
+  const resolved = document.body.classList.contains("s32-public") ? "#ffffff" : color || ADVISOR_NEUTRAL_COLOR;
   currentAdvisorBrowserColor = resolved;
   document.documentElement.classList.toggle("advisor-chrome-animating", animate);
   document.body.classList.toggle("advisor-chrome-animating", animate);
@@ -1199,6 +1340,7 @@ function closeAdvisor() {
   scheduleCatalogSearchDockUpdate();
 }
 function exitAdvisorToHome() {
+  if(window.PriveS32){closePerfume();closeAdvisor();window.PriveS32.go("home");return;}
   // Salida deliberadamente limpia: elimina hash/historial de ficha y cualquier
   // estado temporal del Asesor antes de reconstruir el Home desde cero.
   setAdvisorResultReturnActive(false);
@@ -1215,6 +1357,9 @@ function updateAdvisorStep() {
   }
   const progress = ((state.advisor.step + 1) / ADVISOR_FIELDS.length) * 100;
   elements.advisorProgressBar.style.width = `${progress}%`;
+  elements.advisorDialog.dataset.step = String(state.advisor.step);
+  if (elements.advisorDialog.open) elements.advisorDialog.scrollTo({top:0,behavior:"auto"});
+  elements.advisorDialog.style.setProperty("--step-progress", progress + "%");
   elements.advisorProgressText.textContent = `Paso ${state.advisor.step + 1} de ${ADVISOR_FIELDS.length}`;
   updateAdvisorAtmosphere();
   updateAdvisorNavigation();
@@ -1356,15 +1501,27 @@ function reopenAdvisorResults() {
 function recommendationCard(result, index) {
   const card = document.createElement("article");
   card.className = "advisor-result-card";
-  const medal = ["🥇","🥈","🥉","④","⑤"][index] || "✦";
-  card.innerHTML = `
-    <div class="advisor-result-top">
-      <span class="advisor-rank" aria-hidden="true">${medal}</span>
-      <div><p>${result.perfume.designer}</p><h4>${result.perfume.name}</h4></div>
-      <strong class="advisor-score">${result.percentage}%</strong>
-    </div>
-    <div class="advisor-why"><span>Por qué coincide</span><ul>${result.reasons.map(reason => `<li>${reason}</li>`).join("")}</ul></div>
-    <button type="button">Ver perfil completo →</button>`;
+  const perfume = result.perfume;
+  const top = document.createElement("div"); top.className = "advisor-result-top";
+  const stage = document.createElement("div"); stage.className = "s32-result-stage";
+  const rank = document.createElement("span"); rank.className = "advisor-rank"; rank.textContent = "#" + (index + 1);
+  const photo = document.createElement("img"); photo.alt = perfume.name + " de " + perfume.designer; photo.loading = index === 0 ? "eager" : "lazy"; photo.decoding = "async";
+  const missing = document.createElement("span"); missing.className = "s32-result-no-photo"; missing.textContent = "Imagen no disponible"; missing.hidden = true;
+  stage.append(photo, rank, missing);
+  const copy = document.createElement("div"); copy.className = "s32-result-copy";
+  const brand = document.createElement("p"); brand.textContent = perfume.designer;
+  const name = document.createElement("h4"); name.textContent = perfume.name;
+  const tag = document.createElement("em"); tag.className = "s32-gender"; tag.textContent = perfume.category || ""; tag.dataset.gender = perfume.category || "";
+  const score = document.createElement("strong"); score.className = "advisor-score"; score.textContent = result.percentage + "% de coincidencia";
+  copy.append(score, brand, name, tag); top.append(stage, copy);
+  const why = document.createElement("div"); why.className = "advisor-why";
+  const label = document.createElement("span"); label.textContent = "Por qué coincide";
+  const list = document.createElement("ul");
+  for (const reason of result.reasons) {const li=document.createElement("li");li.textContent=reason;list.append(li);}
+  why.append(label,list);
+  const button = document.createElement("button"); button.type = "button"; button.textContent = "Ver perfil completo";
+  card.append(top,why,button);
+  window.PriveImages.bind(photo, perfume.image_url || perfume.imageUrl, () => {photo.hidden=true; missing.hidden=false;});
   card.querySelector("button").addEventListener("click", () => {
     setAdvisorResultReturnActive(true);
     closeAdvisor();
@@ -1388,6 +1545,7 @@ function showAdvisorResults() {
   elements.advisorRestart.hidden = false;
   elements.advisorProgressBar.style.width = "100%";
   elements.advisorProgressText.textContent = "Recomendación lista";
+  elements.advisorDialog.scrollTo({top:0,behavior:"auto"});
   updateAdvisorAtmosphere();
   elements.advisorResults?.scrollTo({ top: 0, behavior: "auto" });
 }
@@ -1406,6 +1564,7 @@ const SEARCH_SUGGESTIONS = ["Dior", "Aventus", "Imagination", "Ariana Grande", "
 let searchSuggestionIndex = 0;
 let searchPlaceholderTimer;
 function rotateSearchPlaceholder() {
+  if (document.body.classList.contains("s32-public")) { elements.search.placeholder="Buscar perfume o marca";return; }
   if (document.activeElement === elements.search || state.query) return;
   const suggestion = SEARCH_SUGGESTIONS[searchSuggestionIndex % SEARCH_SUGGESTIONS.length];
   elements.search.placeholder = `Busca ${suggestion}...`;
@@ -1438,6 +1597,7 @@ function writeSearchToUrl(query) {
 }
 function applySearch(value, { scroll = false, scrollBehavior = "smooth" } = {}) {
   state.query = String(value ?? "").trim();
+  if(state.query && window.PriveS32) window.PriveS32.go("catalog",{keepFilters:true,keepFocus:true});
   syncSearchInputs(value);
   try {
     if (state.query) sessionStorage.setItem(SEARCH_SESSION_KEY, state.query);
@@ -1623,6 +1783,7 @@ elements.familyFilter.addEventListener("change",event=>setFilter("family",event.
 elements.resetFilters.addEventListener("click",()=>{state.query="";state.category="";state.designer="";state.family="";state.tags.clear();syncSearchInputs("");elements.designerFilter.value="";elements.familyFilter.value="";render();});
 elements.closeDialog.addEventListener("click",()=>{
   if (state.advisor.resultReturnActive) exitAdvisorToHome();
+  else if (new URLSearchParams(location.search).get("from") === "new") location.assign("/nuevos/");
   else closePerfume();
 });
 if (elements.detailBackToAdvisor) {
@@ -1652,7 +1813,7 @@ elements.advisorNext.addEventListener("click", () => {
   else { state.advisor.step += 1; updateAdvisorStep(); }
 });
 elements.advisorRestart.addEventListener("click", restartAdvisor);
-window.addEventListener("popstate",()=>location.hash.startsWith("#perfume=")?openFromHash():closePerfume(false));
+window.addEventListener("popstate",()=>requestedPerfumeId()?openFromHash():closePerfume(false));
 
 async function fetchJson(path) {
   const response = await fetch(path);
@@ -1789,15 +1950,19 @@ async function loadPublicCatalogFromSupabase(timeoutMs = 25000) {
 
 async function loadProductionCatalog() {
   // Supabase remains authoritative. Tolerate slow mobile links without serving stale data.
-  const timeouts = [20000, 30000, 40000];
+  const cacheKey = (PUBLIC_SUPABASE_URL ? "live" : "demo") + ":catalog";
+  const cached = window.PrivePublicCache.read(cacheKey,90000);
+  if (cached !== null) return {perfumes:cached,source:"session-cache"};
+  const timeouts = [20000, 30000];
   let firstError;
   for (let attempt = 0; attempt < timeouts.length; attempt++) {
     try {
       const perfumes = await loadPublicCatalogFromSupabase(timeouts[attempt]);
-      return { perfumes, source: attempt ? "supabase-retry" : "supabase" };
+      window.PrivePublicCache.write(cacheKey,perfumes);
+      return { perfumes, source: PUBLIC_SUPABASE_URL ? (attempt ? "supabase-retry" : "supabase") : "demo" };
     } catch (error) {
       firstError ||= error;
-      const permanent = error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status);
+      const permanent = error.status >= 400 && error.status < 500 && error.status !== 408;
       if (permanent || attempt === timeouts.length - 1) { if (error !== firstError) error.cause = firstError; throw error; }
       const loading = elements.catalog.querySelector('.catalog-loading');
       if (loading) loading.textContent = `La conexión está tardando. Reintentando (${attempt + 2}/${timeouts.length})…`;
@@ -1855,45 +2020,75 @@ function currentSeasonLabel() {
   if ([6,7,8].includes(month)) return "Verano";
   return "Otoño";
 }
-function firstProfileMatch(label) {
+function profileMatches(label, limit = 3) {
   const wanted = normalize(label);
-  const topIds = new Set(topRows("Todos").map(row => row.perfume_id));
-  const ranked = state.perfumes.filter(perfume => topIds.has(perfume.id));
-  const source = [...ranked, ...state.perfumes.filter(perfume => !topIds.has(perfume.id))];
-  return source.find(perfume => perfumeTags(perfume).some(tag => normalize(tag).includes(wanted))) || null;
+  const rankedIds = new Set(topRows("Todos").map(row => row.perfume_id));
+  const source = [...state.perfumes.filter(p => rankedIds.has(p.id)), ...state.perfumes.filter(p => !rankedIds.has(p.id))];
+  return source.filter(p => p.availability_status !== "out_of_stock" && p.image_url && perfumeTags(p).some(tag => normalize(tag).includes(wanted))).slice(0, limit);
 }
-function bannerSlide({ eyebrow, title, copy, perfume, target = "/top/", action = "Ver más", tone = "gold" }) {
-  const image = perfume?.imageUrl || perfume?.image_url || "";
+function bannerSlide({ eyebrow, title, copy, perfume, target = "/top/", action = "Ver más", theme }) {
+  const current = perfumeById(perfume?.id || perfume?.perfume_id);
+  const image = current?.image_url || perfume?.image_url || perfume?.imageUrl || "";
   const designer = perfume?.designer || "PRIVÉ";
   const name = perfume?.name || perfume?.perfume_name || "Descubre la colección";
   const perfumeId = perfume?.id || perfume?.perfume_id || "";
-  return { eyebrow, title, copy, image, designer, name, perfumeId, target, action, tone };
+  return { eyebrow, title, copy, image, designer, name, perfumeId, target, action, theme };
+}
+function genderTheme(perfume) {
+  return ({dama:"women",caballero:"men",unisex:"unisex"})[normalize(perfume.category)] || "unisex";
 }
 function buildPublicBanners() {
-  const general = topRows("Todos")[0] || null;
-  const men = topRows("Caballero")[0] || null;
-  const women = topRows("Dama")[0] || null;
-  const newestRow = state.newArrivals[0] || null;
-  const newest = newestRow ? perfumeById(newestRow.perfume_id) : null;
-  const sweet = firstProfileMatch("Dulce");
-  const season = firstProfileMatch(currentSeasonLabel());
   const slides = [];
-
-  if (general) slides.push(bannerSlide({ eyebrow: "TOP DEL MES", title: general.perfume_name, copy: `El #1 más pedido de ${monthLabelFromDate(general.month_start)}.`, perfume: general, target:"/top/", action: "Ver Top 5", tone:"gold" }));
-  if (men) slides.push(bannerSlide({ eyebrow: "CABALLERO", title: men.perfume_name, copy: "El favorito de Caballero según pedidos confirmados.", perfume: men, target:"/top/?scope=Caballero", action: "Ver ranking", tone:"blue" }));
-  if (women) slides.push(bannerSlide({ eyebrow: "DAMA", title: women.perfume_name, copy: "El favorito de Dama según pedidos confirmados.", perfume: women, target:"/top/?scope=Dama", action: "Ver ranking", tone:"rose" }));
-  if (newest) slides.push(bannerSlide({ eyebrow: "NUEVO EN PRIVÉ", title: newest.name, copy: "Una de las integraciones más recientes del catálogo.", perfume: newest, target: `#perfume=${encodeURIComponent(newest.id)}`, action: "Conocer fragancia", tone:"emerald" }));
-  if (sweet) slides.push(bannerSlide({ eyebrow: "PERFIL DULCE", title: sweet.name, copy: "Para quienes buscan un perfil dulce y envolvente.", perfume: sweet, target: `#perfume=${encodeURIComponent(sweet.id)}`, action: "Ver fragancia", tone:"amber" }));
-  if (season) slides.push(bannerSlide({ eyebrow: `${currentSeasonLabel().toUpperCase()} EN PRIVÉ`, title: season.name, copy: `Una recomendación del catálogo para ${currentSeasonLabel().toLowerCase()}.`, perfume: season, target: `#perfume=${encodeURIComponent(season.id)}`, action: "Ver recomendación", tone:"violet" }));
+  const group = (label, items) => { if(items.length) slides.push({label,items}); };
+  const newest = state.newArrivals.map(row => perfumeById(row.perfume_id) || row).filter(p => p.image_url);
+  group("Lo nuevo",newest.map(p => bannerSlide({eyebrow:"RECIÉN INCORPORADOS",title:"Descubre lo nuevo",copy:p.name || p.perfume_name,perfume:p,target:"/nuevos/",action:"Explorar",theme:genderTheme(p)})));
+  group("Favoritos del mes",topRows("Todos").map(p => bannerSlide({eyebrow:"TOP DEL MES",title:"Favoritos del mes",copy:p.perfume_name,perfume:p,target:"/top/",action:"Ver Top 5",theme:"favorites"})));
+  for(const [scope,theme] of [["Caballero","men"],["Dama","women"]]){
+    group(scope,topRows(scope).map(p => bannerSlide({eyebrow:scope.toUpperCase(),title:p.perfume_name,copy:Number(p.rank)===1?`El favorito de ${scope} según pedidos confirmados.`:`#${p.rank} entre los más vendidos de ${scope}.`,perfume:p,target:`/top/?scope=${scope}`,action:"Ver ranking",theme})));
+  }
+  group("Dulce",profileMatches("Dulce").map(p=>bannerSlide({eyebrow:"PERFIL DULCE",title:p.name,copy:"Para quienes buscan un perfil dulce y envolvente.",perfume:p,target:`#perfume=${encodeURIComponent(p.id)}`,action:"Ver fragancia",theme:"sweet"})));
+  const season=currentSeasonLabel();
+  group(season,profileMatches(season).map(p=>bannerSlide({eyebrow:`${season.toUpperCase()} EN PRIVÉ`,title:p.name,copy:`Una recomendación del catálogo para ${season.toLowerCase()}.`,perfume:p,target:`#perfume=${encodeURIComponent(p.id)}`,action:"Ver recomendación",theme:({Invierno:"winter",Primavera:"women",Verano:"men",Otoño:"sweet"})[season]})));
   return slides;
 }
-let bannerTimer = 0;
+let bannerTimer = 0, bannerFlipTimer = 0;
 let bannerTouchStartX = 0;
+let bannerGroups = [], bannerItemIndex = 0;
+const bannerReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bannerSaveData = () => navigator.connection?.saveData === true;
+function hydrateBannerPanel(panel) {
+  const img = panel?.querySelector("img[data-banner-src]");
+  if (!img || img.dataset.bound) return;
+  img.dataset.bound = "1";
+  window.PriveImages.bind(img,img.dataset.bannerSrc);
+}
+function updateBannerVariant(article, index, animate = false) {
+  const panels=[...article.querySelectorAll(".s32-banner-variant")];
+  if(!panels.length) return;
+  const current = panels[index];
+  panels.forEach((panel,i)=>{panel.hidden=i!==index;panel.classList.remove("is-entering","is-turning");});
+  article.dataset.theme=current.dataset.theme;
+  if(article.classList.contains("is-active")){
+    hydrateBannerPanel(current);
+    if(!bannerSaveData() && !bannerReduced() && panels.length>1) hydrateBannerPanel(panels[(index+1)%panels.length]);
+  }
+  if(animate) current.classList.add("is-entering");
+  const next = article.querySelector(".s32-banner-variant-next");
+  if(next){next.textContent=`${index+1}/${panels.length} ›`;next.setAttribute("aria-label",`Siguiente perfume, ${index+1} de ${panels.length}`);}
+}
 function showBanner(index, { restart = true } = {}) {
-  const slides = buildPublicBanners();
+  clearTimeout(bannerFlipTimer);
+  const slides=bannerGroups;
   if (!slides.length || !elements.bannerTrack) return;
   state.bannerIndex = (index + slides.length) % slides.length;
+  bannerItemIndex=0;
   elements.bannerTrack.style.transform = `translate3d(${-state.bannerIndex * 100}%,0,0)`;
+  [...elements.bannerTrack.children].forEach((slide,i)=>{
+    slide.classList.toggle("is-active",i===state.bannerIndex);
+    // Offscreen articles are not keyboard-focusable.
+    slide.inert=i!==state.bannerIndex;
+    if(i===state.bannerIndex)updateBannerVariant(slide,0);
+  });
   [...elements.bannerDots.children].forEach((dot, i) => {
     const active = i === state.bannerIndex;
     dot.classList.toggle("is-active", active);
@@ -1901,15 +2096,44 @@ function showBanner(index, { restart = true } = {}) {
   });
   if (restart) startBannerRotation();
 }
+function nextBannerVariant({manual=false}={}) {
+  const group=bannerGroups[state.bannerIndex];
+  const article=elements.bannerTrack?.children[state.bannerIndex];
+  if(!group || !article || group.items.length<2) return;
+  clearTimeout(bannerFlipTimer);
+  const next=(bannerItemIndex+1)%group.items.length;
+  const old=article.querySelector(".s32-banner-variant:not([hidden])");
+  const commit=()=>{
+    bannerItemIndex=next;
+    updateBannerVariant(article,next,!bannerReduced());
+    startBannerRotation();
+  };
+  clearTimeout(bannerTimer);
+  if(bannerReduced()) {commit();return;}
+  old?.classList.remove("is-entering");old?.classList.add("is-turning");
+  bannerFlipTimer=setTimeout(commit,260);
+}
 function startBannerRotation() {
-  clearInterval(bannerTimer);
-  const slides = buildPublicBanners();
-  if (slides.length < 2) return;
-  bannerTimer = window.setInterval(() => showBanner(state.bannerIndex + 1, { restart:false }), 5000);
+  clearTimeout(bannerTimer);
+  if (!bannerGroups.length || bannerReduced() || bannerSaveData()) return;
+  const group=bannerGroups[state.bannerIndex];
+  const canMove=group.items.length>1 || bannerGroups.length>1;
+  if(!canMove)return;
+  bannerTimer=window.setTimeout(()=>{
+    const rect=elements.bannerViewport.getBoundingClientRect();
+    if(rect.bottom<=0 || rect.top>=window.innerHeight || document.hidden || document.body.dataset.s32View!=="home" || elements.dialog.open || elements.advisorDialog.open || elements.bannerViewport.matches(":focus-within")) {startBannerRotation();return;}
+    if(bannerItemIndex<group.items.length-1) nextBannerVariant();
+    else if(bannerGroups.length>1)showBanner(state.bannerIndex+1);
+    else nextBannerVariant();
+  },group.items.length>1?3800:6500);
+}
+function bannerParticles() {
+  return `<span class="s32-banner-particles" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--x:${(i*37+9)%100}%;--delay:-${(i*.43)%5}s;--duration:${3+(i%4)*.65}s;--hue:${[14,42,180,211,322][i%5]};--spin:${i%2?230:-210}deg"></i>`).join("")}</span>`;
 }
 function renderPublicBanners() {
   if (!elements.bannerTrack || !elements.bannerDots) return;
-  const slides = buildPublicBanners();
+  clearTimeout(bannerTimer);clearTimeout(bannerFlipTimer);
+  const slides = bannerGroups = buildPublicBanners();
   elements.bannerTrack.replaceChildren();
   elements.bannerDots.replaceChildren();
   if (!slides.length) {
@@ -1917,46 +2141,53 @@ function renderPublicBanners() {
     return;
   }
   elements.bannerViewport?.closest(".prive-banner-carousel")?.removeAttribute("hidden");
-  slides.forEach((slide, index) => {
-    const article = document.createElement("article");
-    article.className = `prive-banner-slide prive-banner-slide--${slide.tone || "gold"}`;
-    article.innerHTML = `
-      <span class="prive-banner-orb prive-banner-orb--one" aria-hidden="true"></span>
-      <span class="prive-banner-orb prive-banner-orb--two" aria-hidden="true"></span>
-      <span class="prive-banner-spark" aria-hidden="true">✦</span>
+  slides.forEach((group,index)=>{
+    const article=document.createElement("article");
+    article.className="prive-banner-slide s32-themed-banner";
+    article.dataset.theme=group.items[0].theme;
+    article.innerHTML=bannerParticles();
+    group.items.forEach((slide,itemIndex)=>{
+      const panel=document.createElement("div");
+      panel.className="s32-banner-variant";panel.dataset.theme=slide.theme;panel.hidden=itemIndex!==0;
+      panel.innerHTML=`
       <div class="prive-banner-copy">
-        <span class="prive-banner-eyebrow">${slide.eyebrow}</span>
-        <h3>${slide.title}</h3>
-        <p>${slide.copy}</p>
-        <button type="button" class="prive-banner-cta">${slide.action} <span aria-hidden="true">→</span></button>
+        <span class="prive-banner-eyebrow"></span>
+        <h3></h3>
+        <p></p>
+        <button type="button" class="prive-banner-cta"></button>
       </div>
-      <div class="prive-banner-product">
-        ${slide.image ? `<img alt="${slide.name} de ${slide.designer}" loading="lazy" decoding="async">` : ""}
-        <div><small>${slide.designer}</small><strong>${slide.name}</strong></div>
-      </div>`;
-    article.querySelector(".prive-banner-cta")?.addEventListener("click", () => {
-      if (slide.perfumeId && slide.target.startsWith("#perfume=")) {
-        const perfume = perfumeById(slide.perfumeId);
-        if (perfume) openPerfume(perfume, true);
-        return;
+      <div class="prive-banner-product">${slide.image?'<img loading="eager" decoding="async">':""}</div>`;
+      panel.querySelector(".prive-banner-eyebrow").textContent=slide.eyebrow;
+      panel.querySelector("h3").textContent=slide.title;
+      panel.querySelector("p").textContent=slide.copy;
+      const cta=panel.querySelector(".prive-banner-cta");
+      cta.textContent=slide.action+" →";
+      cta.addEventListener("click",()=>{
+        if (slide.perfumeId && slide.target.startsWith("#perfume=")) {
+          const perfume=perfumeById(slide.perfumeId);if(perfume) openPerfume(perfume,true);return;
+        }
+        if(slide.target.startsWith("/"))window.location.assign(slide.target);
+        else document.querySelector(slide.target)?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      if(slide.image){
+        const img=panel.querySelector("img");img.alt=`${slide.name} de ${slide.designer}`;
+        img.dataset.bannerSrc=slide.image;
       }
-      if (slide.target.startsWith("/")) {
-        window.location.assign(slide.target);
-        return;
-      }
-      document.querySelector(slide.target)?.scrollIntoView({ behavior:"smooth", block:"start" });
+      article.appendChild(panel);
     });
-    if (slide.image) window.PriveImages.bind(article.querySelector(".prive-banner-product img"), slide.image);
+    if(group.items.length>1){
+      const next=document.createElement("button");
+      next.type="button";next.className="s32-banner-variant-next";
+      next.addEventListener("click",()=>nextBannerVariant({manual:true}));
+      article.appendChild(next);
+    }
+    updateBannerVariant(article,0);
     elements.bannerTrack.appendChild(article);
-
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "prive-banner-dot";
-    dot.setAttribute("aria-label", `Mostrar banner ${index + 1}`);
-    dot.addEventListener("click", () => showBanner(index));
-    elements.bannerDots.appendChild(dot);
+    const dot=document.createElement("button");dot.type="button";dot.className="prive-banner-dot";
+    dot.setAttribute("aria-label",`Mostrar ${group.label}`);
+    dot.addEventListener("click",()=>showBanner(index));elements.bannerDots.appendChild(dot);
   });
-  showBanner(Math.min(state.bannerIndex, slides.length - 1));
+  showBanner(Math.min(state.bannerIndex, slides.length-1));
 }
 function renderTopSales() {
   if (!elements.topSalesGrid) return;
@@ -1977,39 +2208,27 @@ function renderTopSales() {
     card.type = "button";
     card.className = `top-sales-card top-sales-card--rank-${row.rank}`;
     card.innerHTML = `
-      <span class="top-sales-rank">${row.rank}</span>
+      <span class="top-sales-rank" aria-label="Puesto ${row.rank}">#${row.rank}${Number(row.rank) === 1 ? ' <span class="s32-hot-flame" aria-hidden="true"><i></i><b></b><u></u></span>' : ""}</span>
       <span class="top-sales-image">${row.image_url ? `<img alt="" loading="lazy" decoding="async">` : ""}</span>
       <span class="top-sales-copy"><small>${row.designer}</small><strong>${row.perfume_name}</strong><em>${row.category}</em></span>
       <span class="top-sales-open" aria-hidden="true">→</span>`;
+    const label=card.querySelector("em"); label.className="s32-gender"; label.dataset.gender=row.category||"";
     card.addEventListener("click", () => perfume && openPerfume(perfume, true));
     if (row.image_url) window.PriveImages.bind(card.querySelector(".top-sales-image img"), row.image_url);
     elements.topSalesGrid.appendChild(card);
   });
 }
 async function loadPublicDiscovery() {
-  try {
-    const [topResponse, newResponse] = await Promise.all([
-      fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_monthly_bestsellers`, {
-        method:"POST",
-        headers:{ apikey:PUBLIC_SUPABASE_KEY, Authorization:`Bearer ${PUBLIC_SUPABASE_KEY}`, "Content-Type":"application/json" },
-        body:JSON.stringify({ p_month:new Date().toISOString().slice(0,10) })
-      }, 8000),
-      fetchWithTimeout(`${PUBLIC_SUPABASE_URL}/rest/v1/rpc/get_public_new_arrivals`, {
-        method:"POST",
-        headers:{ apikey:PUBLIC_SUPABASE_KEY, Authorization:`Bearer ${PUBLIC_SUPABASE_KEY}`, "Content-Type":"application/json" },
-        body:JSON.stringify({ p_limit:8 })
-      }, 8000)
-    ]);
-    if (!topResponse.ok) throw new Error(`Top mensual respondió ${topResponse.status}`);
-    if (!newResponse.ok) throw new Error(`Nuevas integraciones respondió ${newResponse.status}`);
-    state.monthlyTop = await topResponse.json();
-    state.newArrivals = await newResponse.json();
-  } catch (error) {
-    console.warn("PRIVÉ: destacados dinámicos no disponibles.", error);
-    state.monthlyTop = [];
-    state.newArrivals = [];
-  }
+  const [top, arrivals] = await Promise.allSettled([
+    window.PrivePublicCache.discovery("top",PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY),
+    window.PrivePublicCache.discovery("arrivals",PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY)
+  ]);
+  state.monthlyTop = top.status === "fulfilled" ? top.value : [];
+  state.newArrivals = arrivals.status === "fulfilled" ? arrivals.value.slice(0,8) : [];
+  if(top.status === "rejected" || arrivals.status === "rejected") console.warn("PRIVÉ: algún destacado no está disponible.");
   renderPublicBanners();
+  renderTopSales();
+  window.PriveS32?.discovery();
 }
 function setupDiscoveryControls() {
   elements.topSalesTabs?.addEventListener("click", event => {
@@ -2036,7 +2255,7 @@ function setupDiscoveryControls() {
 setupDiscoveryControls();
 
 async function init(){
-  if (!location.hash.startsWith("#perfume=")) {
+  if (!requestedPerfumeId()) {
     history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }
@@ -2151,7 +2370,12 @@ window.addEventListener("pageshow", event => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) restorePublicSearchState();
 });
-init();
+if (document.documentElement.classList.contains("prive-access-locked")) {
+  const entryObserver = new MutationObserver(() => {
+    if (!document.documentElement.classList.contains("prive-access-locked")) { entryObserver.disconnect(); init(); }
+  });
+  entryObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+} else init();
 
 if (typeof ResizeObserver !== "undefined" && elements.detailBottleStage) {
   const detailStageObserver = new ResizeObserver(() => layoutDetailBottle());
@@ -2186,6 +2410,7 @@ window.addEventListener("prive:catalog-entered", () => {
 const priveThemeMeta = document.querySelector('meta[name="theme-color"]');
 function updatePriveThemeColor() {
   if (!priveThemeMeta) return;
+  if(document.body.classList.contains("s32-public")){priveThemeMeta.setAttribute("content","#faf7f2");return;}
   const catalogTop = document.querySelector("#catalogo")?.getBoundingClientRect().top ?? Infinity;
   priveThemeMeta.setAttribute("content", catalogTop < 90 ? "#eeeae2" : "#07090d");
 }

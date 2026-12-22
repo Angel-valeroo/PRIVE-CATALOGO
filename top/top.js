@@ -32,25 +32,19 @@ function render(){
   list.forEach(row=>{
     const card=document.createElement("a");
     card.className=`top-card rank-${row.rank}`;
-    card.href=`/?entry=catalog#perfume=${encodeURIComponent(row.perfume_id)}`;
+    card.href=`/?entry=catalog&view=catalog&perfume=${encodeURIComponent(row.perfume_id)}`;
     card.innerHTML=`
       <span class="top-rank">${row.rank}</span>
       <span class="top-image">${resolveImageUrl(row.image_url)?`<img alt="" loading="lazy" decoding="async">`:""}</span>
       <span class="top-copy"><small>${row.designer||"PRIVÉ"}</small><strong>${row.perfume_name||""}</strong><em>${row.category||""}</em></span>
       <span class="top-arrow" aria-hidden="true">→</span>`;
     if (row.image_url) window.PriveImages.bind(card.querySelector(".top-image img"), row.image_url);
-    grid.appendChild(card);
+    card.querySelector("em").className="s32-gender"; card.querySelector("em").dataset.gender=row.category||""; grid.appendChild(card);
   });
 }
 async function load(){
   try{
-    const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_monthly_bestsellers`,{
-      method:"POST",
-      headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,"Content-Type":"application/json"},
-      body:JSON.stringify({p_month:new Date().toISOString().slice(0,10)})
-    });
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    state.rows=await response.json();
+    state.rows=await window.PrivePublicCache.discovery("top",SUPABASE_URL,SUPABASE_KEY);
     month.textContent=state.rows[0]?.month_start?monthLabel(state.rows[0].month_start):monthLabel();
     render();
   }catch(error){
@@ -86,7 +80,7 @@ history.scrollRestoration="manual";
 window.scrollTo({top:0,left:0,behavior:"auto"});
 window.addEventListener("pageshow",event=>{
   if(event.persisted){
-    location.reload();
+    load();
     return;
   }
   window.scrollTo({top:0,left:0,behavior:"auto"});

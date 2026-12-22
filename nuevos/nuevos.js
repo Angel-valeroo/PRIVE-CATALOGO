@@ -33,26 +33,21 @@ function render(){
   list.forEach(row=>{
     const card=document.createElement("a");
     card.className="new-card";
-    card.href=`/?entry=catalog#perfume=${encodeURIComponent(row.perfume_id)}`;
+    card.dataset.gender=row.category||"";
+    card.href=`/?entry=catalog&view=catalog&perfume=${encodeURIComponent(row.perfume_id)}&from=new`;
     const img=resolveImageUrl(row.image_url);
     card.innerHTML=`
-      <span class="new-card-mark">NUEVO</span>
-      <span class="new-image">${img?`<img alt="" loading="lazy" decoding="async">`:"<i>PRIVÉ</i>"}</span>
-      <span class="new-copy"><small>${esc(row.designer||"PRIVÉ")}</small><strong>${esc(row.perfume_name||"")}</strong><em>${esc(row.category||"")}</em></span>
+      <span class="new-card-mark">✦ Nuevo</span>
+      <span class="new-image">${img?`<img alt="${esc(row.perfume_name)}" loading="lazy" decoding="async">`:"<i>PRIVÉ</i>"}</span>
+      <span class="new-copy"><small>${esc(row.designer||"PRIVÉ")}</small><strong>${esc(row.perfume_name||"")}</strong><em>${esc(row.category||"")}</em><span class="new-card-action">Descubrir perfume <span aria-hidden="true">›</span></span></span>
       <span class="new-arrow" aria-hidden="true">→</span>`;
     if (row.image_url) window.PriveImages.bind(card.querySelector(".new-image img"), row.image_url);
-    grid.appendChild(card);
+    card.querySelector("em").className="s32-gender"; card.querySelector("em").dataset.gender=row.category||""; grid.appendChild(card);
   });
 }
 async function load(){
   try{
-    const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_monthly_arrivals`,{
-      method:"POST",
-      headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,"Content-Type":"application/json"},
-      body:JSON.stringify({p_month:new Date().toISOString().slice(0,10)})
-    });
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    state.rows=await response.json();
+    state.rows=await window.PrivePublicCache.discovery("arrivals",SUPABASE_URL,SUPABASE_KEY);
     month.textContent=`${monthLabel(state.rows[0]?.month_start)} · ${state.rows.length} ${state.rows.length===1?"nueva fragancia":"nuevas fragancias"}`;
     render();
   }catch(error){
