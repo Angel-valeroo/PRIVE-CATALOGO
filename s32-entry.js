@@ -126,9 +126,29 @@
     history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   };
 
+  // Keep the approved S31 welcome and official-trust notice entirely isolated
+  // from the S32 catalog theme, including global CSS variables and Safari chrome.
+  const syncCatalogTheme = () => {
+    const root = document.documentElement;
+    const legacyScreen = root.classList.contains('prive-access-locked') ||
+      root.classList.contains('prive-trust-open');
+    document.querySelectorAll('link[data-s32-catalog-theme]').forEach(link => {
+      link.media = legacyScreen ? 'not all' : 'all';
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', legacyScreen ? '#07090d' : '#faf7f2');
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', legacyScreen ? 'dark light' : 'light');
+  };
+
+  const observeCatalogTheme = () => {
+    syncCatalogTheme();
+    const observer = new MutationObserver(syncCatalogTheme);
+    observer.observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+  };
+
   const unlock = () => {
     document.documentElement.classList.remove('prive-access-locked');
     document.getElementById('priveAccessGate')?.remove();
+    syncCatalogTheme();
   };
 
   const openClientFlow = () => {
@@ -306,6 +326,7 @@
   };
 
   const init = () => {
+    observeCatalogTheme();
     const url = new URL(window.location.href);
     const entry = url.searchParams.get('entry');
 
