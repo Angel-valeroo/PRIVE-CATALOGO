@@ -1,0 +1,88 @@
+/* PRIVÉ · Home Motion V1
+   Motion-only enhancement: existing geometry, typography, palette, content and data flows are unchanged.
+   No JS, network calls, extra imagery, or continuously animated effects. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes priveHomeReveal {
+    from { opacity: .72; translate: 0 8px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes priveHomeSoftReveal {
+    from { opacity: .82; }
+    to { opacity: 1; }
+  }
+
+  /* Access selector: stagger its original brand, welcome and two options.
+     Existing floating bottles and the shell entry remain untouched. */
+  #priveAccessGate .prive-entry-brand {
+    animation: priveHomeReveal 460ms cubic-bezier(.2,.75,.22,1) 25ms both;
+  }
+  #priveAccessGate .prive-entry-copy {
+    animation: priveHomeReveal 460ms cubic-bezier(.2,.75,.22,1) 85ms both;
+  }
+  #priveAccessGate .prive-entry-option {
+    animation: priveHomeReveal 460ms cubic-bezier(.2,.75,.22,1) 145ms both;
+  }
+  #priveAccessGate .prive-entry-option:nth-child(2) { animation-delay: 205ms; }
+  #priveAccessGate .prive-entry-note {
+    animation: priveHomeSoftReveal 340ms ease-out 245ms both;
+  }
+
+  /* Public home. Leave the existing image, carousel and loading animations intact.
+     Do not animate containers with fixed descendants or override the view routing. */
+  body.s32-public[data-s32-view="home"] .s32-header {
+    animation: priveHomeSoftReveal 300ms ease-out both;
+  }
+  body.s32-public[data-s32-view="home"] .s32-categories > button {
+    animation: priveHomeReveal 380ms cubic-bezier(.2,.75,.22,1) both;
+  }
+  body.s32-public[data-s32-view="home"] .s32-categories > button:nth-child(2) { animation-delay: 55ms; }
+  body.s32-public[data-s32-view="home"] .s32-categories > button:nth-child(3) { animation-delay: 110ms; }
+  body.s32-public[data-s32-view="home"] .s32-feature > header {
+    animation: priveHomeReveal 400ms cubic-bezier(.2,.75,.22,1) both;
+  }
+  body.s32-public[data-s32-view="home"] .s32-advisor-banner > span {
+    animation: priveHomeSoftReveal 420ms ease-out both;
+  }
+
+  /* Private portal login and authenticated distributor landing. Admin-only views
+     are not targeted. No treatment of the form fields or of private order keys. */
+  body.prive-portal #loginView:not([hidden]) .auth-card {
+    animation: priveHomeReveal 460ms cubic-bezier(.2,.75,.22,1) both;
+  }
+  body.s31-distributor #appView:not([hidden]) .welcome-row {
+    animation: priveHomeReveal 360ms cubic-bezier(.2,.75,.22,1) both;
+  }
+  body.s31-distributor #appView:not([hidden]) .order-overview {
+    animation: priveHomeReveal 400ms cubic-bezier(.2,.75,.22,1) 45ms both;
+  }
+  body.s31-distributor #appView:not([hidden]) .s30-categories:not([hidden]) > button {
+    animation: priveHomeReveal 380ms cubic-bezier(.2,.75,.22,1) 80ms both;
+  }
+  body.s31-distributor #appView:not([hidden]) .s30-categories > button:nth-child(2) { animation-delay: 135ms; }
+  body.s31-distributor #appView:not([hidden]) .s30-categories > button:nth-child(3) { animation-delay: 190ms; }
+  body.s31-distributor #appView:not([hidden]) .p29-rail-title {
+    animation: priveHomeSoftReveal 360ms ease-out both;
+  }
+
+  /* Tap feedback uses individual scale so original transform/float rules survive.
+     Target only discrete controls, never the searchable catalog or form fields. */
+  #priveAccessGate .prive-entry-option:active,
+  body.s32-public[data-s32-view="home"] :is(.s32-categories button,.prive-banner-cta,.s32-advisor-banner):active,
+  body.s32-public .s32-dock a:active,
+  body.prive-portal #loginView .primary-btn:active:not(:disabled),
+  body.s31-distributor :is(.s30-categories button,.s29-dock .s29-tab,.s30-see-catalog):active:not(:disabled) {
+    scale: .975;
+  }
+
+  #priveAccessGate .prive-entry-option,
+  body.s32-public[data-s32-view="home"] :is(.s32-categories button,.prive-banner-cta,.s32-advisor-banner),
+  body.s32-public .s32-dock a,
+  body.prive-portal #loginView .primary-btn,
+  body.s31-distributor :is(.s30-categories button,.s29-dock .s29-tab,.s30-see-catalog) {
+    /* Add a short scale transition without replacing existing transitions. */
+    transition: scale 150ms cubic-bezier(.2,.75,.22,1), background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease, color 180ms ease;
+  }
+  body.s31-distributor #discountProgress {
+    transition: width 420ms cubic-bezier(.2,.75,.22,1);
+  }
+}
