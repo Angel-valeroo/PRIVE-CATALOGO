@@ -10,6 +10,7 @@ DECLARE
  v_reversal uuid;
  v_fayuca_stock public.s35_inventory%ROWTYPE;
  v_central_stock public.s35_inventory%ROWTYPE;
+ v_reservation public.s35_reservations%ROWTYPE;
  v_reason text:=nullif(btrim(p_reason),'');
 BEGIN
  PERFORM public.assert_active_admin();
@@ -47,6 +48,16 @@ BEGIN
   RAISE EXCEPTION 'Corte archivado: requiere proceso de ajuste posterior, no reversión logística';
  END IF;
 
+ IF v_receipt.reservation_id IS NOT NULL THEN
+  SELECT * INTO v_reservation FROM public.s35_reservations
+  WHERE id=v_receipt.reservation_id FOR UPDATE;
+  IF NOT FOUND OR v_reservation.status='released'
+   OR v_reservation.fulfilled_quantity<v_receipt.quantity
+   OR v_reservation.fayuca_id<>v_receipt.fayuca_id
+   OR v_reservation.perfume_id<>v_receipt.perfume_id THEN
+   RAISE EXCEPTION 'No puede restaurarse el apartado original';
+  END IF;
+ END IF;
  SELECT * INTO v_central_stock FROM public.s35_inventory
  WHERE fayuca_id IS NULL AND perfume_id=v_receipt.perfume_id FOR UPDATE;
  SELECT * INTO v_fayuca_stock FROM public.s35_inventory
@@ -61,8 +72,16 @@ BEGIN
  SET on_hand=on_hand-v_receipt.quantity,updated_at=now()
  WHERE id=v_fayuca_stock.id;
  UPDATE public.s35_inventory
- SET on_hand=on_hand+v_receipt.quantity,updated_at=now()
+ SET on_hand=on_hand+v_receipt.quantity,
+     reserved=reserved+CASE WHEN v_receipt.reservation_id IS NULL THEN 0 ELSE v_receipt.quantity END,
+     updated_at=now()
  WHERE id=v_central_stock.id;
+ IF v_receipt.reservation_id IS NOT NULL THEN
+  UPDATE public.s35_reservations
+  SET fulfilled_quantity=fulfilled_quantity-v_receipt.quantity,
+      status='active',closed_at=NULL
+  WHERE id=v_receipt.reservation_id;
+ END IF;
  INSERT INTO public.s35_receipt_reversals(
   receipt_id,fayuca_id,perfume_id,quantity,reason,actor_id,idempotency_key
  ) VALUES (
