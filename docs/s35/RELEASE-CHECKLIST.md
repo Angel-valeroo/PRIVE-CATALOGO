@@ -134,5 +134,6 @@
 - [ ] Panel móvil iPhone Safari, tema oscuro/claro, navegación y accesibilidad.
 - [ ] Comprobar el nuevo panel de lectura con cuenta admin, distribuidor y sesión expirada; validar datos, RLS, totales y estados de error.
 - [ ] Verificar hosting real de `www.perfumeriaprive.com`, deploy de prueba distinto del oficial, y rollback.
+- 2026-12-29: hosting confirmado (GitHub Pages desde `main`). Orden, comprobaciones y reversión: `PLAN-LANZAMIENTO.md`.
 
 **No confundir:** agregar borradores de SQL a una rama NO equivale a probar el sistema ni a lanzarlo.
