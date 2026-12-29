@@ -8,6 +8,14 @@
 - `docs/s35/fayucas-samples-guard-draft.sql`: borrador de validación SQL de máximo una muestra dependiente por línea etiquetada Fayuca; no altera pedidos regulares.
 - **Límite de evidencia:** los escenarios son una simulación de las reglas y NO ejecutan procedimientos PostgreSQL; no acreditan integridad, seguridad, permisos, compatibilidad con entregas reales ni experiencia Safari.
 
+## Pedidos mixtos y muestras (nueva etapa)
+- `docs/s35/fayucas-order-destinations-draft.sql`: función para marcar cada partida como `regular`, `fayuca_restock` o `fayuca_extra` sin generar otro pedido; exige titular/administrador, pedido editable y Fayuca habilitada.
+- La consulta `s35_my_order_destinations` devuelve la clasificación sin incluir claves privadas de perfume.
+- `docs/s35/fayucas-sample-guard-draft.sql`: protege las muestras dependientes de renglones marcados para Fayuca; máximo una muestra por partida y no se altera una partida confirmada.
+- El etiquetado todavía NO está integrado al carrito del portal, a la confirmación ni a los reportes de cortes. Las funciones SQL son borradores, no están instaladas.
+- Estas reglas requieren pruebas con funciones legacy `portal_update_order_item`, `portal_delete_order_item`, `confirm_order` y movimientos administrativos. Reabrir un pedido puede requerir validaciones adicionales.
+- Las pruebas de interfaz se harán **dentro de ChatGPT** (sin Netlify), y las pruebas reales de SQL requerirán una base aislada. No confundir simulaciones de ChatGPT con transacciones reales.
+
 ## Panel real de lectura (rama aislada)
 - `admin/fayucas-s35.html` conserva estilo S35 V6, tema claro/oscuro, filtros y KPIs.
 - Consulta datos del proyecto Supabase con sesión de admin activa; rechaza una sesión no admin.
@@ -70,6 +78,8 @@
 - [ ] Validar recepción y archivado con nuevos métodos S35 y asegurar que funciones antiguas no corran en paralelo; probar cancelación y reapertura.
 - [ ] Apartar, entregar, liberar o cancelar sin existencias negativas.
 - [ ] Pedido normal y resurtido/extra se confirman juntos, con origen por partida.
+- [ ] Etiquetar una línea ajena debe fallar; etiqueta confirmada no cambia sin reapertura.
+- [ ] Editar línea Fayuca a más de una muestra debe fallar incluso por RPC legacy.
 - [ ] No se puede pedir muestra sola ni más de una por perfume solicitado; elimina la muestra al eliminar el padre.
 - [ ] Las muestras no cuentan para inventario, deuda ni meta de 15.
 - [ ] Venta de consignación resta stock físico y suma $250 por unidad al adeudo.
