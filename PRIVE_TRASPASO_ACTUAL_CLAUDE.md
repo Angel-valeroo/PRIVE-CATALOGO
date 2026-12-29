@@ -21,7 +21,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - El panel visual S35 V6 es una demo independiente; muestra cifras ficticias y no está conectado a Supabase.
 - Repositorio oficial: `Angel-valeroo/PRIVE-CATALOGO`.
 - Rama de trabajo usada para la integración: `s35-fayucas-integracion-segura`.
-- Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). **Aún no está en GitHub:** el permiso de escritura fue rechazado (error 403). El commit completo está respaldado en los archivos del proyecto, `s35-2026-12-29/s35-reportes-y-migracion.bundle` y `.patch`.
+- Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). Subida a GitHub; continuar desde esta rama. No se fusionó con `s35-fayucas-integracion-segura` ni con `main`.
 - `main` sigue siendo la referencia de producción hasta que exista autorización de publicación.
 - Proyecto Supabase oficial: `PRIVE-SISTEMA`, referencia `uqjrotqqquorsagwiara`.
 - En Supabase no existen todavía tablas ni RPC de S35; por tanto, S35 aún no está operativo en producción.
@@ -56,10 +56,9 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 1. Faltan funciones para dar de alta y activar Fayucas y para capturar el stock central. Sin ellas, la migración deja S35 instalado pero vacío y sin forma de operarlo desde la interfaz.
 2. Falta unir "marcar entregado" en admin con la recepción S35 y usar el archivado S35. El archivado actual se bloquea si el corte tiene unidades acreditadas a una Fayuca.
-3. Dar a Claude acceso de escritura al repositorio en GitHub y subir la rama.
-4. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
-5. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
-6. Confirmar hosting, dominio, respaldo y rollback antes de producción.
+3. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
+4. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
+5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
 
 ## Siguiente tarea recomendada
 
@@ -98,13 +97,13 @@ Criterios técnicos que tomó Claude y que Angel puede cambiar:
 - **No ejecutadas:** funciones desplegadas en Supabase, PostgreSQL 17, sesiones reales, navegador, iPhone Safari y `tests/s28-delivery-units.sql`.
 
 ### 5. Qué errores o bloqueadores existen
-- GitHub rechazó la subida de la rama (error 403): Claude no tiene permiso de escritura. Respaldo en los archivos del proyecto, carpeta `s35-2026-12-29`.
+- GitHub rechazó dos veces la subida de la rama (error 403); el tercer intento funcionó. Resuelto.
 - El archivado actual de cortes se bloqueará si el corte tiene unidades acreditadas a una Fayuca.
 - No se comparó el código de `main` con la versión activa de las funciones PDF/Excel en Supabase; hacerlo antes de desplegar.
 - Solo existe el proyecto Supabase oficial; crear uno de pruebas requiere autorización. El oficial se consultó solo en lectura (estructura, permisos y definiciones), sin leer pedidos ni clientes.
 
 ### 6. Cuál es el siguiente paso exacto
-1. Dar acceso de escritura en GitHub y subir `claude/project-thread-qo09xa`. Para continuar sin ese acceso, en un clon del repositorio: `git fetch origin s35-fayucas-integracion-segura` y luego `git fetch s35-reportes-y-migracion.bundle HEAD:claude/project-thread-qo09xa`.
+1. Partir de la rama `claude/project-thread-qo09xa` en GitHub.
 2. Crear `docs/s35/fayucas-admin-draft.sql` con las funciones de alta/activación de Fayucas y captura de stock central, solo para administrador e idempotentes; agregarlo a `tools/build-s35-migration.sh`, a la reversión y a `tests/s35-db/03-pruebas.sql`.
 
 **Publicación:** no publicado, no desplegado y no migrado.
