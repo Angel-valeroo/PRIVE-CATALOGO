@@ -8,6 +8,15 @@
 - `docs/s35/fayucas-samples-guard-draft.sql`: borrador de validación SQL de máximo una muestra dependiente por línea etiquetada Fayuca; no altera pedidos regulares.
 - **Límite de evidencia:** los escenarios son una simulación de las reglas y NO ejecutan procedimientos PostgreSQL; no acreditan integridad, seguridad, permisos, compatibilidad con entregas reales ni experiencia Safari.
 
+## Integración real del carrito (rama S35)
+- `portal/portal.js` incorpora selección de destino por partida: pedido habitual, Fayuca resurtido, Fayuca stock extra. Mantiene un solo pedido y usa la RPC `s35_set_order_destination`.
+- Los selectores solo aparecen a distribuidores con Fayuca activa y cuando las consultas del backend S35 funcionan. Sin migración, conserva el flujo normal sin generar datos ficticios.
+- Las selecciones se cargan mediante `s35_my_order_destinations` cada vez que se refresca el pedido y permanecen identificadas por `order_item_id`.
+- Se previene intentar asignar partidas con más de una muestra a Fayuca; las reglas definitivas siguen siendo responsabilidad del backend.
+- `portal/s35-fayucas.css` y `portal/index.html` dan estilo móvil y adaptable al tema del selector.
+- **Verificado:** sintaxis JS del archivo del portal mediante parser, presencia de carga protegida y guardas; falta ejecución funcional real en navegador y base de pruebas.
+- Pendiente: seleccionar destino desde el formulario al agregar un perfume, integración de reportes posteriores a la confirmación y validación de edición simultánea. No desplegar todavía.
+
 ## Pedidos mixtos y muestras (nueva etapa)
 - `docs/s35/fayucas-order-destinations-draft.sql`: función para marcar cada partida como `regular`, `fayuca_restock` o `fayuca_extra` sin generar otro pedido; exige titular/administrador, pedido editable y Fayuca habilitada.
 - La consulta `s35_my_order_destinations` devuelve la clasificación sin incluir claves privadas de perfume.
@@ -79,6 +88,7 @@
 - [ ] Apartar, entregar, liberar o cancelar sin existencias negativas.
 - [ ] Pedido normal y resurtido/extra se confirman juntos, con origen por partida.
 - [ ] Etiquetar una línea ajena debe fallar; etiqueta confirmada no cambia sin reapertura.
+- [ ] Selección del destino en carrito: distribuir cuenta autorizada, cuenta sin Fayuca, admin y sesión expirada; validar no alterar pedidos previos.
 - [ ] Editar línea Fayuca a más de una muestra debe fallar incluso por RPC legacy.
 - [ ] No se puede pedir muestra sola ni más de una por perfume solicitado; elimina la muestra al eliminar el padre.
 - [ ] Las muestras no cuentan para inventario, deuda ni meta de 15.
