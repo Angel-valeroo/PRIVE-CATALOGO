@@ -19,10 +19,17 @@
 6. La primera caja de inventario propio (mínimo 30 a $200, pagada por completo), sus traspasos desde almacén y la recepción parcial todavía requieren transacciones específicas.
 7. Es necesario enlazar el pedido mixto a `order_items` sin duplicar ni reescribir pedidos existentes.
 
+## Reversión y archivado de S35: borradores añadidos
+- `docs/s35/fayucas-reversal-draft.sql`: reversión completa, exclusiva de administración, con motivo, registro compensatorio e idempotencia; bloquea si faltan unidades disponibles en Fayuca y no permite tratar un corte ya archivado como reversión logística.
+- `docs/s35/fayucas-archive-draft.sql`: nuevo archivado que valida que no haya pendientes, marca `delivery_cycles.archived_at` antes de borrar el seguimiento logístico en la misma transacción, y conserva `s35_receipts`.
+- El guard de `delivery_items` calcula únicamente recibos netos no revertidos y permite la limpieza cuando el corte ya está archivado. Las funciones antiguas de archivado **no se han modificado**: pueden quedar bloqueadas con S35; la interfaz necesitará usar el nuevo flujo.
+- Las recepciones S35 guardan el identificador del apartado usado. Al revertir, se devuelve el físico a central y se restaura el apartado pendiente en una única transacción.
+- El borrador de reversión no prueba qué unidades concretas se vendieron cuando existen varios ingresos del mismo aroma; hay que validar y decidir la política de trazabilidad antes de habilitarlo.
+
 ## Protección de reversiones logísticas (nueva)
 - `docs/s35/fayucas-delivery-guard-draft.sql` introduce una protección de base de datos que **rechaza** borrar, reducir o cambiar la identidad de una entrega ya acreditada a Fayuca.
-- Es una protección **fail-closed**: también bloqueará el archivado normal del corte mientras esas unidades figuren recibidas. Por ello NO se instala todavía.
-- La tarea siguiente es diseñar y probar la reversión de recepción con saldo físico disponible, compensación en el libro de movimientos y vínculo con ventas previas; el archivado debe conservar el libro sin destruir su respaldo.
+- Es una protección **fail-closed** para el archivado antiguo. El nuevo archivado S35 tiene una excepción controlada mediante el estado del corte en la misma transacción. Ninguno de ambos está instalado.
+- La reversión de recepción ya está modelada, pero requiere pruebas funcionales y verificación de trazabilidad cuando existen ventas posteriores.
 - Este trigger no sustituye la integración automática entre el botón de entrega y el asiento S35.
 
 ## Avance del traslado atómico (borrador, sin ejecutar)
@@ -45,8 +52,8 @@
 - [ ] Distribuidor sin Fayuca puede consultar stock central pero no apartarlo.
 - [ ] El stock central distingue físico, reservado y disponible.
 - [ ] Recibir parcialmente y repetir la misma confirmación no duplica unidades (lógica propuesta, no ejecutada).
-- [ ] Implementar reversa administrativa de recepción con historial compensatorio y prueba de agotamiento tras ventas.
-- [ ] Validar la recepción contra entregas archivadas, canceladas y reaperturas, sin bloquear el archivo del corte.
+- [ ] Probar reversa administrativa de recepción con historial compensatorio, apartado restaurado y agotamiento tras ventas.
+- [ ] Validar recepción y archivado con nuevos métodos S35 y asegurar que funciones antiguas no corran en paralelo; probar cancelación y reapertura.
 - [ ] Apartar, entregar, liberar o cancelar sin existencias negativas.
 - [ ] Pedido normal y resurtido/extra se confirman juntos, con origen por partida.
 - [ ] No se puede pedir muestra sola ni más de una por perfume solicitado; elimina la muestra al eliminar el padre.
