@@ -222,12 +222,42 @@ const toast = (page, text) => page.getByText(text).first().waitFor({ timeout: 10
       await shot(page, 'panel-abonos-devoluciones'); assert.deepEqual(errors, []); await context.close();
       console.log('OK pantalla: abono y devolución de piezas');
     }
+    // Menú de administración → panel, y anular una venta capturada por error.
+    {
+      const mistake = as('con_s35', id.a, `select public.s35_register_sale((select id from public.s35_fayucas where distributor_id='${id.a}'),'${id.p1}',1,gen_random_uuid())`);
+      const portal = await open(browser, 'con_s35', '/portal/', {}, id.a); // el enlace no se muestra a distribuidores
+      await portal.page.locator('#s31AccountTab').click(); await portal.page.waitForTimeout(400);
+      assert.equal(await portal.page.locator('a[href$="fayucas-s35.html"]:visible').count(), 0); await portal.context.close();
+      const { page, errors, failures, context } = await open(browser, 'con_s35', '/admin/?apartado=panel');
+      let accept = false; const dialogs = [];
+      page.on('dialog', d => { dialogs.push(d.message()); return accept ? d.accept() : d.dismiss(); });
+      await page.locator('#appMenuBtn').click(); await page.waitForTimeout(400); await shot(page, 'menu-fayucas');
+      await page.locator('#appMenu a', { hasText: 'Fayucas' }).click();
+      await page.waitForURL('**/admin/fayucas-s35.html'); await toast(page, 'Datos reales actualizados');
+      assert.deepEqual([inShop('a'), money()], ['1', '549.50']);
+      await page.selectOption('#cancelShop', { label: 'Fayuca Centro · DIST A' });
+      assert.equal(await page.locator('#cancelSale option').count(), 3);
+      assert.match(await page.locator('#cancelSale option').nth(1).textContent(), /1 pza\. · AROMA UNO · CASA · \$250/);
+      await page.selectOption('#cancelSale', mistake); await page.fill('#cancelReason', 'Captura doble');
+      await page.click('#cancelForm [type=submit]'); assert.match(dialogs.at(-1), /¿Anular esta venta/); assert.equal(inShop('a'), '1', 'cancelar el aviso no anula');
+      accept = true; failures.drop = 's35_admin_cancel_sale';
+      await page.click('#cancelForm [type=submit]'); await toast(page, 'No se guardó'); await page.click('#cancelForm [type=submit]'); await toast(page, 'Venta anulada');
+      assert.equal(inShop('a'), '2', 'reintentar no regresa la pieza dos veces');
+      assert.match(await page.locator('.shop', { hasText: 'Fayuca Centro' }).textContent(), /\$299\.50/);
+      assert.equal(await page.locator('#cancelSale option').count(), 2, 'la venta anulada ya no se ofrece');
+      await page.selectOption('#cancelSale', { index: 1 }); await page.fill('#cancelReason', 'Prueba');
+      await page.click('#cancelForm [type=submit]'); await toast(page, 'Requiere conciliación'); assert.equal(inShop('a'), '2');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.locator('#cancelTitle').scrollIntoViewIfNeeded(); await shot(page, 'panel-anular-venta');
+      assert.deepEqual(errors, []); await context.close();
+      console.log('OK pantalla: menú de Fayucas y anulación de una venta');
+    }
     as('con_s35', id.admin, `select public.s35_admin_save_fayuca('${id.a}','Fayuca Centro','consignment',false)`);
     for (const [who, label] of [['a', 'suspendida'], ['own', 'inventario propio']]) {
       const { page, errors, context } = await open(browser, 'con_s35', '/portal/', {}, id[who]);
       await page.locator('#s31AccountTab').click(); await page.locator('#s35AccountFayuca').click();
       await toast(page, who === 'a' ? 'está suspendida' : 'Datos actualizados.');
-      if (who === 'a') assert.equal(await page.locator('[data-s35-action]').count(), 0);
+      if (who === 'a') { assert.equal(await page.locator('[data-s35-action]').count(), 0); assert.match(await page.textContent('#s35FayucaBody'), /Venta anulada · AROMA UNO/); }
       else { assert.match(await page.textContent('#s35FayucaBody'), /Inventario propio/); assert.doesNotMatch(await page.textContent('#s35FayucaBody'), /adeudo\.|Adeudo/i); }
       assert.deepEqual(errors, []); await context.close();
       console.log('OK pantalla: Mi Fayuca ' + label);

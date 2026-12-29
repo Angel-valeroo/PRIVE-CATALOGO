@@ -63,9 +63,24 @@ alter table public.orders enable row level security; alter table public.order_it
 revoke all on public.perfume_keys from anon,authenticated;
 create policy profiles_select_own on public.profiles for select to authenticated using (id=auth.uid() or public.current_user_role()='admin');
 create policy perfumes_select_authenticated on public.perfumes for select to authenticated using (active or public.current_user_role()='admin');
--- Supuesto: la política real de order_cycles no está en el repositorio; los reportes de proveedor la necesitan.
-create policy order_cycles_select_local on public.order_cycles for select to authenticated using (true);
+create policy order_cycles_select_authenticated on public.order_cycles for select to authenticated using (active or public.current_user_role()='admin');
 create policy orders_select_own on public.orders for select to authenticated using (user_id=auth.uid() or public.current_user_role()='admin');
 create policy order_items_select_own on public.order_items for select to authenticated using (exists(select 1 from public.orders where orders.id=order_items.order_id and (orders.user_id=auth.uid() or public.current_user_role()='admin')));
-create policy order_items_update_own_editable on public.order_items for update to authenticated using (exists(select 1 from public.orders o where o.id=order_items.order_id and o.user_id=auth.uid() and o.status in ('draft','reopened')));
+create policy order_items_update_own_editable on public.order_items for update to authenticated using (exists(select 1 from public.orders o where o.id=order_items.order_id and o.user_id=auth.uid() and o.status in ('draft','reopened')))
+ with check (exists(select 1 from public.orders o where o.id=order_items.order_id and o.user_id=auth.uid() and o.status in ('draft','reopened')));
+create policy order_items_insert_own_editable on public.order_items for insert to authenticated with check (exists(select 1 from public.orders o where o.id=order_items.order_id and o.user_id=auth.uid() and o.status in ('draft','reopened')));
+create policy orders_insert_own_draft on public.orders for insert to authenticated with check ((user_id=auth.uid() and status='draft' and folio is null and confirmed_at is null) or public.current_user_role()='admin');
 create policy order_items_delete_own_editable on public.order_items for delete to authenticated using (exists(select 1 from public.orders o where o.id=order_items.order_id and o.user_id=auth.uid() and o.status in ('draft','reopened')));
+-- Trigger vigente en producción (comparado el 2026-12-29); no estaba en el repositorio.
+create function public.validate_order_item_presentation() returns trigger language plpgsql set search_path=public as $$
+declare v_category text;
+begin
+ select p.category into v_category from public.perfumes p where p.id=new.perfume_id;
+ if v_category is null then raise exception 'Perfume no encontrado'; end if;
+ if lower(v_category)='unisex' then
+  if new.presentation is null then raise exception 'Los perfumes Unisex requieren presentación Caballero o Dama'; end if;
+ elsif new.presentation is not null then raise exception 'La presentación solo aplica a perfumes Unisex'; end if;
+ return new;
+end $$;
+create trigger trg_validate_order_item_presentation before insert or update of perfume_id,presentation on public.order_items
+ for each row execute function public.validate_order_item_presentation();

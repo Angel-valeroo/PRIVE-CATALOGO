@@ -33,7 +33,7 @@ function base(port) {
   psql(port, ['-f', '-'], 'postgres', text.slice(text.indexOf('alter default privileges')));
   const sql = fs.readdirSync(file('sql')).sort(), pick = prefix => sql.filter(f => f.startsWith(prefix)).map(f => 'sql/' + f);
   for (const f of [...pick('PRIVE-S8-'), 'tests/s35-db/02-portal-items.sql', ...pick('PRIVE-S9-'), ...pick('PRIVE-S14-PENDIENTES'), ...pick('PRIVE-S14-V1.1-'), ...pick('PRIVE-S14-V1.2-'),
-    ...pick('PRIVE-S14-V1.3-'), ...pick('PRIVE-S16-V1-'), ...pick('PRIVE-S16-V1.1-'), ...pick('PRIVE-S19-'), ...pick('PRIVE-S23-'), 'sql/PRIVE-S25-V1.3-LABELING.sql', ...pick('PRIVE-S28-')]) psql(port, ['-f', file(f)]);
+    ...pick('PRIVE-S14-V1.3-'), ...pick('PRIVE-S16-V1-'), ...pick('PRIVE-S16-V1.1-'), ...pick('PRIVE-S19-'), ...pick('PRIVE-S23-'), 'sql/PRIVE-S25-V1.3-LABELING.sql', 'sql/PRIVE-S26-V1-PEDIDOS-ADMIN.sql', ...pick('PRIVE-S28-')]) psql(port, ['-f', file(f)]);
 }
 const migration = file('docs/s35/PRIVE-S35-MIGRACION-REVISADA.sql'), rollback = file('docs/s35/PRIVE-S35-ROLLBACK.sql');
 
@@ -79,7 +79,8 @@ async function main() {
     if (!target) { res.writeHead(404, cors); return res.end('{}'); }
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !['host', 'connection', 'content-length', 'accept-encoding'].includes(k)));
     if (headers.authorization && headers.authorization.split('.').length !== 3) delete headers.authorization;
-    const r = await fetch(`http://127.0.0.1:${target}${rest}`, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
+    const r = await fetch(`http://127.0.0.1:${target}${rest}`, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined }).catch(() => null);
+    if (!r) { res.writeHead(502, cors); return res.end('{}'); } // servicio aún arrancando
     res.writeHead(r.status, { ...Object.fromEntries([...r.headers].filter(([k]) => !/^(access-control|content-length|content-encoding|transfer-encoding|connection)/.test(k))), ...cors });
     res.end(Buffer.from(await r.arrayBuffer()));
   });
@@ -137,7 +138,7 @@ async function main() {
 
   // 4. Permisos con sesiones reales.
   const tables = admin("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 's35\\_%' order by 1").split('\n');
-  assert.equal(tables.length, 13);
+  assert.equal(tables.length, 14);
   const total = Object.fromEntries(tables.map(t => [t, Number(admin(`select count(*) from public.${t}`))]));
   const rows = async (who, t, q = '') => { const r = await call(who, 'GET', `/rest/v1/${t}?select=*${q}`); assert.equal(r.status, 200, `${who} ${t}: ${JSON.stringify(r.data)}`); return r.data; };
   for (const t of tables) {
@@ -155,7 +156,7 @@ async function main() {
       assert.ok(tries.every(r => [401, 403].includes(r.status)), `${who} escribe directo en ${t}: ${tries.map(r => r.status + JSON.stringify(r.data))}`);
     }
   }
-  equal('nadie escribe directo ni ve datos ajenos en las 13 tablas', tables.map(t => Number(admin(`select count(*) from public.${t}`))), Object.values(total));
+  equal('nadie escribe directo ni ve datos ajenos en las 14 tablas', tables.map(t => Number(admin(`select count(*) from public.${t}`))), Object.values(total));
   assert.ok((await rows('a', 's35_sales')).length === 1 && (await rows('b', 's35_sales')).length === 1); ok('A y B ven solo sus propias ventas');
   const fns = JSON.parse(admin("select json_agg(json_build_object('n',proname,'anon',has_function_privilege('anon',oid,'execute'),'auth',has_function_privilege('authenticated',oid,'execute'),'def',prosecdef,'path',proconfig)) from pg_proc where pronamespace='public'::regnamespace and proname like 's35\\_%'"));
   equal('ninguna función S35 es ejecutable sin sesión', fns.filter(x => x.anon).map(x => x.n), []);
@@ -165,9 +166,10 @@ async function main() {
     ['s35_admin_save_fayuca', { p_distributor_id: users.a.id, p_display_name: 'Otra', p_ownership_mode: 'owned', p_enabled: true }], ['s35_admin_record_central_stock', { p_perfume_id: p.p1, p_mode: 'receipt', p_quantity: 1, p_request_id: u() }],
     ['s35_register_payment', { p_fayuca_id: f.a, p_amount_mxn: 1, p_request_id: u() }], ['s35_admin_return_stock', { p_fayuca_id: f.a, p_perfume_id: p.p1, p_quantity: 1, p_request_id: u() }],
     ['s35_admin_transfer_stock', { p_fayuca_id: f.a, p_lines: [{ perfume_id: p.p1, quantity: 1 }], p_request_id: u() }], ['s35_admin_set_delivery_units', { p_delivery_keys: [items.a[2] + ':perfume'], p_order_item_ids: [items.a[2]], p_units: [2], p_delivered: true }],
-    ['s35_admin_delivery_lines', { p_cycle_id: cycle }], ['s35_admin_archive_delivery_cycle', { p_cycle_id: cycle }]];
+    ['s35_admin_delivery_lines', { p_cycle_id: cycle }], ['s35_admin_archive_delivery_cycle', { p_cycle_id: cycle }],
+    ['s35_admin_cancel_sale', { p_sale_id: admin(`select id from public.s35_sales where fayuca_id='${f.a}' limit 1`), p_reason: 'Prueba' }]];
   for (const [name, body] of adminOnly) for (const who of [null, 'a', 'b', 'baja']) { const r = await rpc(who, name, body); assert.ok(r.status >= 400, `${who} ejecutó ${name}`); }
-  ok('las ocho acciones de administración rechazan a distribuidores, inactivos y anónimos');
+  ok('las nueve acciones de administración rechazan a distribuidores, inactivos y anónimos');
   const foreign = [['s35_register_sale', { p_fayuca_id: f.a, p_perfume_id: p.p1, p_quantity: 1, p_request_id: u() }], ['s35_reserve_central', { p_fayuca_id: f.a, p_perfume_id: p.p1, p_quantity: 1, p_request_id: u() }],
     ['s35_my_fayuca_summary', { p_fayuca_id: f.a }], ['s35_my_order_destinations', { p_order_id: orders.a }], ['s35_set_order_destination', { p_order_item_id: items.a[0], p_destination: 'regular' }]];
   for (const [name, body] of foreign) for (const who of [null, 'b', 'sin', 'baja']) { const r = await rpc(who, name, body); assert.ok(r.status >= 400, `${who} ejecutó ${name} sobre A`); }
@@ -183,9 +185,9 @@ async function main() {
   // 5. Transacciones simultáneas por la API.
   const audit = label => {
     const bad = admin(`with inv as (select fayuca_id,perfume_id,sum(on_hand) q from public.s35_inventory group by 1,2),
-      led as (select perfume_id,sum(q) q from (select perfume_id,new_on_hand-previous_on_hand q from public.s35_central_entries union all select perfume_id,-quantity from public.s35_sales) x group by 1),
+      led as (select perfume_id,sum(q) q from (select perfume_id,new_on_hand-previous_on_hand q from public.s35_central_entries union all select perfume_id,-quantity from public.s35_sales union all select perfume_id,quantity from public.s35_sale_reversals) x group by 1),
       shop as (select fayuca_id,perfume_id,sum(q) q from (select fayuca_id,perfume_id,quantity q from public.s35_receipts union all select fayuca_id,perfume_id,quantity from public.s35_transfers
-        union all select fayuca_id,perfume_id,-quantity from public.s35_receipt_reversals union all select fayuca_id,perfume_id,-quantity from public.s35_returns union all select fayuca_id,perfume_id,-quantity from public.s35_sales) x group by 1,2),
+        union all select fayuca_id,perfume_id,-quantity from public.s35_receipt_reversals union all select fayuca_id,perfume_id,-quantity from public.s35_returns union all select fayuca_id,perfume_id,-quantity from public.s35_sales union all select fayuca_id,perfume_id,quantity from public.s35_sale_reversals) x group by 1,2),
       res as (select perfume_id,sum(quantity-fulfilled_quantity) q from public.s35_reservations where status='active' group by 1)
       select (select count(*) from led l where l.q<>(select sum(q) from inv i where i.perfume_id=l.perfume_id))
        +(select count(*) from shop s full join (select * from inv where fayuca_id is not null) i using(fayuca_id,perfume_id) where coalesce(s.q,0)<>coalesce(i.q,0))
@@ -207,6 +209,12 @@ async function main() {
   const free = Number(admin(`select on_hand-reserved from public.s35_inventory where fayuca_id is null and perfume_id='${p.p2}'`));
   equal('A y B apartan a la vez sin rebasar el stock', await burst(40, i => rpc(i % 2 ? 'a' : 'b', 's35_reserve_central', { p_fayuca_id: i % 2 ? f.a : f.b, p_perfume_id: p.p2, p_quantity: 3, p_request_id: randomUUID() })), Math.min(40, Math.floor(free / 3)));
   audit('apartados');
+  const slip = await must('b', 's35_register_sale', { p_fayuca_id: f.b, p_perfume_id: p.p4, p_quantity: 1, p_request_id: randomUUID() }), owes = await debt('b'), had = stock('b', 'p4');
+  equal('la misma anulación enviada 8 veces a la vez regresa una pieza y $250', [await burst(8, () => rpc('admin', 's35_admin_cancel_sale', { p_sale_id: slip, p_reason: 'Captura doble' })), stock('b', 'p4') - had, owes - await debt('b')], [8, 1, 250]);
+  // Anular una venta mientras se cobra todo el adeudo: solo una de las dos operaciones puede ganar.
+  const race = await must('b', 's35_register_sale', { p_fayuca_id: f.b, p_perfume_id: p.p4, p_quantity: 1, p_request_id: randomUUID() }), due = await debt('b');
+  equal('anular y cobrar a la vez: gana una y el adeudo no queda negativo', [await burst(2, i => i ? rpc('admin', 's35_admin_cancel_sale', { p_sale_id: race, p_reason: 'Captura doble' }) : rpc('admin', 's35_register_payment', { p_fayuca_id: f.b, p_amount_mxn: due, p_request_id: randomUUID() })), await debt('b') >= 0], [1, true]);
+  audit('anulaciones');
   const mix = stock('b', 'p4'); // vender y devolver las mismas piezas a la vez
   const won = await burst(12, i => i % 2 ? rpc('b', 's35_register_sale', { p_fayuca_id: f.b, p_perfume_id: p.p4, p_quantity: 1, p_request_id: randomUUID() }) : rpc('admin', 's35_admin_return_stock', { p_fayuca_id: f.b, p_perfume_id: p.p4, p_quantity: 1, p_request_id: randomUUID() }));
   equal('venta y devolución simultáneas no duplican piezas', [won, stock('b', 'p4')], [mix, 0]); audit('devoluciones');

@@ -76,7 +76,8 @@ BEGIN
   END IF;
   RETURN v_payment;
  END IF;
- SELECT COALESCE((SELECT SUM(quantity*unit_cost_mxn) FROM public.s35_sales WHERE fayuca_id=p_fayuca_id),0)
+ SELECT COALESCE((SELECT SUM(s.quantity*s.unit_cost_mxn) FROM public.s35_sales s WHERE s.fayuca_id=p_fayuca_id
+       AND NOT EXISTS(SELECT 1 FROM public.s35_sale_reversals x WHERE x.sale_id=s.id)),0)
      - COALESCE((SELECT SUM(amount_mxn) FROM public.s35_payments WHERE fayuca_id=p_fayuca_id),0)
  INTO v_debt;
  IF p_amount_mxn > v_debt THEN RAISE EXCEPTION 'El abono excede el saldo pendiente'; END IF;

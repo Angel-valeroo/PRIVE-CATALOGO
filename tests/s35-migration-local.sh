@@ -15,7 +15,7 @@ q() { env -u PGSERVICE -u PGHOSTADDR psql -X -q -h "$dir" -U postgres -d postgre
 export PGOPTIONS='-c client_min_messages=warning'
 for f in tests/s35-db/01-base-local.sql sql/PRIVE-S8-*.sql tests/s35-db/02-portal-items.sql sql/PRIVE-S9-*.sql \
   sql/PRIVE-S14-PENDIENTES*.sql sql/PRIVE-S14-V1.1-*.sql sql/PRIVE-S14-V1.2-*.sql sql/PRIVE-S14-V1.3-*.sql \
-  sql/PRIVE-S16-V1-*.sql sql/PRIVE-S16-V1.1-*.sql sql/PRIVE-S19-*.sql sql/PRIVE-S23-*.sql sql/PRIVE-S28-*.sql; do
+  sql/PRIVE-S16-V1-*.sql sql/PRIVE-S16-V1.1-*.sql sql/PRIVE-S19-*.sql sql/PRIVE-S23-*.sql sql/PRIVE-S26-V1-PEDIDOS-ADMIN.sql sql/PRIVE-S28-*.sql; do
   q -f "$f" >/dev/null
 done
 if [ $# = 0 ]; then

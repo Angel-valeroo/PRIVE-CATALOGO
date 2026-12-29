@@ -580,7 +580,7 @@
     const s = state.s35.summary, consignment = s.mode === 'consignment';
     const search = $('#s35CentralSearch')?.value || '';
     const total = s.stock.reduce((sum, row) => sum + Number(row.available), 0);
-    const kinds = { fayuca_receipt: 'Recibiste', fayuca_sale: 'Vendiste', fayuca_return: 'Devolviste', receipt_reversal: 'Entrega corregida', inventory_correction: 'Corrección', payment: 'Abono' };
+    const kinds = { fayuca_receipt: 'Recibiste', fayuca_sale: 'Vendiste', sale_reversal: 'Venta anulada', fayuca_return: 'Devolviste', receipt_reversal: 'Entrega corregida', inventory_correction: 'Corrección', payment: 'Abono' };
     const date = value => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
     $('#s35FayucaName').textContent = s.name;
     $('#s35FayucaBody').innerHTML = `
@@ -588,7 +588,7 @@
         <div class="s31-metrics"><div><strong>${total}${s.capacity ? '/' + Number(s.capacity) : ''}</strong><span>Piezas</span></div><div><strong>${Number(s.sold)}</strong><span>Vendidas</span></div>
         <div>${consignment ? `<strong class="s35-money">${s35Money(s.debt)}</strong><span>Adeudo</span>` : `<strong>${s.reservations.reduce((sum, r) => sum + Number(r.pending), 0)}</strong><span>Apartadas</span>`}</div></div>
         ${consignment ? `<p>Vendido ${s35Money(s.charged)} · Abonado ${s35Money(s.paid)}</p>` : ''}</div>
-      <div class="s31-account-card"><h2>Mis existencias</h2>${s.enabled && s.stock.length ? `<p>${consignment ? 'Registra cada venta cuando ocurra. Suma $250 por pieza a tu adeudo.' : 'Registra cada venta para mantener tus existencias al día.'}</p>` : ''}
+      <div class="s31-account-card"><h2>Mis existencias</h2>${s.enabled && s.stock.length ? `<p>${consignment ? 'Registra cada venta cuando ocurra. Suma $250 por pieza a tu adeudo.' : 'Registra cada venta para mantener tus existencias al día.'} Si registras una por error, pide a PRIVÉ que la anule.</p>` : ''}
         ${s.stock.map(row => s.enabled ? s35Row(row, 'sale', 'Vender') : `<div class="s35-row"><div><strong>${esc(row.name)}</strong><small>${esc(row.designer || '')}</small></div><span>${s35Pieces(row.available)}</span></div>`).join('') || '<p>Aún no tienes piezas en tu Fayuca.</p>'}</div>
       <div class="s31-account-card"><h2>Mis apartados</h2>${s.reservations.map(r => `<div class="s35-row"><div><strong>${esc(r.name)}</strong><small>${esc(r.designer || '')}</small><small>${s35Pieces(r.pending)} por recibir</small></div><button type="button" data-s35-release="${esc(r.id)}" aria-label="Liberar ${esc(r.name)}">Liberar</button></div>`).join('') || '<p>No tienes piezas apartadas.</p>'}</div>
       ${s.enabled ? `<div class="s31-account-card"><h2>Disponible en almacén PRIVÉ</h2><p>Apartar reserva las piezas para tu próxima entrega.${consignment ? ' No genera adeudo.' : ''}</p>

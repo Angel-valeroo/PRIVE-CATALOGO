@@ -17,12 +17,12 @@ declare ok boolean:=false; begin
  raise notice 'OK %',nombre; end $$;
 grant execute on all functions in schema prueba to authenticated,anon;
 
-insert into prueba.ids select k,gen_random_uuid() from unnest(array['admin','a','b','sin','perf1','perf2','perf3','corte','own']) k;
+insert into prueba.ids select k,gen_random_uuid() from unnest(array['admin','a','b','sin','perf1','perf2','perf3','corte','corte2','own']) k;
 insert into auth.users(id) select v from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.profiles(id,full_name,alias,role,status) select v,k,upper(k),case k when 'admin' then 'admin' else 'distributor' end::public.user_role,'active' from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.perfumes(id,name,category) select v,k,case k when 'perf3' then 'Unisex' else 'Caballero' end from prueba.ids where k like 'perf%';
 insert into public.perfume_keys(perfume_id,code) values(prueba.id('perf1'),'CP1'),(prueba.id('perf2'),'CP2'),(prueba.id('perf3'),'UP3');
-insert into public.order_cycles(id,name,order_day,cutoff_at) values(prueba.id('corte'),'PRUEBA',current_date+5,now()+interval '4 days');
+insert into public.order_cycles(id,name,order_day,cutoff_at) values(prueba.id('corte'),'PRUEBA',current_date+5,now()+interval '4 days'),(prueba.id('corte2'),'SIGUIENTE',current_date+12,now()+interval '11 days');
 create function prueba.entrega(p_item text,p_sufijo text,p_u integer,p_si boolean,p_pago text default null) returns text language sql as $$
  select public.s35_admin_set_delivery_units(array[prueba.id(p_item)||':perfume'||p_sufijo],array[prueba.id(p_item)],array[p_u],p_si,p_pago)::text $$;
 create function prueba.caja(pago text,si boolean default true) returns text language sql as $$
@@ -186,6 +186,25 @@ select prueba.soy('b');
 select prueba.igual('B no ve devoluciones de A',(select count(*)::text from public.s35_returns),'0');
 select prueba.soy('admin');
 select public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca A','consignment',true,40);
+-- Anular una venta registrada por error: todo queda como estaba antes de la venta.
+select prueba.soy('a');
+insert into prueba.ids values('v9',public.s35_register_sale(prueba.id('fa'),prueba.id('perf1'),1,gen_random_uuid()));
+select prueba.igual('venta por error suma adeudo',(select concat_ws('/',j->>'sold',j->>'debt',j->'stock'->0->>'available') from public.s35_my_fayuca_summary() j),'3/550.00/2');
+select prueba.falla('distribuidor no anula ventas',format('select public.s35_admin_cancel_sale(%L,''Me equivoqué'')',prueba.id('v9')),'administrador');
+select prueba.soy('admin');
+select prueba.falla('anular exige motivo',format('select public.s35_admin_cancel_sale(%L,''  '')',prueba.id('v9')),'motivo');
+select prueba.falla('anular venta inexistente','select public.s35_admin_cancel_sale(gen_random_uuid(),''Prueba'')','no encontrada');
+insert into prueba.ids values('x9',public.s35_admin_cancel_sale(prueba.id('v9'),' Captura doble '));
+select prueba.igual('anulación repetida es la misma',public.s35_admin_cancel_sale(prueba.id('v9'),'Otra vez')::text,prueba.id('x9')::text);
+select prueba.igual('anular regresa piezas y quita el cargo',(select concat_ws('/',j->>'sold',j->>'debt',j->'stock'->0->>'available') from public.s35_my_fayuca_summary(prueba.id('fa')) j),'2/300.00/3');
+select prueba.igual('la venta original se conserva con motivo y responsable',(select s.quantity||'/'||x.reason||'/'||(x.actor_id=prueba.id('admin')) from public.s35_sales s join public.s35_sale_reversals x on x.sale_id=s.id where s.id=prueba.id('v9')),'1/Captura doble/true');
+select prueba.falla('el abono respeta la venta anulada',format('select public.s35_register_payment(%L,301,gen_random_uuid())',prueba.id('fa')),'excede');
+select prueba.falla('no anula si los abonos superarían lo vendido',format('select public.s35_admin_cancel_sale(%L,''Prueba'')',(select id from public.s35_sales where fayuca_id=prueba.id('fa') and quantity=2)),'conciliación');
+select prueba.soy('a');
+select prueba.igual('el dueño ve la anulación',(select count(*)::text from public.s35_sale_reversals)||'/'||(select count(*) from jsonb_array_elements(public.s35_my_fayuca_summary()->'recent') x where x->>'kind'='sale_reversal' and (x->>'amount')::numeric=250),'1/1');
+select prueba.soy('b');
+select prueba.igual('B no ve anulaciones de A',(select count(*)::text from public.s35_sale_reversals),'0');
+select prueba.soy('admin');
 -- Dos piezas de regreso en la Fayuca para la prueba de ventas simultáneas del final.
 select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fa'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf1'),'quantity',2)),gen_random_uuid()));
 
@@ -223,6 +242,22 @@ select prueba.igual('propio: $200 por pieza y resurtido sin mínimo',(select sum
 select prueba.soy('sin');
 select count(*) from (select public.s35_register_sale(prueba.id('fs'),prueba.id('perf2'),1,gen_random_uuid())) x;
 select prueba.igual('propio: vender no genera deuda',(select sum(quantity*unit_cost_mxn)::text from public.s35_sales),'0.00');
+select prueba.soy('admin');
+select public.s35_admin_cancel_sale(id,'Captura doble') from public.s35_sales where fayuca_id=prueba.id('fs');
+select prueba.igual('propio: anular solo regresa la pieza',(select on_hand::text from public.s35_inventory where fayuca_id=prueba.id('fs')),'32');
+
+-- Funciones de administración vigentes en producción (S26) sobre pedidos con Fayuca.
+select prueba.soy('admin');
+select prueba.falla('S26: no mueve un pedido con entregas de Fayuca',format('select * from public.admin_move_order(%L,%L)',prueba.id('pa'),prueba.id('corte2')),'entregas registradas');
+select count(*) from public.admin_add_order_items(prueba.id('corte'),prueba.id('a'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',1,'sample_quantity',3)),gen_random_uuid());
+select prueba.igual('S26: agregar perfumes conserva destinos y entra como habitual',(select count(*)||'/'||count(l.order_item_id) from public.order_items i left join public.s35_order_lines l on l.order_item_id=i.id where i.order_id=prueba.id('pa')),'4/2');
+select prueba.soy('b');
+insert into prueba.ids select 'pb2',order_id from public.get_or_create_editable_order();
+insert into prueba.ids select 'm1',public.s35_add_order_item_with_destination(prueba.id('pb2'),prueba.id('perf2'),1,1,null,null,'fayuca_restock');
+select count(*) from public.confirm_order(prueba.id('pb2'));
+select prueba.soy('admin');
+select count(*) from public.admin_move_order(prueba.id('pb2'),prueba.id('corte2'),'Prueba');
+select prueba.igual('S26: mover sin entregas conserva el destino',(select o.cycle_id=prueba.id('corte2') from public.orders o where o.id=prueba.id('pb2'))||'/'||(select destination from public.s35_order_lines where order_item_id=prueba.id('m1')),'true/fayuca_restock');
 
 -- Archivado: el método anterior se bloquea y el nuevo conserva recepciones.
 select prueba.soy('admin');

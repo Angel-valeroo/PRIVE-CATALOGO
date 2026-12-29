@@ -43,6 +43,13 @@ body.dark{color-scheme:dark;--bg:#071321;--surface:#122237;--surface2:#1a3049;--
 <label>Nota (opcional)<input id="returnNote" maxlength="500" autocomplete="off"></label>
 <p class="small wide">Regístrala cuando ya tengas las piezas: pasan de la Fayuca al stock central. No cambia el adeudo.</p>
 <button class="wide" type="submit">Guardar devolución</button></form>
+<h2 id="cancelTitle">Anular una venta registrada por error</h2>
+<form id="cancelForm" class="form">
+<label>Fayuca<select id="cancelShop" required></select></label>
+<label>Venta<select id="cancelSale" required></select></label>
+<label class="wide">Motivo<input id="cancelReason" required minlength="3" maxlength="500" autocomplete="off" placeholder="Ejemplo: se registraron 3 piezas y eran 2"></label>
+<p class="small wide">Se anula la venta completa: las piezas vuelven a la Fayuca y su cargo se descuenta del adeudo. Si solo estaba mal la cantidad o el perfume, registra después la venta correcta. El historial se conserva.</p>
+<button class="wide" type="submit">Anular venta</button></form>
 <h2>Stock central</h2>
 <form id="stockForm" class="form">
 <label>Buscar perfume<input id="stockSearch" type="search" autocomplete="off" placeholder="Nombre o diseñador"></label>
@@ -62,7 +69,7 @@ const SESSION_KEY='prive-portal-session-v1';
 const el=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',trailingZeroDisplay:'stripIfInteger'}).format(n);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-let shops=[],perfumes=[],central=new Map(),owners=[],filter='all',ready=false,shelves=[];
+let shops=[],perfumes=[],central=new Map(),owners=[],filter='all',ready=false,shelves=[],sold=[];
 const requests={};
 const msg=(t,error=false)=>{el('status').textContent=t;el('status').classList.toggle('danger',error)};
 function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}}
@@ -111,11 +118,19 @@ function options(select,list,empty){
 function fillOperations(){
  const list=shops.filter(s=>s.ownership_mode==='consignment').map(s=>[s.id,s.display_name+' · '+s.owner]);
  for(const id of ['payShop','returnShop'])options(el(id),list,list.length?'Elige una Fayuca':'No hay Fayucas en consignación');
- showPay();fillReturn();
+ options(el('cancelShop'),shops.map(s=>[s.id,s.display_name+' · '+s.owner]),shops.length?'Elige una Fayuca':'No hay Fayucas');
+ showPay();fillReturn();fillCancel();
 }
 function showPay(){
  const s=shops.find(v=>v.id===el('payShop').value);
  el('payNow').textContent=s?(s.debt>0?'Adeudo actual: '+fmt(s.debt):'Sin adeudo pendiente.'):'Elige una Fayuca.';
+}
+function fillCancel(){
+ const names=new Map(perfumes.map(p=>[p.id,label(p)])),shop=el('cancelShop').value;
+ const date=v=>new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(v));
+ const list=sold.filter(v=>v.fayuca_id===shop).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+  .map(v=>[v.id,date(v.created_at)+' · '+v.quantity+' pza. · '+(names.get(v.perfume_id)||'Perfume')+(Number(v.unit_cost_mxn)?' · '+fmt(v.quantity*Number(v.unit_cost_mxn)):'')]);
+ options(el('cancelSale'),list,!shop?'Elige primero la Fayuca':list.length?'Elige una venta':'Sin ventas por anular');
 }
 function fillReturn(){
  const names=new Map(perfumes.map(p=>[p.id,label(p)]));
@@ -142,15 +157,17 @@ async function load(){
  const user=await get('/auth/v1/user',token);
  const profile=await get('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,role,status',token);
  if(profile.length!==1||profile[0].role!=='admin'||profile[0].status!=='active')throw Error('Acceso exclusivo para administración activa.');
- const [fayucas,inventory,sales,payments,profiles,catalog]=await Promise.all([
+ const [fayucas,inventory,allSales,payments,profiles,catalog,reversals]=await Promise.all([
  get('/rest/v1/s35_fayucas?select=id,distributor_id,display_name,ownership_mode,enabled,capacity',token),
  get('/rest/v1/s35_inventory?select=fayuca_id,perfume_id,on_hand,reserved',token),
- get('/rest/v1/s35_sales?select=fayuca_id,quantity,unit_cost_mxn,created_at',token),
+ get('/rest/v1/s35_sales?select=id,fayuca_id,perfume_id,quantity,unit_cost_mxn,created_at',token),
  get('/rest/v1/s35_payments?select=fayuca_id,amount_mxn',token),
  get('/rest/v1/profiles?select=id,full_name,alias,role,status',token),
- get('/rest/v1/perfumes?select=id,name,designer&order=name',token)
+ get('/rest/v1/perfumes?select=id,name,designer&order=name',token),
+ get('/rest/v1/s35_sale_reversals?select=sale_id',token)
  ]);
- if([fayucas,inventory,sales,payments,profiles,catalog].some(rows=>rows.length>=1000)) throw Error('Hay demasiados registros para este resumen sin paginación. No se calcularán totales incompletos.');
+ if([fayucas,inventory,allSales,payments,profiles,catalog,reversals].some(rows=>rows.length>=1000)) throw Error('Hay demasiados registros para este resumen sin paginación. No se calcularán totales incompletos.');
+ const cancelled=new Set(reversals.map(v=>v.sale_id)),sales=allSales.filter(v=>!cancelled.has(v.id));
  const names=new Map(profiles.map(p=>[p.id,p.alias||p.full_name||'Distribuidor']));
  const week=Date.now()-7*86400000;
  const all=fayucas.map(f=>{
@@ -159,7 +176,7 @@ async function load(){
  const debt=f.ownership_mode==='consignment'?Math.max(0,fs.reduce((a,v)=>a+v.quantity*Number(v.unit_cost_mxn),0)-payments.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+Number(v.amount_mxn),0)):0;
  return {...f,owner:names.get(f.distributor_id)||'Distribuidor',stock,debt,sold:fs.filter(v=>new Date(v.created_at).getTime()>=week).reduce((a,v)=>a+v.quantity,0)};
  });
- shops=all;perfumes=catalog;shelves=inventory;
+ shops=all;perfumes=catalog;shelves=inventory;sold=sales;
  central=new Map(inventory.filter(v=>v.fayuca_id===null).map(v=>[v.perfume_id,v]));
  owners=profiles.filter(p=>(p.role==='distributor'&&p.status==='active')||all.some(f=>f.distributor_id===p.id));
  const owner=el('shopOwner').value;
@@ -206,6 +223,13 @@ el('returnForm').addEventListener('submit',e=>{e.preventDefault();
   await post('s35_admin_return_stock',{p_fayuca_id:shop,p_perfume_id:id,p_quantity:quantity,p_request_id:r.key,p_note:el('returnNote').value||null});
   el('returnQuantity').value='';el('returnNote').value='';
  }),'Devolución guardada: las piezas ya están en el stock central.')});
+el('cancelShop').addEventListener('change',fillCancel);
+el('cancelForm').addEventListener('submit',e=>{e.preventDefault();
+ const sale=el('cancelSale'),id=sale.value;
+ if(!confirm(`¿Anular esta venta?\n${sale.selectedOptions[0].textContent}`))return;
+ // El servidor anula cada venta una sola vez: reintentar no duplica.
+ save(e.target,async()=>{await post('s35_admin_cancel_sale',{p_sale_id:id,p_reason:el('cancelReason').value});el('cancelReason').value=''},
+  'Venta anulada: las piezas volvieron a la Fayuca.')});
 el('theme').addEventListener('click',()=>{let dark=document.body.classList.toggle('dark');el('theme').textContent=dark?'☀️':'🌙'});
 load();
 })();

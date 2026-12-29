@@ -49,6 +49,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - PDF y Excel individuales clasifican los renglones: Pedido habitual, Fayuca · Resurtido y Fayuca · Stock extra (no desplegado).
 - Alta de Fayucas, captura de stock central y entregas conectadas al inventario, con sus pantallas de administración (no desplegado).
 - Pantalla "Mi Fayuca" del distribuidor, abonos y devolución de piezas no vendidas (no desplegado).
+- Anulación de ventas registradas por error y enlace "Fayucas" en el menú de administración (no desplegado).
 - Migración S35 reunida en un solo archivo, con reversión, ensayada en una base local desechable (no ejecutada en Supabase).
 
 ## Reglas comerciales que no deben cambiarse
@@ -66,14 +67,56 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 ## Bloqueadores actuales
 
 1. S33 no contiene el código de esta rama. Falta que Codex lleve ahí las pantallas actuales ("Mi Fayuca" y panel de Fayucas) con datos de demostración, y que suba el código de S33 a una rama aparte de GitHub.
-2. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
-3. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
-4. Antes de producción: autorización de Angel, respaldo, y comparar en `PRIVE-SISTEMA` permisos, políticas y Edge Functions desplegadas con lo ensayado en local.
-5. Confirmar hosting, dominio y rollback antes de producción.
+2. Angel debe confirmar o cambiar los criterios para anular ventas (registro de las 10:40, punto 3).
+3. Sin función todavía: conciliar el pago al devolver piezas de inventario propio, y corregir un abono mal registrado (las reglas las decide Angel). Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
+4. Antes de producción: autorización de Angel, respaldo, y confirmar hosting, dominio y reversión. Orden: migración SQL, después `generate-user-order-pdf` y `generate-user-order-excel`, y al final las páginas. Si las páginas se publican antes que la migración, el menú muestra "Fayucas" y el panel dice "Panel no disponible".
 
 ## Siguiente tarea recomendada
 
-Codex: sincronizar S33 con las pantallas de `claude/project-thread-qo09xa`, con datos de demostración, y subir el código de S33 a una rama aparte. Angel: repetir ahí la prueba en iPhone de "Mi Fayuca" y del panel. No crear un Supabase de pruebas ni usar Netlify.
+Codex: sincronizar S33 con las pantallas de `claude/project-thread-qo09xa` (incluida la anulación de ventas y el enlace del menú), con datos de demostración, y subir el código de S33 a una rama aparte. Angel: repetir ahí la prueba en iPhone. No crear un Supabase de pruebas ni usar Netlify.
+
+## Registro: 29 de diciembre de 2026, 10:40 (comparación con producción, anulación de ventas y enlace del menú)
+
+### 1. Qué se hizo
+- **Comparación de `PRIVE-SISTEMA`, solo lectura de configuración.** No se abrieron pedidos ni clientes y no se cambió nada. Resultado:
+  - PostgreSQL 17.6, igual que en local. S35 no está instalado.
+  - De 39 funciones comparadas, 36 son idénticas. `admin_move_order` y `admin_get_order_move_cycles` eran distintas porque producción usa la versión S26 y la copia local no la cargaba; con `sql/PRIVE-S26-V1-PEDIDOS-ADMIN.sql` ya son idénticas, igual que `admin_add_order_items`. `admin_delivery_assignments` es una función anterior que en producción no pueden ejecutar las cuentas.
+  - Lectura de `order_cycles`: en producción solo se ven cortes activos, salvo administración. En local se suponía que todos. Corregido en la base de prueba.
+  - Producción tiene dos triggers que no estaban en el repositorio: `trg_validate_order_item_presentation` (presentación obligatoria en Unisex) ya se reproduce en local; `trg_profiles_protect_privileged_fields` solo actúa al modificar perfiles y S35 no los modifica, así que no se reproduce.
+  - Los permisos por omisión de producción son más cerrados que los de un Supabase nuevo. La migración S35 otorga de forma explícita lo que necesita y no depende de ellos.
+  - Reportes: el PDF y el Excel individuales publicados se leyeron contra `main` y no se encontró diferencia. Los de proveedor y etiquetado se leyeron, sin cotejarlos línea por línea; S35 no los cambia. Ninguno publicado tiene todavía las secciones de Fayuca.
+- **Anulación de ventas:** `docs/s35/fayucas-sale-reversal-draft.sql` (tabla `s35_sale_reversals` y función `s35_admin_cancel_sale`), incluida en la migración y en la reversión. Formulario "Anular una venta registrada por error" en el panel. "Mi Fayuca" muestra "Venta anulada" e indica pedir la corrección a PRIVÉ.
+- **Enlace "Fayucas"** en el menú y en Mi cuenta de administración, y en el menú del portal solo para administradores.
+- La base de prueba local carga ahora las funciones S26 y las reglas de producción indicadas arriba.
+
+### 2. Qué falta
+- Lo indicado en "Bloqueadores actuales".
+
+### 3. Qué se decidió
+- Angel aprobó "Comparación y pendientes", sin publicar ni migrar. No dio reglas para corregir ventas; **estos criterios los eligió Claude y Angel puede cambiarlos:**
+  1. Solo administración anula. El distribuidor lo solicita, porque anular reduce su adeudo.
+  2. Se anula la venta completa. Si solo estaba mal la cantidad o el perfume, después se registra la correcta.
+  3. El motivo es obligatorio. Quedan guardados responsable y fecha, y la venta original nunca se borra.
+  4. Las piezas vuelven a la Fayuca, no al stock central, y los $250 por pieza salen del adeudo.
+  5. No se permite si los abonos ya registrados superarían lo vendido: requiere conciliación.
+  6. No hay límite de tiempo, y se permite con la Fayuca suspendida o con inventario propio (ahí solo regresa la pieza).
+- El enlace del menú está siempre visible para administración, aunque S35 no esté instalado.
+
+### 4. Qué pruebas se realizaron
+- `tests/s35-supabase-local.cjs`: aprobada, 160 comprobaciones (123 de SQL). Incluye la misma anulación enviada 8 veces a la vez, y anular mientras se cobra todo el adeudo: solo gana una operación y el adeudo no queda negativo.
+- `S35_UI=1 bash tests/s35-migration-local.sh`: aprobada, 126 comprobaciones y 9 recorridos en Chromium, incluidos menú, anulación con respuesta perdida y rechazo por abonos.
+- S35 con las funciones S26: agregar perfumes a un pedido conserva los destinos; mover un pedido sin entregas conserva el destino; con entregas se rechaza.
+- Los 17 `tests/*.mjs`: aprobados.
+
+### 5. Qué errores o bloqueadores existen
+- No aparecieron defectos de S35 al usar las reglas de producción. Se corrigió un fallo de la propia prueba local, que se detenía si la API aún estaba arrancando.
+- El panel deja de calcular a partir de 1,000 ventas u otros registros, porque aún no pagina. Es un límite previo, con aviso claro.
+- Sin probar: estas pantallas en Safari de iPhone, y velocidad con datos y red reales.
+
+### 6. Cuál es el siguiente paso exacto
+- El de "Siguiente tarea recomendada".
+
+**Publicación:** no publicado, no desplegado y no migrado.
 
 ## Registro: 29 de diciembre de 2026, 10:31 (validación en un Supabase local)
 
@@ -462,3 +505,17 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 - Riesgos o bloqueadores nuevos.
 - Siguiente paso exacto.
 - Si hubo publicación, indicar URL, commit y alcance; si no, escribir claramente “no publicado”.
+
+### Bloqueadores y siguiente tarea vigentes hasta las 10:40 del 29 de diciembre (historial)
+
+**Bloqueadores:**
+
+1. S33 no contiene el código de esta rama. Falta que Codex lleve ahí las pantallas actuales ("Mi Fayuca" y panel de Fayucas) con datos de demostración, y que suba el código de S33 a una rama aparte de GitHub.
+2. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
+3. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
+4. Antes de producción: autorización de Angel, respaldo, y comparar en `PRIVE-SISTEMA` permisos, políticas y Edge Functions desplegadas con lo ensayado en local.
+5. Confirmar hosting, dominio y rollback antes de producción.
+
+**Siguiente tarea:**
+
+Codex: sincronizar S33 con las pantallas de `claude/project-thread-qo09xa`, con datos de demostración, y subir el código de S33 a una rama aparte. Angel: repetir ahí la prueba en iPhone de "Mi Fayuca" y del panel. No crear un Supabase de pruebas ni usar Netlify.

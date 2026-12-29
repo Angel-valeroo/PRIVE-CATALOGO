@@ -29,7 +29,7 @@ CREATE TABLE public.s35_movements (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  fayuca_id uuid REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
- kind text NOT NULL CHECK (kind IN ('central_receipt','central_adjustment','fayuca_receipt','fayuca_sale','fayuca_return','inventory_correction','reservation','reservation_release','receipt_reversal')),
+ kind text NOT NULL CHECK (kind IN ('central_receipt','central_adjustment','fayuca_receipt','fayuca_sale','sale_reversal','fayuca_return','inventory_correction','reservation','reservation_release','receipt_reversal')),
  quantity integer NOT NULL CHECK (quantity <> 0),
  actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  external_ref text,

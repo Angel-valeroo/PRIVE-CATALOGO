@@ -26,11 +26,11 @@ DROP FUNCTION IF EXISTS
  public.s35_admin_reverse_receipt(uuid,uuid,text), public.s35_admin_archive_delivery_cycle(uuid),
  public.s35_admin_save_fayuca(uuid,text,text,boolean,integer),
  public.s35_admin_record_central_stock(uuid,text,integer,uuid,integer,text),
- public.s35_admin_return_stock(uuid,uuid,integer,uuid,text), public.s35_my_fayuca_summary(uuid),
+ public.s35_admin_cancel_sale(uuid,text), public.s35_admin_return_stock(uuid,uuid,integer,uuid,text), public.s35_my_fayuca_summary(uuid),
  public.s35_admin_delivery_lines(uuid), public.s35_check_delivery_received(),
  public.s35_admin_set_delivery_units(text[],uuid[],integer[],boolean,text),
  public.s35_guard_delivery_change(), public.s35_guard_tagged_order_item();
-DROP TABLE IF EXISTS public.s35_returns, public.s35_receipt_reversals, public.s35_receipts, public.s35_reservations, public.s35_central_entries,
+DROP TABLE IF EXISTS public.s35_sale_reversals, public.s35_returns, public.s35_receipt_reversals, public.s35_receipts, public.s35_reservations, public.s35_central_entries,
  public.s35_order_lines, public.s35_transfers, public.s35_transfer_batches, public.s35_sales,
  public.s35_payments, public.s35_movements, public.s35_inventory, public.s35_fayucas;
 DROP FUNCTION IF EXISTS public.s35_assert_sample_rule();

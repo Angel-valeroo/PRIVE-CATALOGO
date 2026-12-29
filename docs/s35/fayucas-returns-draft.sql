@@ -89,7 +89,8 @@ BEGIN
   RAISE EXCEPTION 'Fayuca no autorizada';
  END IF;
  SELECT coalesce(sum(s.quantity),0),coalesce(sum(s.quantity*s.unit_cost_mxn),0) INTO v_sold,v_charged
- FROM public.s35_sales s WHERE s.fayuca_id=v_f.id;
+ FROM public.s35_sales s WHERE s.fayuca_id=v_f.id
+  AND NOT EXISTS(SELECT 1 FROM public.s35_sale_reversals x WHERE x.sale_id=s.id);
  SELECT coalesce(sum(y.amount_mxn),0) INTO v_paid FROM public.s35_payments y WHERE y.fayuca_id=v_f.id;
  RETURN pg_catalog.jsonb_build_object(
   'id',v_f.id,'name',v_f.display_name,'mode',v_f.ownership_mode,'enabled',v_f.enabled,'capacity',v_f.capacity,
@@ -109,7 +110,7 @@ BEGIN
   'recent',coalesce((SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(x) ORDER BY x.created_at DESC) FROM (
     SELECT m.kind,p.name,m.quantity,s.quantity*s.unit_cost_mxn AS amount,m.created_at
     FROM public.s35_movements m JOIN public.perfumes p ON p.id=m.perfume_id
-    LEFT JOIN public.s35_sales s ON m.kind='fayuca_sale' AND s.id::text=m.external_ref
+    LEFT JOIN public.s35_sales s ON m.kind IN ('fayuca_sale','sale_reversal') AND s.id::text=m.external_ref
     WHERE m.fayuca_id=v_f.id AND m.kind NOT IN ('reservation','reservation_release')
     UNION ALL
     SELECT 'payment',NULL,NULL,y.amount_mxn,y.created_at FROM public.s35_payments y WHERE y.fayuca_id=v_f.id
