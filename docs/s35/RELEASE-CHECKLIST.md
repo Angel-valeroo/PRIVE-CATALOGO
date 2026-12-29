@@ -5,14 +5,16 @@
 ## Archivos incorporados
 - `docs/s35/fayucas-schema-draft.sql`: tablas nuevas, relaciones, restricciones, lectura bajo RLS y sin escrituras directas desde clientes.
 - `docs/s35/fayucas-rpc-draft.sql`: ventas y abonos con `auth.uid()`, comprobación de rol, bloqueo transaccional e idempotencia.
+- `docs/s35/fayucas-delivery-draft.sql`: recepción por lote parcial del perfume de un pedido etiquetado para Fayuca. Mantiene clave logística tras el archivado, sin contabilizar muestras.
 
 ## Decisiones de aislamiento
 1. Ningún dato del HTML S35 V6 se importa, migra o interpreta como ventas reales.
 2. Se usan exclusivamente tablas con prefijo `s35_` para preparar el módulo, sin alterar el esquema de pedidos actual.
 3. Las nuevas tablas no permiten INSERT, UPDATE ni DELETE directos al navegador.
 4. Sin conexión a entregas reales, el panel debe permanecer deshabilitado y jamás mostrar cifras demo como reales.
-5. La primera caja de inventario propio (mínimo 30 a $200, pagada por completo), sus traspasos desde almacén y la recepción parcial todavía requieren transacciones específicas.
-6. Es necesario enlazar el pedido mixto a `order_items` sin duplicar ni reescribir pedidos existentes.
+5. Los borradores aún no se han ejecutado en una base de pruebas, ni tienen pruebas end-to-end. La función de recepción solo cubre partidas etiquetadas; falta enganchar automáticamente el evento de entrega y verificar compatibilidad con la lógica de archivo/cancelación.
+6. La primera caja de inventario propio (mínimo 30 a $200, pagada por completo), sus traspasos desde almacén y la recepción parcial todavía requieren transacciones específicas.
+7. Es necesario enlazar el pedido mixto a `order_items` sin duplicar ni reescribir pedidos existentes.
 
 ## Pruebas obligatorias antes de activar producción
 - [ ] Migración ensayada en clon aislado con respaldo restaurable.
@@ -20,7 +22,8 @@
 - [ ] Vendedor A no puede ver ni modificar Fayuca B.
 - [ ] Distribuidor sin Fayuca puede consultar stock central pero no apartarlo.
 - [ ] El stock central distingue físico, reservado y disponible.
-- [ ] Recibir parcialmente y repetir la misma confirmación no duplica unidades.
+- [ ] Recibir parcialmente y repetir la misma confirmación no duplica unidades (lógica propuesta, no ejecutada).
+- [ ] Validar la recepción contra entregas archivadas, canceladas y reaperturas, sin bloquear el archivo del corte.
 - [ ] Apartar, entregar, liberar o cancelar sin existencias negativas.
 - [ ] Pedido normal y resurtido/extra se confirman juntos, con origen por partida.
 - [ ] No se puede pedir muestra sola ni más de una por perfume solicitado; elimina la muestra al eliminar el padre.
