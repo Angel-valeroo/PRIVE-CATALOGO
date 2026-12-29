@@ -25,7 +25,8 @@
     editingItem: null,
     history: [],
     historyDetailOrderId: null,
-    lastConfirmedOrderId: null
+    lastConfirmedOrderId: null,
+    s35: { enabled: false, destinations: new Map(), orderId: null }
   };
 
   const $ = selector => document.querySelector(selector);
@@ -308,6 +309,7 @@
         state.orderItems = Array.isArray(itemRows) ? itemRows : [];
       }
 
+      await s35LoadOrderDestinations();
       renderOrderUI();
       renderCatalog();
     } finally {
@@ -506,6 +508,72 @@
     if(state.profile?.role==='distributor')s31RenderAccount();
   }
 
+
+  // S35 · integración progresiva. Deshabilitada automáticamente si la BD
+  // no tiene las tablas/RPC S35 o si este distribuidor no posee Fayuca.
+  async function s35LoadOrderDestinations() {
+    state.s35.enabled = false;
+    state.s35.destinations = new Map();
+    state.s35.orderId = null;
+    if (state.profile?.role !== 'distributor' || !state.order?.order_id) return;
+    try {
+      const response = await authedRequest(
+        '/rest/v1/s35_fayucas?select=id&distributor_id=eq.' +
+        encodeURIComponent(state.profile.id) + '&enabled=eq.true&limit=1'
+      );
+      if (!response.ok) return; // Sin migración: funciona el carrito tradicional.
+      const fayucas = await response.json();
+      if (!Array.isArray(fayucas) || fayucas.length !== 1) return;
+      const rows = await rpc('s35_my_order_destinations', { p_order_id: state.order.order_id });
+      if (!Array.isArray(rows)) return;
+      state.s35.destinations = new Map(rows.map(row => [row.order_item_id, row.destination]));
+      state.s35.enabled = true;
+      state.s35.orderId = state.order.order_id;
+    } catch (error) {
+      console.warn('S35: opciones de Fayuca no disponibles; pedido normal preservado.', error);
+    }
+  }
+
+  function s35DestinationControl(item, editable) {
+    if (!state.s35.enabled || state.s35.orderId !== state.order?.order_id) return '';
+    const destination = state.s35.destinations.get(item.item_id) || 'regular';
+    const label = destination === 'fayuca_restock' ? 'Resurtido Fayuca'
+      : destination === 'fayuca_extra' ? 'Stock extra Fayuca' : 'Pedido habitual';
+    if (!editable) return `<div class="s35-destination-note">🏪 Destino: ${esc(label)}</div>`;
+    return `<label class="s35-destination-field">
+      <span>Destino de este perfume</span>
+      <select data-s35-destination="${esc(item.item_id)}" aria-label="Destino de ${esc(item.perfume_name)}">
+        <option value="regular" ${destination === 'regular' ? 'selected' : ''}>Pedido habitual</option>
+        <option value="fayuca_restock" ${destination === 'fayuca_restock' ? 'selected' : ''}>Fayuca · Resurtido</option>
+        <option value="fayuca_extra" ${destination === 'fayuca_extra' ? 'selected' : ''}>Fayuca · Stock extra</option>
+      </select>
+    </label>`;
+  }
+
+  async function s35ChangeDestination(itemId, destination, select) {
+    if (!state.s35.enabled || !orderIsEditable()) return;
+    const item = state.orderItems.find(row => row.item_id === itemId);
+    if (!item || !['regular','fayuca_restock','fayuca_extra'].includes(destination)) return;
+    const old = state.s35.destinations.get(itemId) || 'regular';
+    select.disabled = true;
+    try {
+      if (destination !== 'regular' && Number(item.sample_quantity || 0) > 1) {
+        throw new Error('Para Fayuca se permite máximo una muestra por perfume. Edita la partida antes de asignarla.');
+      }
+      await rpc('s35_set_order_destination', {
+        p_order_item_id: itemId, p_destination: destination
+      });
+      state.s35.destinations.set(itemId, destination);
+      toast('Destino del perfume actualizado.');
+      renderCartItems();
+    } catch (error) {
+      select.value = old;
+      toast(error.message || 'No se pudo cambiar el destino.', true);
+    } finally {
+      select.disabled = false;
+    }
+  }
+
   function renderCartItems() {
     const editable = orderIsEditable();
     els.cartItems.innerHTML = state.orderItems.map(item => {
@@ -522,6 +590,7 @@
           <div class="p29-cart-description"><small>${esc(item.designer || '')}</small><h3>${esc(item.perfume_name || '')}</h3>
           ${adminCode ? `<span class="cart-code">Clave: <strong>${esc(adminCode)}</strong></span>` : ''}${presentation}${note}</div></div>
         <div class="p29-cart-units"><span><b>${Number(item.quantity || 0)}</b> perfumes</span><span><b>${Number(item.sample_quantity || 0)}</b> muestras</span></div>
+        ${s35DestinationControl(item, editable)}
         ${editable ? `<div class="p29-line-actions"><button type="button" data-edit-item="${esc(item.item_id)}">✎ Editar</button><button type="button" data-duplicate-item="${esc(item.item_id)}">＋ Otra línea</button><button class="is-danger" type="button" data-delete-item="${esc(item.item_id)}">Eliminar</button></div>` : ''}
       </article>`;
       return `
@@ -1395,6 +1464,12 @@
   els.floatingOrderBtn.addEventListener('click', openCart);
   els.closeCartBtn.addEventListener('click', closeCart);
   els.cartBackdrop.addEventListener('click', closeCart);
+
+  els.cartItems.addEventListener('change', event => {
+    const select = event.target.closest('[data-s35-destination]');
+    if (!select) return;
+    void s35ChangeDestination(select.dataset.s35Destination, select.value, select);
+  });
 
   els.cartItems.addEventListener('click', event => {
     const editBtn = event.target.closest('[data-edit-item]');
