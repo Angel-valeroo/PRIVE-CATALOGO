@@ -120,23 +120,23 @@ GRANT SELECT ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
 
 -- Permisos: admin activo puede visualizar; dueño solo su Fayuca.
 CREATE POLICY s35_fayucas_select ON public.s35_fayucas FOR SELECT TO authenticated
- USING (distributor_id = (SELECT auth.uid())
+ USING ((distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 CREATE POLICY s35_inventory_select ON public.s35_inventory FOR SELECT TO authenticated
  USING (
   -- Existencias centrales visibles a TODOS los distribuidores autenticados activos.
   (fayuca_id IS NULL AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
-  OR EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+  OR EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
   OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active')
  );
 
 CREATE POLICY s35_movements_select ON public.s35_movements FOR SELECT TO authenticated
- USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 CREATE POLICY s35_reservations_select ON public.s35_reservations FOR SELECT TO authenticated
- USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 CREATE POLICY s35_order_lines_select ON public.s35_order_lines FOR SELECT TO authenticated
@@ -147,15 +147,15 @@ CREATE POLICY s35_order_lines_select ON public.s35_order_lines FOR SELECT TO aut
  );
 
 CREATE POLICY s35_receipts_select ON public.s35_receipts FOR SELECT TO authenticated
- USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 CREATE POLICY s35_sales_select ON public.s35_sales FOR SELECT TO authenticated
- USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 CREATE POLICY s35_payments_select ON public.s35_payments FOR SELECT TO authenticated
- USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()))
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
 
 COMMIT;
