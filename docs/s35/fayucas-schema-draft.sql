@@ -29,7 +29,7 @@ CREATE TABLE public.s35_movements (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  fayuca_id uuid REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
- kind text NOT NULL CHECK (kind IN ('central_receipt','central_adjustment','fayuca_receipt','fayuca_sale','fayuca_return','inventory_correction','reservation','reservation_release')),
+ kind text NOT NULL CHECK (kind IN ('central_receipt','central_adjustment','fayuca_receipt','fayuca_sale','fayuca_return','inventory_correction','reservation','reservation_release','receipt_reversal')),
  quantity integer NOT NULL CHECK (quantity <> 0),
  actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  external_ref text,
@@ -76,6 +76,20 @@ CREATE TABLE public.s35_receipts (
  created_at timestamptz NOT NULL DEFAULT now(),
  CONSTRAINT s35_receipt_delivery_quantity_positive CHECK (quantity > 0)
 );
+
+-- Reversión completa y auditable de una recepción. Nunca se borra el asiento original.
+CREATE TABLE public.s35_receipt_reversals (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ receipt_id uuid NOT NULL UNIQUE REFERENCES public.s35_receipts(id) ON DELETE RESTRICT,
+ fayuca_id uuid NOT NULL REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
+ perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
+ quantity integer NOT NULL CHECK(quantity > 0),
+ reason text NOT NULL CHECK(length(btrim(reason)) BETWEEN 8 AND 500),
+ actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+ idempotency_key uuid NOT NULL UNIQUE,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX s35_reversals_fayuca_idx ON public.s35_receipt_reversals(fayuca_id,created_at DESC);
 
 CREATE TABLE public.s35_sales (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -140,6 +154,7 @@ ALTER TABLE public.s35_movements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_reservations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_order_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.s35_receipt_reversals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_transfers ENABLE ROW LEVEL SECURITY;
@@ -147,7 +162,7 @@ ALTER TABLE public.s35_transfer_batches ENABLE ROW LEVEL SECURITY;
 
 -- Sin SELECT a inventarios ajenos. No conceder escrituras directas.
 REVOKE ALL ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
- public.s35_reservations, public.s35_order_lines, public.s35_receipts,
+ public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
  public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches FROM anon, authenticated;
 GRANT SELECT ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts,
@@ -184,6 +199,11 @@ CREATE POLICY s35_order_lines_select ON public.s35_order_lines FOR SELECT TO aut
 CREATE POLICY s35_receipts_select ON public.s35_receipts FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
+
+CREATE POLICY s35_reversals_select ON public.s35_receipt_reversals FOR SELECT TO authenticated
+ USING (EXISTS (SELECT 1 FROM public.s35_fayucas f
+ JOIN public.profiles p ON p.id=(SELECT auth.uid()) AND p.status='active'
+ WHERE f.id=fayuca_id AND (f.distributor_id=p.id OR p.role='admin')));
 
 CREATE POLICY s35_sales_select ON public.s35_sales FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
