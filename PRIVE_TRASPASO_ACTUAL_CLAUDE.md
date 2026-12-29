@@ -733,3 +733,34 @@ Codex: sincronizar S33 con las pantallas de `claude/project-thread-qo09xa` (incl
 4. **Pruebas realizadas:** El código confirma que `admin/fayucas-s35.html` solo expone `s35_admin_record_central_stock`; la función `s35_admin_transfer_stock` existe en `docs/s35/PRIVE-S35-MIGRACION-REVISADA.sql` y fue probada en los tests locales, pero no está conectada a una pantalla publicada. Esto explica por qué se puede registrar central pero no asignar perfumes a la Fayuca.
 5. **Errores o bloqueadores:** Publicación incompleta por confundir el diseño independiente del Site de pruebas con la interfaz real del repositorio. El commit `8351821` dejó funcionalidad S35 parcial, pero no el flujo operativo completo ni el diseño aprobado. No se debe considerar lanzamiento terminado.
 6. **Siguiente paso exacto:** Corregir primero la pantalla admin con transferencia directa y comparar el flujo con las capturas aprobadas; después integrar el shell visual global y probar nuevamente en iPhone antes de publicar otra vez. **No crear datos adicionales; no borrar la Fayuca existente; no ejecutar rollback de Supabase sin decisión explícita.**
+
+### Instrucciones urgentes para Claude — Ángel continuará la publicación con Codex
+
+Ángel tiene aproximadamente 6% de uso disponible aquí. Claude debe continuar el desarrollo desde este archivo y dejar el código listo; **no debe publicar en `main`, no debe migrar Supabase y no debe modificar datos reales**. Ángel volverá a Codex únicamente para la publicación final.
+
+#### Problema confirmado
+
+La versión publicada en `main` (`8351821`) no corresponde visualmente al Site S35 aprobado y está incompleta operativamente. El panel admin muestra “Stock central”, pero no permite transferir perfumes del stock central a una Fayuca. La RPC real sí existe: `s35_admin_transfer_stock(p_fayuca_id, p_lines, p_request_id, p_paid_reference)`.
+
+#### Trabajo obligatorio
+
+1. Leer este archivo completo y partir de `claude/project-thread-qo09xa`. Hacer `git pull` antes de modificar.
+2. En `admin/fayucas-s35.html`, agregar una sección visible **“Enviar stock a una Fayuca”** con:
+   - selector de Fayuca activa;
+   - buscador/selector de perfume del catálogo real;
+   - cantidad por línea;
+   - posibilidad de agregar varias líneas y revisar el resumen;
+   - referencia de pago obligatoria solo para `Inventario propio`;
+   - botón de transferencia y confirmación clara;
+   - llamada idempotente a `s35_admin_transfer_stock` con `p_lines` JSON, `p_request_id` UUID y `p_paid_reference` cuando corresponda;
+   - recarga posterior y actualización visible de stock central/Fayuca.
+3. Respetar las reglas comerciales ya aprobadas: consignación carga $250 por pieza vendida; inventario propio requiere primera caja de 30 y pago a $200 por pieza; no inventar movimientos ni permitir stock negativo.
+4. Recuperar el diseño aprobado del Site S35: menú con imágenes/emojis, tarjetas grandes, navegación completa, y modo día/noche global en inicio, catálogo, portal, entregas, Mi cuenta, admin y Fayucas. No usar el diseño simple actual como referencia final.
+5. Mantener las funcionalidades ya existentes: catálogo, agregar perfumes normales, pedidos, entregas, Mi Fayuca, ventas, abonos, devoluciones, historial y anulación de ventas.
+6. Verificar que `admin/admin.js` y `portal/portal.js` sigan cargando correctamente; el usuario reportó que la versión publicada no le dejaba agregar perfumes. Probar específicamente alta/edición de perfume y agregar perfume al pedido, además de transferencia central → Fayuca.
+7. Ejecutar `node --check` de los JS, `git diff --check` y las pruebas S35 disponibles. Si una prueba no puede ejecutarse, documentar el motivo exacto.
+8. No tocar migraciones, funciones de Supabase ni datos de producción salvo que el código necesite exclusivamente usar la RPC ya instalada. No crear otra Fayuca: Ángel ya creó la Fayuca de Soto y debe conservarse.
+
+#### Entrega obligatoria de Claude
+
+Al terminar, actualizar este mismo archivo con los seis apartados obligatorios: qué se hizo, qué falta, qué se decidió, pruebas, bloqueadores y siguiente paso. Incluir archivos, commit y estado de publicación. Hacer commit en `claude/project-thread-qo09xa` y dejar el hash. **No hacer push a `main` ni publicar.** Ángel regresará a Codex para revisar y publicar únicamente después de probar el resultado en el Site/iPhone.
