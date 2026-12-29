@@ -191,6 +191,17 @@ Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude
 
 **Estado al cierre:** plan revisado · rama sincronizada localmente · producción no publicada · Supabase no migrado.
 
+## Comprobación de acceso a Supabase — 2026-12-29
+
+1. **Qué se hizo:** Codex comprobó mediante una consulta de solo lectura el proyecto Supabase `PRIVE-SISTEMA`, referencia `uqjrotqqquorsagwiara`.
+2. **Qué falta:** ejecutar el respaldo y los pasos del plan únicamente después de la autorización explícita de Ángel. También faltan fecha, distribuidor piloto, modalidad y alcance autorizado.
+3. **Qué se decidió:** Codex sí tiene acceso operativo al proyecto Supabase y puede continuar con el paso 1 cuando exista autorización. No se ejecuta todavía ningún lanzamiento.
+4. **Qué pruebas se realizaron:** `supabase_get_project` respondió correctamente; proyecto `ACTIVE_HEALTHY`, región `us-west-2`, PostgreSQL `17.6.1.155`.
+5. **Qué errores o bloqueadores existen:** ninguno de acceso. Continúan pendientes la autorización formal y los datos de lanzamiento. No se han ensayado comandos de respaldo ni SQL porque tocarían producción.
+6. **Siguiente paso exacto:** Ángel debe autorizar por escrito indicando fecha, distribuidor piloto, modalidad (`consignación` o `propio`) y alcance: `solo instalación (pasos 1–4)` o `instalación + piloto (pasos 1–5)`. Después Codex ejecutará el plan en orden y registrará cada resultado.
+
+**Estado al cierre:** acceso Supabase confirmado · producción no publicada · Supabase no migrado.
+
 ## Corrección de recursos del Site — 2026-12-29
 
 1. **Qué se hizo:** se corrigió el Site S33 agregando `dist/IMAGES/` con las 1,094 imágenes usadas por el portal S35.
