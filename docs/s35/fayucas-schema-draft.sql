@@ -43,6 +43,7 @@ CREATE TABLE public.s35_reservations (
  fayuca_id uuid NOT NULL REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
  quantity integer NOT NULL CHECK (quantity > 0),
+ fulfilled_quantity integer NOT NULL DEFAULT 0 CHECK (fulfilled_quantity >= 0 AND fulfilled_quantity <= quantity),
  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','fulfilled','released')),
  requested_by uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  idempotency_key uuid NOT NULL UNIQUE,
