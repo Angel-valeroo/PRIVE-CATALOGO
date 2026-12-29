@@ -6,6 +6,7 @@ CREATE OR REPLACE FUNCTION public.s35_guard_delivery_change()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
   v_received integer;
+  v_archived boolean := false;
   v_new_units integer;
 BEGIN
   IF TG_OP='DELETE' THEN
@@ -17,7 +18,20 @@ BEGIN
   SELECT COALESCE(SUM(r.quantity),0)::integer INTO v_received
   FROM public.s35_receipts r
   WHERE r.delivery_source_key=OLD.assignment_key
-    AND r.order_item_id=OLD.order_item_id;
+    AND r.order_item_id=OLD.order_item_id
+    AND NOT EXISTS (
+      SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id
+    );
+  IF TG_OP='DELETE' THEN
+    -- Archivar no revierte inventario: solo retira seguimiento logístico.
+    -- El archivado S35 marca el ciclo primero dentro de LA MISMA transacción.
+    SELECT (dc.archived_at IS NOT NULL) INTO v_archived
+    FROM public.order_items oi
+    JOIN public.orders o ON o.id=oi.order_id
+    JOIN public.delivery_cycles dc ON dc.cycle_id=o.cycle_id
+    WHERE oi.id=OLD.order_item_id;
+    IF coalesce(v_archived,false) THEN RETURN OLD; END IF;
+  END IF;
   IF v_received>0 AND TG_OP='UPDATE' AND (NEW.assignment_key IS DISTINCT FROM OLD.assignment_key OR NEW.order_item_id IS DISTINCT FROM OLD.order_item_id) THEN
     RAISE EXCEPTION 'S35: la identidad de una entrega acreditada es inmutable';
   END IF;
