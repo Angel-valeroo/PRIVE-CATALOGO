@@ -59,6 +59,7 @@ async function load(){
  get('/rest/v1/s35_payments?select=fayuca_id,amount_mxn',token),
  get('/rest/v1/profiles?select=id,full_name,alias',token)
  ]);
+ if([fayucas,inventory,sales,payments,profiles].some(rows=>rows.length>=1000)) throw Error('Hay demasiados registros para este resumen sin paginación. No se calcularán totales incompletos.');
  const names=new Map(profiles.map(p=>[p.id,p.alias||p.full_name||'Distribuidor']));
  const week=Date.now()-7*86400000;
  const all=fayucas.map(f=>{
