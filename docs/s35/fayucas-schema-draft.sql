@@ -45,6 +45,7 @@ CREATE TABLE public.s35_reservations (
  quantity integer NOT NULL CHECK (quantity > 0),
  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','fulfilled','released')),
  requested_by uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+ idempotency_key uuid NOT NULL UNIQUE,
  order_item_id uuid REFERENCES public.order_items(id) ON DELETE RESTRICT,
  created_at timestamptz NOT NULL DEFAULT now(),
  closed_at timestamptz,
