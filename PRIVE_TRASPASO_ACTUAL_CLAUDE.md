@@ -202,6 +202,17 @@ Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude
 
 **Estado al cierre:** acceso Supabase confirmado · producción no publicada · Supabase no migrado.
 
+## Lanzamiento detenido a la espera de copia propia del respaldo — 2026-12-29
+
+1. **Qué se hizo:** con autorización de Ángel para instalar S35, Codex verificó el repositorio aprobado, la rama remota y los hashes de migración/reversión. Se abrió Supabase `PRIVE-SISTEMA` con sesión autenticada y se revisó Database → Backups.
+2. **Qué falta:** crear una copia propia descargada con `supabase db dump` antes de ejecutar la migración. El respaldo automático diario de Supabase sí existe, con fecha visible `29 Dec 2026 07:29:12 (+0000)`, pero no sustituye la copia propia exigida por el plan.
+3. **Qué se decidió:** no ejecutar todavía el SQL S35, no desplegar funciones y no publicar GitHub Pages hasta que exista el respaldo automático verificado y la copia propia no vacía. La Fayuca y el stock real siguen para después de los pasos 1–4, operados manualmente por Ángel desde Admin.
+4. **Qué pruebas se realizaron:** acceso Supabase confirmado; proyecto `ACTIVE_HEALTHY`, PostgreSQL 17.6.1.155. Se confirmó que el panel muestra el respaldo automático de hoy. Se revisó la cadena de conexión, pero Supabase solo muestra `[YOUR-DATABASE-PASSWORD]` y no expone la contraseña existente.
+5. **Qué errores o bloqueadores existen:** Codex no puede crear la copia propia sin la contraseña de base de datos o una sesión de Supabase CLI ya autenticada. No se solicitará la contraseña por el chat ni se restablecerá porque eso sería un cambio adicional en producción. No se ejecutó ningún cambio productivo.
+6. **Siguiente paso exacto:** Ángel debe ejecutar localmente, fuera del repositorio y guardando los archivos en privado, los tres comandos `supabase db dump` del paso 1 usando la cadena del botón Connect y su contraseña. Cuando confirme que `roles.sql`, `esquema.sql` y `datos.sql` existen y no están vacíos, Codex continuará con el paso 2.
+
+**Estado al cierre:** respaldo automático verificado · copia propia pendiente · producción no publicada · Supabase no migrado.
+
 ## Corrección de recursos del Site — 2026-12-29
 
 1. **Qué se hizo:** se corrigió el Site S33 agregando `dist/IMAGES/` con las 1,094 imágenes usadas por el portal S35.
