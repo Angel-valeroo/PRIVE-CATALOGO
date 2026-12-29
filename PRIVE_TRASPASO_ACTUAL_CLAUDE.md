@@ -70,6 +70,36 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
 
+## Registro: 29 de diciembre de 2026, 09:35 (índice de PRIVÉ en la PC de Angel)
+
+### 1. Qué se hizo
+- Se indexó PRIVÉ con codebase-memory-mcp desde la rama `claude/project-thread-qo09xa`, commit `233f53872f3208f2e22ef14b31881641e1633ab2`. No se usó `main`.
+- Se creó una copia nueva para ello: `Desktop\PRIVE_S35_Codex_Claude\Trabajo\PRIVE-qo09xa` (dentro de OneDrive). Las carpetas `Trabajo\Claude` y `Trabajo\Codex` no se tocaron.
+
+### 2. Qué falta
+- Decidir qué hacer con seis commits locales de Codex (ver punto 5).
+- Volver a indexar cuando avance la rama; la actualización automática no está activa para esta copia.
+
+### 3. Qué se decidió
+- Decisión de Angel: indexar esa rama y no `main`.
+- Criterio de Claude: usar una copia aparte, porque las otras dos están en ramas propias (`claude/s35-revision` y `codex/s35-local`) y sus reglas piden no cambiarlas.
+
+### 4. Qué pruebas se realizaron
+- El índice quedó en estado `ready`: 1,286 archivos, 47,548 nodos y 51,422 relaciones. Omitió 631 archivos por diseño, como imágenes.
+- El commit local coincidió con el de GitHub al terminar. Una búsqueda de `s35_admin_save_fayuca` encontró resultados en 6 lugares.
+- **No ejecutada:** consulta desde una sesión de Claude o Codex; se probó con la línea de comandos.
+
+### 5. Qué errores o bloqueadores existen
+- Análisis incompleto en 41 archivos y casi nulo en 8 SQL, entre ellos `fayucas-admin-draft.sql`, `fayucas-delivery-draft.sql`, `fayucas-reversal-draft.sql` y `fayucas-transfers-draft.sql`. Leerlos directamente.
+- La rama local `codex/s35-local` (`0f47e2b`) tiene seis commits que no están en `claude/project-thread-qo09xa`: `bbe031c`, `ba77f19`, `54dab74`, `3e23313`, `b8e347f` y `0f47e2b`. Tratan reversiones, reservas y permisos en los borradores SQL. No se ha comparado si la rama actual ya resuelve lo mismo.
+- El error `EPERM` del entorno Linux de Codex sigue igual; este índice solo existe en la PC.
+
+### 6. Cuál es el siguiente paso exacto
+- Comparar esos seis commits con los borradores de la rama actual antes de seguir modificando el SQL.
+- Después, la "Siguiente tarea recomendada" ("Mi Fayuca" y abonos).
+
+**Publicación:** no publicado, no desplegado y no migrado. No se modificó el código de PRIVÉ.
+
 ## Registro de Codex: 29 de diciembre de 2026, después de las 09:25 (herramientas en el entorno Linux de Codex)
 
 Tarea ajena al código de PRIVÉ. Codex la escribió sobre una versión anterior de este archivo; aquí se incorporó solo lo nuevo. Lo que esa copia daba por pendiente (PDF/Excel y migración SQL) ya está hecho en la rama, según los registros de S35. Este entorno es distinto de la PC de Angel.
