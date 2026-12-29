@@ -76,7 +76,9 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Siguiente tarea recomendada
 
-Angel: revisar el plan de lanzamiento y decidir fecha, distribuidor piloto y modalidad. Nadie publica ni migra antes de esa autorización.
+1. Angel: revisar `docs/s35/PLAN-LANZAMIENTO.md` y decidir fecha, distribuidor piloto, modalidad y qué pasos autoriza.
+2. ChatGPT/Codex: con esa autorización por escrito, ejecutar el plan paso a paso desde el commit aprobado `f18b9f1`, y anotar aquí el resultado de cada paso. Sin ella, no publicar ni migrar.
+3. Claude: no ejecuta el lanzamiento, salvo que Angel se lo pida.
 
 ## Protocolo permanente de coordinación Codex ↔ Claude — obligatorio
 
@@ -94,6 +96,7 @@ Este archivo es la fuente de continuidad del proyecto PRIVÉ. Codex y Claude deb
 8. **Producción:** no publicar, migrar Supabase, modificar `main`, cambiar hosting ni actualizar PDF/Excel de producción sin autorización explícita de Ángel. Las pruebas del Site usan datos locales y no validan RLS ni transacciones reales.
 9. **Decisiones del usuario:** no volver a preguntar decisiones ya registradas. Para la corrección de ventas quedan vigentes las reglas documentadas: solo administración anula, motivo obligatorio, sin límite de tiempo, la venta original permanece en historial, las piezas regresan a Fayuca, la consignación reduce $250 por pieza y se bloquea si los abonos superarían la venta corregida.
 10. **Entrega al usuario:** al cerrar una tarea, entregar el enlace del traspaso actualizado y mencionar claramente el commit/URL que debe usar el otro agente. Si el usuario confirma una prueba, registrarla literalmente como aprobación y no dejarla como pendiente.
+11. **Lanzamientos (regla de Angel, 29 de diciembre de 2026):** ChatGPT/Codex ejecuta los lanzamientos; Claude solo si Angel se lo pide. Textual: "chat gpt es el que hara los lanzamientos a menos de que yo te lo pida". Esta regla no autoriza ningún paso: quien ejecute necesita antes la autorización explícita de Angel. Guía: `docs/s35/PLAN-LANZAMIENTO.md`.
 
 ### Instrucción de cierre para Claude
 
@@ -102,6 +105,17 @@ Claude: antes de trabajar, lee todo este archivo y confirma la rama/commit que e
 ### Instrucción de cierre para Codex
 
 Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude/project-thread-qo09xa`, parte de ese estado y no de una copia anterior del Site. Después de cada tarea sincroniza este archivo en la rama de Claude y Library cuando las herramientas lo permitan, registra commits y deployments, y comunica cualquier divergencia antes de continuar.
+
+## Registro: 29 de diciembre de 2026, 11:12 (ChatGPT/Codex ejecuta los lanzamientos)
+
+1. **Qué se hizo:** se agregó la regla 11 al protocolo. El plan de lanzamiento ahora incluye ejecutor, accesos, commit aprobado, archivos exactos, comandos, comprobaciones y reversión, para seguirlo sin el chat.
+2. **Qué falta:** la autorización de Angel y lo indicado en "Bloqueadores actuales".
+3. **Qué se decidió:** ChatGPT/Codex hace los lanzamientos; Claude solo si Angel lo pide. No es una autorización para lanzar.
+4. **Qué pruebas se realizaron:** en una copia local de `main` (`cf56861`) se trajeron los seis archivos desde `f18b9f1`: cambian solo esos seis y no falta ningún recurso enlazado. No se ejecutó ningún comando contra Supabase ni contra `main`.
+5. **Qué errores o bloqueadores existen:** los comandos de Supabase CLI no se ensayaron aquí. No se sabe si Codex tiene acceso a Supabase; el plan indica qué hacer si no lo tiene.
+6. **Siguiente paso exacto:** el de "Siguiente tarea recomendada".
+
+**Rama:** `claude/project-thread-qo09xa` · **Publicación:** no publicado, no desplegado y no migrado.
 
 ## Registro: 29 de diciembre de 2026, 11:09 (unión del traspaso y plan de lanzamiento)
 
