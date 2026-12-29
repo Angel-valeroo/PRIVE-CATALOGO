@@ -764,3 +764,16 @@ La versión publicada en `main` (`8351821`) no corresponde visualmente al Site S
 #### Entrega obligatoria de Claude
 
 Al terminar, actualizar este mismo archivo con los seis apartados obligatorios: qué se hizo, qué falta, qué se decidió, pruebas, bloqueadores y siguiente paso. Incluir archivos, commit y estado de publicación. Hacer commit en `claude/project-thread-qo09xa` y dejar el hash. **No hacer push a `main` ni publicar.** Ángel regresará a Codex para revisar y publicar únicamente después de probar el resultado en el Site/iPhone.
+
+### Corrección importante sobre la versión de pruebas — 29 de diciembre de 2026
+
+La afirmación anterior de que “no quedó guardado el código completo del Site” era incorrecta. Se verificó directamente el Site privado `appgprj_6b33e4c456f88191a8ee25dba6184031`:
+
+- Site: `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site`
+- Tiene una versión guardada, versión 1, commit interno `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5`.
+- El archivo fuente interno contiene 1,968 archivos y ocupa aproximadamente 73 MB.
+- La versión incluye la demo visual S35 que Ángel aprobó: navegación, emojis/imágenes, animaciones, modo claro/oscuro, Mi Fayuca, entregas, cuenta, ventas, abonos e historial.
+- El Site es privado y su política solo permite el acceso a la cuenta de Ángel (`byangelyt3@gmail.com`); Claude no puede abrirlo desde su sesión.
+- El código sí está guardado dentro del almacenamiento interno de Sites, pero **no se exportó a GitHub ni a Library**, que es la razón por la que Claude no puede leerlo.
+
+Claude debe tratar ese Site y las capturas aprobadas como referencia visual exacta. Codex debe recuperar/exportar la fuente del Site antes de la siguiente publicación, o reconstruirla fielmente en la rama usando esa versión como referencia. No volver a afirmar que la versión se perdió: está guardada, pero aislada dentro del Site privado.
