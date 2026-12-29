@@ -138,7 +138,7 @@ CREATE TABLE public.s35_transfers (
  idempotency_key uuid NOT NULL UNIQUE,
  created_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE (batch_id,perfume_id),
- CHECK ((ownership_mode='owned' AND unit_cost_mxn=200 AND length(btrim(payment_reference))>0)
+ CHECK ((ownership_mode='owned' AND unit_cost_mxn=200 AND payment_reference IS NOT NULL AND length(btrim(payment_reference))>0)
  OR (ownership_mode='consignment' AND unit_cost_mxn=0 AND payment_reference IS NULL))
 );
 CREATE INDEX s35_transfers_fayuca_idx ON public.s35_transfers(fayuca_id,created_at DESC);
