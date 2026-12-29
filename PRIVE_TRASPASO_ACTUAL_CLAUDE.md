@@ -1,8 +1,12 @@
-# PRIVÉ — Archivo de traspaso actual para Claude
+# PRIVÉ — Archivo de traspaso actual para Claude y Codex
 
 **Última actualización:** 29 de diciembre de 2026  
 **Proyecto:** Catálogo PRIVÉ / S35 Fayucas  
 **Propósito:** Este archivo es la fuente compacta de continuidad. Debe actualizarse al terminar cada tarea importante.
+
+> **Rama de trabajo actual: `claude/project-thread-qo09xa`.** No trabajar sobre `main` ni sobre `s35-fayucas-integracion-segura`, que quedó como base anterior.
+>
+> **Codex y Claude:** empezar siempre por la copia de este archivo que está en esa rama (`git fetch origin` y luego `git switch claude/project-thread-qo09xa` y `git pull`). Una copia adjunta en un chat o descargada antes puede estar atrasada. Agregar un registro nuevo sin reemplazar los que ya existen.
 
 ## Cómo continuar
 
@@ -20,7 +24,8 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 - El panel visual S35 V6 es una demo independiente; muestra cifras ficticias y no está conectado a Supabase.
 - Repositorio oficial: `Angel-valeroo/PRIVE-CATALOGO`.
-- Rama de trabajo usada para la integración: `s35-fayucas-integracion-segura`.
+- Rama de trabajo actual: `claude/project-thread-qo09xa`.
+- Rama base anterior de la integración (ya no se trabaja en ella): `s35-fayucas-integracion-segura`.
 - Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, primer commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). Subida a GitHub; continuar desde esta rama. No se fusionó con `s35-fayucas-integracion-segura` ni con `main`.
 - `main` sigue siendo la referencia de producción hasta que exista autorización de publicación.
 - Proyecto Supabase oficial: `PRIVE-SISTEMA`, referencia `uqjrotqqquorsagwiara`.
@@ -64,6 +69,40 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 ## Siguiente tarea recomendada
 
 Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
+
+## Registro de Codex: 29 de diciembre de 2026, después de las 09:25 (herramientas en el entorno Linux de Codex)
+
+Tarea ajena al código de PRIVÉ. Codex la escribió sobre una versión anterior de este archivo; aquí se incorporó solo lo nuevo. Lo que esa copia daba por pendiente (PDF/Excel y migración SQL) ya está hecho en la rama, según los registros de S35. Este entorno es distinto de la PC de Angel.
+
+### 1. Qué se hizo
+- **Caveman** para Codex, en alcance global de su entorno: 22 skills, entre ellas `caveman`, `ultracave`, `megacave`, `investigate-first`, `safe-refactor`, `surgical-patch` y `verify-and-stop`.
+- **RTK 1.4.0** en `/home/agent/.local/bin/rtk`.
+- **codebase-memory-mcp 0.13.0** en `/home/agent/.local/bin/codebase-memory-mcp` y su skill en `/home/agent/.agents/skills/codebase-memory/SKILL.md`.
+- Clonó el repositorio y cambió a `claude/project-thread-qo09xa`, commit `856a872`.
+
+### 2. Qué falta
+- Activar en Codex el hook de RTK y la configuración MCP, instrucciones, agentes (Scout, Verify y Auditor) y hooks de codebase-memory.
+- Indexar el proyecto desde ese entorno.
+
+### 3. Qué se decidió
+- La rama que debe indexarse es `claude/project-thread-qo09xa`, no `main`.
+- Caveman solo acorta las respuestas: no cambia reglas comerciales ni autoriza publicaciones.
+- No dar por activos en ese entorno el hook de RTK ni el servidor MCP y los hooks de codebase-memory hasta completar su configuración.
+
+### 4. Qué pruebas se realizaron
+- `rtk gain` confirmó el binario correcto; aún sin datos de ahorro.
+- Verificó la rama, el commit y la presencia de los documentos y pruebas S35.
+- **Falló:** la indexación con codebase-memory.
+
+### 5. Qué errores o bloqueadores existen
+- `/home/agent/.codex`, incluido `config.toml`, es de solo lectura en ese entorno: impide activar las integraciones globales.
+- La indexación falla con `EPERM`: el entorno no permite crear los sockets del daemon, ni con un `CBM_RUNTIME_DIR` privado.
+
+### 6. Cuál es el siguiente paso exacto
+- Herramientas: indexar `claude/project-thread-qo09xa` en un entorno que permita esos sockets. Angel ya lo pidió para su PC; el resultado se registrará aparte.
+- PRIVÉ: sigue vigente la "Siguiente tarea recomendada" ("Mi Fayuca" y abonos).
+
+**Publicación:** no publicado, no desplegado y no migrado. No se modificó el código de PRIVÉ.
 
 ## Registro: 29 de diciembre de 2026, 09:25 (herramientas en la PC de Angel)
 
