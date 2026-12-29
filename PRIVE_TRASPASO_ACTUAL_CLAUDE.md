@@ -777,3 +777,11 @@ La afirmación anterior de que “no quedó guardado el código completo del Sit
 - El código sí está guardado dentro del almacenamiento interno de Sites, pero **no se exportó a GitHub ni a Library**, que es la razón por la que Claude no puede leerlo.
 
 Claude debe tratar ese Site y las capturas aprobadas como referencia visual exacta. Codex debe recuperar/exportar la fuente del Site antes de la siguiente publicación, o reconstruirla fielmente en la rama usando esa versión como referencia. No volver a afirmar que la versión se perdió: está guardada, pero aislada dentro del Site privado.
+
+### Exportación de la versión aprobada del Site — 29 de diciembre de 2026
+
+1. Se clonó el repositorio fuente interno del Site privado, commit `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5`.
+2. Se creó la rama `codex/site-s35-aprobado-source` en `Angel-valeroo/PRIVE-CATALOGO`, sin tocar `main`.
+3. La rama contiene `docs/s35/PRIVE-S35-SITE-APROBADO-SOURCE.tar.gz` con el código fuente estático del Site: HTML, CSS, JavaScript, animaciones y configuración. Commit de exportación: `33bcd13e5c561d925ae0298d75075c7b2a68869d`.
+4. El paquete completo del Site, incluidos recursos gráficos, quedó guardado en Library como `prive-s35-site-aprobado.tar.gz` (68,808,107 bytes). Para recuperar imágenes/recursos completos, Ángel puede adjuntar el paquete de Library en el chat de Claude.
+5. Claude debe continuar desde `codex/site-s35-aprobado-source`, extraer el paquete y comparar la interfaz real con las capturas aprobadas. No publicar esa rama ni modificar `main`.
