@@ -6,3 +6,10 @@
 .s35-destination-field>select:disabled{opacity:.6;cursor:wait}
 .s35-destination-note{margin:12px 0 0;font-size:12px;font-weight:650;opacity:.8}
 @media(max-width:480px){.s35-destination-field{align-items:stretch;flex-direction:column}.s35-destination-field>select{width:100%;min-height:42px}}
+
+.s35-editor-destination{display:flex;flex-direction:column;gap:8px;padding:13px 14px;margin:12px 0;background:var(--card,rgba(140,150,170,.065));border:1px solid rgba(130,145,160,.25);border-radius:14px}
+.s35-editor-destination[hidden]{display:none!important}
+.s35-editor-destination>span{font-weight:700;font-size:13px}
+.s35-editor-destination>select{display:block;max-width:100%;width:100%;font:inherit;min-height:43px;padding:10px 12px;color:inherit;background:var(--surface,#182435);border:1px solid rgba(130,145,160,.45);border-radius:11px}
+.s35-editor-destination>select:focus-visible{outline:3px solid #8ac2f4;outline-offset:2px}
+.s35-editor-destination>small{font-size:11px;line-height:1.5;opacity:.8}
