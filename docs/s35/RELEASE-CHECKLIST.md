@@ -19,6 +19,12 @@
 6. La primera caja de inventario propio (mínimo 30 a $200, pagada por completo), sus traspasos desde almacén y la recepción parcial todavía requieren transacciones específicas.
 7. Es necesario enlazar el pedido mixto a `order_items` sin duplicar ni reescribir pedidos existentes.
 
+## Protección de reversiones logísticas (nueva)
+- `docs/s35/fayucas-delivery-guard-draft.sql` introduce una protección de base de datos que **rechaza** borrar, reducir o cambiar la identidad de una entrega ya acreditada a Fayuca.
+- Es una protección **fail-closed**: también bloqueará el archivado normal del corte mientras esas unidades figuren recibidas. Por ello NO se instala todavía.
+- La tarea siguiente es diseñar y probar la reversión de recepción con saldo físico disponible, compensación en el libro de movimientos y vínculo con ventas previas; el archivado debe conservar el libro sin destruir su respaldo.
+- Este trigger no sustituye la integración automática entre el botón de entrega y el asiento S35.
+
 ## Avance del traslado atómico (borrador, sin ejecutar)
 - `fayucas-delivery-draft.sql`: operación de **consignación** debita físico central, descuenta el apartado vinculado cuando corresponda, registra recibo y acredita stock de Fayuca en la misma transacción. Una entrega parcial mantiene el resto del apartado.
 - Inventario propio mediante pedido **bloqueado explícitamente** hasta implementar y conciliar el cobro, evitando transferencias involuntariamente gratuitas.
@@ -39,6 +45,7 @@
 - [ ] Distribuidor sin Fayuca puede consultar stock central pero no apartarlo.
 - [ ] El stock central distingue físico, reservado y disponible.
 - [ ] Recibir parcialmente y repetir la misma confirmación no duplica unidades (lógica propuesta, no ejecutada).
+- [ ] Implementar reversa administrativa de recepción con historial compensatorio y prueba de agotamiento tras ventas.
 - [ ] Validar la recepción contra entregas archivadas, canceladas y reaperturas, sin bloquear el archivo del corte.
 - [ ] Apartar, entregar, liberar o cancelar sin existencias negativas.
 - [ ] Pedido normal y resurtido/extra se confirman juntos, con origen por partida.
