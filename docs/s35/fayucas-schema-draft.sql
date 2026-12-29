@@ -68,6 +68,7 @@ CREATE TABLE public.s35_receipts (
  fayuca_id uuid NOT NULL REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
  order_item_id uuid REFERENCES public.order_items(id) ON DELETE RESTRICT,
  delivery_item_id uuid REFERENCES public.delivery_items(id) ON DELETE SET NULL,
+ reservation_id uuid REFERENCES public.s35_reservations(id) ON DELETE RESTRICT,
  delivery_source_key text NOT NULL,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
  quantity integer NOT NULL CHECK (quantity > 0),
