@@ -10,9 +10,10 @@
 - Alta/activación de Fayucas, captura de stock central, entregas y archivado S35 ya están conectados en admin. `S35_UI=1 bash tests/s35-migration-local.sh` prueba también esas pantallas en Chromium.
 - Recepción y reversión son funciones internas: toda entrega de Fayuca pasa por `s35_admin_set_delivery_units`.
 - Pantalla del distribuidor "Mi Fayuca", abonos y devolución de piezas no vendidas: hechas y probadas en local.
-- Revisión de los seis commits de `codex/s35-local`: su contenido está integrado y sus casos cubiertos en `tests/s35-db/03-pruebas.sql`, salvo recepción y reversión simultáneas (pendiente).
+- Revisión de los seis commits de `codex/s35-local`: su contenido está integrado y sus casos cubiertos en `tests/s35-db/03-pruebas.sql`.
 - Propuesta de Codex, no implementada: al eliminar una partida con historial de recepciones, mostrar «No puedes eliminar esta partida porque tiene un historial de recepciones en Fayuca. Solicita revisión al administrador; el historial debe conservarse.»
-- Falta: corregir una venta errónea, conciliar devoluciones de inventario propio, enlace del panel en el menú y ensayo en un Supabase de pruebas.
+- Falta: corregir una venta errónea, conciliar devoluciones de inventario propio, enlace del panel en el menú.
+- `tests/s35-supabase-local.cjs`: ensayo completo en PostgreSQL 17 de Supabase, GoTrue, PostgREST y Edge Functions locales, incluida recepción y reversión simultáneas. Sin proyecto en la nube, por decisión de Angel. Antes de producción, comparar permisos, políticas y Edge Functions de `PRIVE-SISTEMA`.
 
 ## Pruebas internas en ChatGPT (sin Netlify)
 - Las revisiones visuales e interacciones de prototipo se realizan dentro de ChatGPT; no utilizamos Netlify como entorno de pruebas.

@@ -18,7 +18,7 @@ declare ok boolean:=false; begin
 grant execute on all functions in schema prueba to authenticated,anon;
 
 insert into prueba.ids select k,gen_random_uuid() from unnest(array['admin','a','b','sin','perf1','perf2','perf3','corte','own']) k;
-insert into auth.users select v from prueba.ids where k in ('admin','a','b','sin','own');
+insert into auth.users(id) select v from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.profiles(id,full_name,alias,role,status) select v,k,upper(k),case k when 'admin' then 'admin' else 'distributor' end::public.user_role,'active' from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.perfumes(id,name,category) select v,k,case k when 'perf3' then 'Unisex' else 'Caballero' end from prueba.ids where k like 'perf%';
 insert into public.perfume_keys(perfume_id,code) values(prueba.id('perf1'),'CP1'),(prueba.id('perf2'),'CP2'),(prueba.id('perf3'),'UP3');

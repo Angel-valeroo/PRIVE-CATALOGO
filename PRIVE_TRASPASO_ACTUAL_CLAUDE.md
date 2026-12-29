@@ -8,6 +8,10 @@
 >
 > **Codex y Claude:** empezar siempre por la copia de este archivo que está en esa rama (`git fetch origin` y luego `git switch claude/project-thread-qo09xa` y `git pull`). Una copia adjunta en un chat o descargada antes puede estar atrasada. Agregar un registro nuevo sin reemplazar los que ya existen.
 
+> **Dónde se hacen las pruebas manuales: en el sitio privado de ChatGPT (S33).** Decisión de Angel, 29 de diciembre: no se usa Netlify ni un Supabase de pruebas en la nube.
+> Ruta de distribuidor: `https://prive-s33-editorial-valero.selectmeringue8.chatgpt.site/inventario/?vista=distribuidor&cuenta=s33-demo-user` (requiere la sesión de ChatGPT autorizada).
+> S33 usa una cuenta de demostración y su código no está en GitHub. Las pruebas de base de datos, permisos y reportes se hacen en local. El sistema real sigue usando Supabase `PRIVE-SISTEMA`.
+
 ## Cómo continuar
 
 1. Leer este archivo completo antes de modificar código.
@@ -61,15 +65,48 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Bloqueadores actuales
 
-1. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización de Angel.
-2. Faltan pruebas con sesiones reales de admin y dos distribuidores, y en Safari de iPhone. Angel aprobó en iPhone las vistas del Site S33, que no son las pantallas de esta rama (ver el registro más reciente).
-3. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
-4. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
-5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
+1. S33 no contiene el código de esta rama. Falta que Codex lleve ahí las pantallas actuales ("Mi Fayuca" y panel de Fayucas) con datos de demostración, y que suba el código de S33 a una rama aparte de GitHub.
+2. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
+3. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
+4. Antes de producción: autorización de Angel, respaldo, y comparar en `PRIVE-SISTEMA` permisos, políticas y Edge Functions desplegadas con lo ensayado en local.
+5. Confirmar hosting, dominio y rollback antes de producción.
 
 ## Siguiente tarea recomendada
 
-Pedir a Angel autorización para crear un proyecto Supabase de pruebas, aparte de producción, y ensayar ahí la migración, la reversión y el flujo completo con sesiones reales y datos sintéticos.
+Codex: sincronizar S33 con las pantallas de `claude/project-thread-qo09xa`, con datos de demostración, y subir el código de S33 a una rama aparte. Angel: repetir ahí la prueba en iPhone de "Mi Fayuca" y del panel. No crear un Supabase de pruebas ni usar Netlify.
+
+## Registro: 29 de diciembre de 2026, 10:31 (validación en un Supabase local)
+
+### 1. Qué se hizo
+- Se montó en local, en contenedores desechables, el PostgreSQL 17.6 de Supabase con su servicio de sesiones (GoTrue), su API (PostgREST) y las Edge Functions reales en Deno. No se creó nada en la nube ni se usó `PRIVE-SISTEMA`.
+- Nueva prueba `tests/s35-supabase-local.cjs` con todo ese recorrido. Las instrucciones están al inicio del archivo.
+- Se dejó al principio de este documento dónde se hacen las pruebas manuales.
+- No hubo cambios en pantallas, funciones SQL ni migración: no aparecieron defectos en S35.
+
+### 2. Qué falta
+- Lo indicado en "Bloqueadores actuales".
+
+### 3. Qué se decidió
+- Angel eligió "No crear" el Supabase de pruebas, y aclaró que las pruebas se hacen en el sitio de ChatGPT, sin Supabase de pruebas ni Netlify.
+- Se entendió como el lugar de las pruebas, no como dejar Supabase en el sistema real.
+
+### 4. Qué pruebas se realizaron
+- `tests/s35-supabase-local.cjs`: aprobada, 143 comprobaciones. De ellas, 108 son la batería SQL, ahora en PostgreSQL 17 y con un usuario sin superpoderes, como en Supabase.
+- **Permisos:** administrador, tres distribuidores con Fayuca, uno sin Fayuca, una cuenta inactiva y sin sesión, con inicio de sesión real. Nadie ve ni opera la Fayuca de otro; nadie escribe directo en las 13 tablas; sesión falsa o vencida, rechazada.
+- **Transacciones simultáneas:** 24 ventas con 16 piezas, abonos por encima del adeudo, apartados de dos distribuidores, venta contra devolución, y entrega contra regreso a pendientes. Sin bloqueos, sin duplicados y con inventario conciliado.
+- **Reportes:** PDF y Excel de pedido, proveedor y etiquetado. El pedido lo descargan solo su dueño y administración; proveedor y etiquetado, solo administración y sin destinos de Fayuca.
+- **Pantallas:** venta en "Mi Fayuca"; abono y devolución en el panel, con sesión real en Chromium.
+- También aprobadas: `tests/s35-migration-local.sh` (111 comprobaciones y pantallas) y los 17 `tests/*.mjs`.
+
+### 5. Qué errores o bloqueadores existen
+- **No se puede demostrar sin un Supabase en la nube:** que los permisos, políticas y versión de producción coincidan con la copia local; qué código tienen hoy las Edge Functions desplegadas; velocidad y límites con datos y red reales; y respaldo y restauración.
+- La base local es una reproducción mínima. Se supuso la política de lectura de `order_cycles`, que no está en el repositorio, y se simuló la función del catálogo de administración.
+- Las pantallas de esta rama siguen sin probarse en Safari de iPhone.
+
+### 6. Cuál es el siguiente paso exacto
+- El de "Siguiente tarea recomendada".
+
+**Publicación:** no publicado, no desplegado y no migrado.
 
 ## Registro: 29 de diciembre de 2026, 10:20 (pruebas manuales de Angel y alcance del Site S33)
 
@@ -359,6 +396,18 @@ Criterios técnicos que tomó Claude y que Angel puede cambiar:
 ## Historial: contenido reemplazado el 29 de diciembre de 2026
 
 Se conserva como referencia; lo vigente está en las secciones de arriba.
+
+### Bloqueadores antes de la validación en Supabase local
+
+1. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización de Angel.
+2. Faltan pruebas con sesiones reales de admin y dos distribuidores, y en Safari de iPhone. Angel aprobó en iPhone las vistas del Site S33, que no son las pantallas de esta rama (ver el registro más reciente).
+3. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
+4. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
+5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
+
+### Siguiente tarea antes de la validación en Supabase local (descartada por Angel)
+
+Pedir a Angel autorización para crear un proyecto Supabase de pruebas, aparte de producción, y ensayar ahí la migración, la reversión y el flujo completo con sesiones reales y datos sintéticos.
 
 ### Bloqueadores al cierre de las 09:35
 
