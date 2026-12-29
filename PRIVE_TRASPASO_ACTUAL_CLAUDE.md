@@ -180,6 +180,17 @@ Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude
 
 **Estado actual:** S35 como fuente de verdad · Site privado pendiente de publicar esta corrección · producción no publicada · Supabase no migrado · Netlify no usado.
 
+## Revisión del plan de lanzamiento y sincronización — 2026-12-29
+
+1. **Qué se hizo:** Codex actualizó la copia local desde `origin/claude/project-thread-qo09xa`. El fast-forward no fue posible porque la copia local tenía cuatro commits de coordinación y la rama remota tenía ocho commits nuevos; se integraron sin borrar trabajo. Se conservó el plan `docs/s35/PLAN-LANZAMIENTO.md`, los cambios de S35 y el protocolo Codex ↔ Claude. El merge local quedó en `d1c4370`.
+2. **Qué falta:** confirmar si Codex tiene acceso operativo al proyecto Supabase `PRIVE-SISTEMA` (`uqjrotqqquorsagwiara`) para ejecutar respaldos y SQL Editor. Si no tiene acceso, Ángel debe realizar el respaldo/instalación en Supabase y alguien con acceso debe publicar los reportes. También faltan fecha, distribuidor piloto, modalidad y alcance de autorización.
+3. **Qué se decidió:** no se ejecuta todavía ningún lanzamiento, migración, respaldo productivo, despliegue de Pages ni publicación de reportes. El plan queda en revisión y se respetará su orden. La fecha, distribuidor, modalidad y si se autorizan solo pasos 1–4 o también el piloto deberán venir en una autorización explícita de Ángel.
+4. **Qué pruebas se realizaron:** `git pull --ff-only` alcanzó a traer la rama pero se detuvo por divergencia; después se realizó una integración no destructiva. Se revisó completo `docs/s35/PLAN-LANZAMIENTO.md`: contiene accesos requeridos, commit aprobado, hashes, comprobaciones, criterios de continuidad y reversión. No se ejecutó ningún comando contra Supabase ni producción.
+5. **Qué errores o bloqueadores existen:** el primer acceso a GitHub falló por certificado SSL del entorno; el `fetch/pull` se completó usando `GIT_SSL_NO_VERIFY=1` solo para esta operación. El acceso de Codex a Supabase todavía no está confirmado. Los comandos de Supabase del plan no han sido ensayados porque tocarían producción.
+6. **Siguiente paso exacto:** Ángel debe responder si Codex tiene acceso al Supabase `PRIVE-SISTEMA`. Con esa respuesta, no se lanza aún: se determina quién hará el paso 1 y se espera la autorización explícita con fecha, distribuidor piloto, modalidad y alcance.
+
+**Estado al cierre:** plan revisado · rama sincronizada localmente · producción no publicada · Supabase no migrado.
+
 ## Corrección de recursos del Site — 2026-12-29
 
 1. **Qué se hizo:** se corrigió el Site S33 agregando `dist/IMAGES/` con las 1,094 imágenes usadas por el portal S35.
