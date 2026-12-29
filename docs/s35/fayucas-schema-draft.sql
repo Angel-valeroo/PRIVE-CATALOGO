@@ -65,13 +65,14 @@ CREATE TABLE public.s35_receipts (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  fayuca_id uuid NOT NULL REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
  order_item_id uuid REFERENCES public.order_items(id) ON DELETE RESTRICT,
- delivery_item_id uuid REFERENCES public.delivery_items(id) ON DELETE RESTRICT,
+ delivery_item_id uuid REFERENCES public.delivery_items(id) ON DELETE SET NULL,
+ delivery_source_key text NOT NULL,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
  quantity integer NOT NULL CHECK (quantity > 0),
  actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  idempotency_key uuid NOT NULL UNIQUE,
  created_at timestamptz NOT NULL DEFAULT now(),
- CONSTRAINT s35_receipt_source_unique UNIQUE (delivery_item_id, fayuca_id)
+ CONSTRAINT s35_receipt_source_unique UNIQUE (delivery_source_key, fayuca_id)
 );
 
 CREATE TABLE public.s35_sales (
@@ -95,6 +96,8 @@ CREATE TABLE public.s35_payments (
  created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Cada entrega S35 es un asiento definitivo. Su clave permanece aunque
+-- el módulo de entregas archive y borre sus registros logísticos.
 CREATE INDEX s35_inventory_fayuca_idx ON public.s35_inventory(fayuca_id);
 CREATE INDEX s35_movements_fayuca_created_idx ON public.s35_movements(fayuca_id, created_at DESC);
 CREATE INDEX s35_reservations_status_idx ON public.s35_reservations(status, fayuca_id);
