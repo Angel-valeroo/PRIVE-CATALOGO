@@ -429,3 +429,14 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 6. **Siguiente paso exacto:** abrir en Safari: `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site`. Probar directamente: `/fayucas/?vista=admin`, `/fayucas/?vista=distribuidor&cuenta=s33-demo-user` y `/inventario/?vista=distribuidor&cuenta=s33-demo-user`. Revisar: Mi Fayuca, registrar venta, historial, anulación con motivo, abonos, entregas, apartados, Mi cuenta y modo oscuro.
 
 **Site S35:** `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` · **Proyecto:** `appgprj_6b33e4c456f88191a8ee25dba6184031` · **Commit del Site:** `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5` · **Deploy:** exitoso (`appgdep_6b33e5aa3ca48191ad03ee3f5c637fde`) · **Producción:** no publicada.
+
+## Validación final de Ángel en el Site S35 — 2026-12-29
+
+1. **Qué se hizo:** Ángel abrió y probó el nuevo Site privado S35 desde Safari/iPhone después de su publicación.
+2. **Qué falta:** sincronizar el catálogo de demostración si se desea que muestre perfumes agregados después de crear el Site. Antes de producción también faltan actualizar PDF/Excel para separar Fayuca y ejecutar la validación real de Supabase/RLS.
+3. **Qué se decidió:** Ángel confirmó que la versión S35 nueva está bien y queda aprobada para continuar. El catálogo que no muestra altas recientes es solo una copia demo estática; no es un error de la interfaz ni del código. Producción, `main`, Supabase y Netlify siguen sin cambios.
+4. **Qué pruebas se realizaron:** prueba manual aprobada por Ángel en iPhone/Safari sobre el Site S35 nuevo, incluyendo las pantallas y navegación entregadas para la revisión.
+5. **Qué errores o bloqueadores existen:** ninguno reportado en la prueba manual. La demo no refleja automáticamente altas nuevas de Supabase porque no está conectada en vivo.
+6. **Siguiente paso exacto:** continuar desde S35 con la sincronización del catálogo demo solo cuando sea necesaria, después actualizar reportes PDF/Excel y preparar la revisión final previa a producción.
+
+**Confirmación del usuario:** “Al parecer todo bien” · **Site S35 aprobado manualmente en iPhone:** sí.
