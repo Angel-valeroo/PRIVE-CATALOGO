@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="prive-build" content="S35-readonly-preview">
+<title>PRIVÉ · Fayucas S35 (lectura segura)</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--surface:#fff;--surface2:#ecf2f9;--ink:#10233c;--muted:#60748e;--edge:#dce6f1;--accent:#1c5c99;--green:#16785c;--amber:#9f641b;--shadow:0 12px 35px #152f4f14}
+body.dark{color-scheme:dark;--bg:#071321;--surface:#122237;--surface2:#1a3049;--ink:#edf4ff;--muted:#adc0d4;--edge:#29435d;--accent:#81bcf9;--green:#73dfb0;--amber:#f5c17c;--shadow:0 15px 35px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--edge);border-radius:13px;background:var(--surface);padding:10px 14px;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.shell{max-width:1080px;margin:auto;padding:18px 16px 80px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:600 29px Georgia,serif;letter-spacing:.16em}.over{font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:800}.hero{background:var(--surface);border:1px solid var(--edge);border-radius:23px;padding:23px;margin-top:18px;box-shadow:var(--shadow)}h1{font:600 clamp(25px,4vw,36px) Georgia,serif;margin:0 0 8px}h2{font-size:19px;margin:25px 0 10px}p{color:var(--muted)}.status{background:var(--surface2);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:14px 0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.kpi,.shop{background:var(--surface);border:1px solid var(--edge);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.kpi b{font-size:clamp(21px,3vw,29px);display:block}.kpi small,.small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.toolbar input{flex:1;min-width:170px;border:1px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);padding:11px}.shop h3{margin:0}.kind{font-size:12px;color:var(--accent)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:var(--surface2);border-radius:12px;padding:10px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}.disabled{opacity:.7;cursor:not-allowed}.empty{border:1px dashed var(--edge);border-radius:15px;padding:24px;color:var(--muted)}.controls{display:flex;gap:8px;align-items:center}.danger{color:#b04b50}a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:680px){.shell{padding:14px 12px 80px}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hero{padding:19px}}
+</style></head>
+<body><main class="shell"><header class="top"><div><div class="brand">PRIVÉ</div><div class="over">PANEL DE FAYUCAS · S35 · LECTURA</div></div><div class="controls"><button id="reload" type="button">Actualizar</button><button id="theme" type="button" aria-label="Cambiar tema">🌙</button></div></header>
+<div class="status" id="status" role="status" aria-live="polite">Verificando sesión de administración…</div>
+<section id="dashboard" hidden>
+<div class="hero"><small class="over">ADMINISTRACIÓN · PUNTOS DE VENTA</small><h1>Todas tus Fayucas,<br>en un solo lugar.</h1><p>Inventarios, ventas y adeudos calculados exclusivamente desde Supabase, sin cifras de demostración.</p></div>
+<section class="kpis" aria-label="Resumen">
+<article class="kpi"><small>🏪 Fayucas activas</small><b id="active">0</b></article>
+<article class="kpi"><small>💰 Por cobrar</small><b id="debt">$0</b></article>
+<article class="kpi"><small>📦 En Fayucas</small><b id="stock">0</b></article>
+<article class="kpi"><small>📈 Vendidos esta semana</small><b id="sales">0</b></article>
+</section><h2>Mis puntos de venta</h2><div class="toolbar"><input id="search" type="search" placeholder="Buscar Fayuca o distribuidor"><button type="button" data-filter="all">Todas</button><button type="button" data-filter="debt">Con adeudo</button><button type="button" data-filter="reorder">Por resurtir</button></div>
+<section id="shops" class="grid" aria-live="polite"></section>
+<p class="small">Vista de solo lectura: los accesos de escritura se habilitarán después de superar las pruebas de integridad y permisos. No incorpora datos ficticios.</p>
+</section>
+<p class="small"><a href="/admin/">Volver a administración</a></p>
+</main><script>
+(() => {'use strict';
+const URL='https://uqjrotqqquorsagwiara.supabase.co';
+const KEY='sb_publishable_KV6_5XskGXe8mCg-6vfkiA_vNMKDZNP';
+const SESSION_KEY='prive-portal-session-v1';
+const el=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(n);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+let shops=[],filter='all',ready=false;
+const msg=(t,error=false)=>{el('status').textContent=t;el('status').classList.toggle('danger',error)};
+function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}}
+async function get(path,token){
+ const r=await fetch(URL+path,{headers:{apikey:KEY,Authorization:'Bearer '+token}});
+ if(!r.ok){let body={};try{body=await r.json()}catch{};throw new Error(body.message||('Error '+r.status))}
+ return r.json();
+}
+function render(){
+ const q=el('search').value.trim().toLocaleLowerCase('es-MX');
+ const list=shops.filter(s=>(s.display_name+' '+s.owner).toLocaleLowerCase('es-MX').includes(q)
+ && (filter==='all'||(filter==='debt'?s.debt>0:s.capacity>0&&s.stock<s.capacity)));
+ el('shops').innerHTML=list.length?list.map(s=>`<article class="shop"><h3>${esc(s.display_name)}</h3><div class="small">${esc(s.owner)}</div><div class="kind">${s.ownership_mode==='owned'?'Inventario propio':'Consignación'} · ${s.enabled?'Activa':'Inactiva'}</div><div class="stats"><div class="stat"><b>${s.stock}${s.capacity?'/'+s.capacity:''}</b><small>Existencias</small></div><div class="stat"><b>${s.sold}</b><small>Ventas semana</small></div><div class="stat"><b>${fmt(s.debt)}</b><small>Adeudo</small></div></div></article>`).join(''):'<div class="empty">No hay Fayucas que coincidan con estos filtros.</div>';
+}
+async function load(){
+ ready=false;el('dashboard').hidden=true;el('reload').disabled=true;msg('Verificando sesión de administración…');
+ try{
+ const s=session();if(!s?.access_token)throw Error('Inicia sesión desde el panel administrativo.');
+ const token=s.access_token;
+ const user=await get('/auth/v1/user',token);
+ const profile=await get('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,role,status',token);
+ if(profile.length!==1||profile[0].role!=='admin'||profile[0].status!=='active')throw Error('Acceso exclusivo para administración activa.');
+ const [fayucas,inventory,sales,payments,profiles]=await Promise.all([
+ get('/rest/v1/s35_fayucas?select=id,distributor_id,display_name,ownership_mode,enabled,capacity',token),
+ get('/rest/v1/s35_inventory?select=fayuca_id,on_hand',token),
+ get('/rest/v1/s35_sales?select=fayuca_id,quantity,unit_cost_mxn,created_at',token),
+ get('/rest/v1/s35_payments?select=fayuca_id,amount_mxn',token),
+ get('/rest/v1/profiles?select=id,full_name,alias',token)
+ ]);
+ const names=new Map(profiles.map(p=>[p.id,p.alias||p.full_name||'Distribuidor']));
+ const week=Date.now()-7*86400000;
+ const all=fayucas.map(f=>{
+ const fs=sales.filter(v=>v.fayuca_id===f.id);
+ const stock=inventory.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+v.on_hand,0);
+ const debt=f.ownership_mode==='consignment'?Math.max(0,fs.reduce((a,v)=>a+v.quantity*Number(v.unit_cost_mxn),0)-payments.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+Number(v.amount_mxn),0)):0;
+ return {...f,owner:names.get(f.distributor_id)||'Distribuidor',stock,debt,sold:fs.filter(v=>new Date(v.created_at).getTime()>=week).reduce((a,v)=>a+v.quantity,0)};
+ });
+ shops=all;
+ el('active').textContent=all.filter(v=>v.enabled).length;
+ el('debt').textContent=fmt(all.reduce((a,v)=>a+v.debt,0));
+ el('stock').textContent=all.reduce((a,v)=>a+v.stock,0);
+ el('sales').textContent=all.reduce((a,v)=>a+v.sold,0);
+ ready=true;el('dashboard').hidden=false;msg('Datos reales actualizados · modo lectura · no modifica inventarios ni pedidos.');
+ render();
+ }catch(error){msg('Panel no disponible: '+error.message+' No se muestran datos de demostración.',true)}
+ finally{el('reload').disabled=false}
+}
+el('reload').addEventListener('click',load);
+el('search').addEventListener('input',render);
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));
+el('theme').addEventListener('click',()=>{let dark=document.body.classList.toggle('dark');el('theme').textContent=dark?'☀️':'🌙'});
+load();
+})();
+</script></body></html>
