@@ -19,8 +19,14 @@
 6. La primera caja de inventario propio (mínimo 30 a $200, pagada por completo), sus traspasos desde almacén y la recepción parcial todavía requieren transacciones específicas.
 7. Es necesario enlazar el pedido mixto a `order_items` sin duplicar ni reescribir pedidos existentes.
 
+## Avance del traslado atómico (borrador, sin ejecutar)
+- `fayucas-delivery-draft.sql`: operación de **consignación** debita físico central, descuenta el apartado vinculado cuando corresponda, registra recibo y acredita stock de Fayuca en la misma transacción. Una entrega parcial mantiene el resto del apartado.
+- Inventario propio mediante pedido **bloqueado explícitamente** hasta implementar y conciliar el cobro, evitando transferencias involuntariamente gratuitas.
+- La validación exige un pedido confirmado, partida etiquetada para esa Fayuca, entrega logística de perfume, usuario dueño coincidente y control de cantidad por clave logística.
+- **No probado:** falta enlazar directamente esta operación con el flujo de marcar entregado; no se debe usar el método anterior en paralelo. Falta compatibilidad con desmarcado de entrega, cancelación, reapertura y archivado del corte.
+
 ## Bloqueadores detectados en la revisión
-- FALTA un mecanismo atómico para convertir un apartado en entrega y recepción, descontando físico central. Los borradores de recepción y transferencias no se deben activar juntos hasta resolver ese recorrido de extremo a extremo.
+- Ya existe un **borrador de traslado atómico para consignación**, pero falta ejecutarlo en clon y conectarlo al evento de entrega real con pruebas de reversión. No usarlo en producción.
 - El módulo logístico oficial permite revertir entregas y borrar registros al archivar cortes; debemos evitar que ello deshaga sin reconciliación un inventario ya recibido.
 - El pago de inventario propio se acredita por referencia administrativa; falta conciliación de pagos y verificación externa.
 - Las existencias centrales reales aún requieren captura/conciliación inicial. Nunca importarlas desde el HTML de demostración.
