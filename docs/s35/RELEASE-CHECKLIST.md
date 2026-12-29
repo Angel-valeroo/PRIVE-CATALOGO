@@ -4,10 +4,12 @@
 
 ## Actualización 2026-12-29: reportes y migración ensayada (prevalece sobre notas anteriores)
 - PDF y Excel individuales ya clasifican por destino en esta rama; ver `REPORTS-CONTRACT.md`. No desplegados.
-- `PRIVE-S35-MIGRACION-REVISADA.sql` reúne los 12 borradores en una transacción; `PRIVE-S35-ROLLBACK.sql` la revierte y se niega si ya hay registros. Ninguno se ejecutó en Supabase.
+- `PRIVE-S35-MIGRACION-REVISADA.sql` reúne los borradores en una transacción; `PRIVE-S35-ROLLBACK.sql` la revierte y se niega si ya hay registros. Ninguno se ejecutó en Supabase.
 - `bash tests/s35-migration-local.sh` ensaya ambos en un PostgreSQL 16 local desechable (producción usa 17), con roles, RLS y las funciones actuales de pedidos y entregas.
 - Defectos corregidos en los borradores: una recepción revertida impedía volver a recibir; el dueño no podía leer sus reversiones; en un pedido reabierto se podía cambiar el destino, el aroma o bajar la cantidad de unidades ya recibidas.
-- Falta: alta/activación de Fayucas y captura de stock central (no existe RPC), unir "marcar entregado" con la recepción S35, y usar el archivado S35 en admin: el actual se bloquea si el corte tiene unidades acreditadas a una Fayuca.
+- Alta/activación de Fayucas, captura de stock central, entregas y archivado S35 ya están conectados en admin. `S35_UI=1 bash tests/s35-migration-local.sh` prueba también esas pantallas en Chromium.
+- Recepción y reversión son funciones internas: toda entrega de Fayuca pasa por `s35_admin_set_delivery_units`.
+- Falta: pantalla del distribuidor, abonos en admin y devolución de piezas no vendidas.
 
 ## Pruebas internas en ChatGPT (sin Netlify)
 - Las revisiones visuales e interacciones de prototipo se realizan dentro de ChatGPT; no utilizamos Netlify como entorno de pruebas.

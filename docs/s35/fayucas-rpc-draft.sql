@@ -54,7 +54,6 @@ DECLARE
  v_user uuid:=auth.uid();
  v_role text;
  v_mode text;
- v_enabled boolean;
  v_payment uuid;
  v_debt numeric;
 BEGIN
@@ -63,10 +62,11 @@ BEGIN
  END IF;
  SELECT role::text INTO v_role FROM public.profiles WHERE id=v_user AND status='active';
  IF v_role IS DISTINCT FROM 'admin' THEN RAISE EXCEPTION 'Solo administración registra abonos'; END IF;
- SELECT ownership_mode, enabled INTO v_mode, v_enabled
+ SELECT ownership_mode INTO v_mode
  FROM public.s35_fayucas WHERE id=p_fayuca_id FOR UPDATE;
- IF NOT FOUND OR NOT v_enabled OR v_mode <> 'consignment' THEN
-  RAISE EXCEPTION 'Fayuca sin consignación activa';
+ -- Una Fayuca suspendida deja de operar, pero su adeudo se puede seguir cobrando.
+ IF NOT FOUND OR v_mode <> 'consignment' THEN
+  RAISE EXCEPTION 'Fayuca sin consignación';
  END IF;
  SELECT id INTO v_payment FROM public.s35_payments WHERE idempotency_key=p_request_id;
  IF FOUND THEN

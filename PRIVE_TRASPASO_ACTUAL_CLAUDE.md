@@ -21,7 +21,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - El panel visual S35 V6 es una demo independiente; muestra cifras ficticias y no está conectado a Supabase.
 - Repositorio oficial: `Angel-valeroo/PRIVE-CATALOGO`.
 - Rama de trabajo usada para la integración: `s35-fayucas-integracion-segura`.
-- Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). Subida a GitHub; continuar desde esta rama. No se fusionó con `s35-fayucas-integracion-segura` ni con `main`.
+- Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, primer commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). Subida a GitHub; continuar desde esta rama. No se fusionó con `s35-fayucas-integracion-segura` ni con `main`.
 - `main` sigue siendo la referencia de producción hasta que exista autorización de publicación.
 - Proyecto Supabase oficial: `PRIVE-SISTEMA`, referencia `uqjrotqqquorsagwiara`.
 - En Supabase no existen todavía tablas ni RPC de S35; por tanto, S35 aún no está operativo en producción.
@@ -38,6 +38,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - Las comprobaciones de sintaxis de `portal/portal.js` y `admin/admin.js` pasaron después de los cambios.
 - La interfaz mantiene compatibilidad: si las RPC/tablas S35 aún no existen, captura el error y continúa mostrando el pedido normal.
 - PDF y Excel individuales clasifican los renglones: Pedido habitual, Fayuca · Resurtido y Fayuca · Stock extra (no desplegado).
+- Alta de Fayucas, captura de stock central y entregas conectadas al inventario, con sus pantallas de administración (no desplegado).
 - Migración S35 reunida en un solo archivo, con reversión, ensayada en una base local desechable (no ejecutada en Supabase).
 
 ## Reglas comerciales que no deben cambiarse
@@ -54,15 +55,57 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Bloqueadores actuales
 
-1. Faltan funciones para dar de alta y activar Fayucas y para capturar el stock central. Sin ellas, la migración deja S35 instalado pero vacío y sin forma de operarlo desde la interfaz.
-2. Falta unir "marcar entregado" en admin con la recepción S35 y usar el archivado S35. El archivado actual se bloquea si el corte tiene unidades acreditadas a una Fayuca.
+1. El distribuidor aún no tiene pantalla para ver su Fayuca, apartar stock ni registrar ventas; administración tampoco tiene pantalla para abonos. Las funciones SQL ya existen en los borradores.
+2. No existe función para devolver a central piezas no vendidas de un corte ya archivado, ni para conciliar el pago al regresar una entrega de inventario propio.
 3. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
 4. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
 5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
 
 ## Siguiente tarea recomendada
 
-Preparar en los borradores las funciones de administración para alta/activación de Fayucas y captura de stock central, con pruebas en `tests/s35-db/`. Después, conectar "marcar entregado" con la recepción S35. El ensayo en un Supabase de pruebas espera autorización.
+Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
+
+## Registro: 29 de diciembre de 2026, 09:20 (hora del centro de México)
+
+### 1. Qué se hizo
+- **Alta de Fayucas:** `s35_admin_save_fayuca` y formulario en `admin/fayucas-s35.html` para crear, editar, activar o suspender.
+- **Stock central:** `s35_admin_record_central_stock` y formulario para registrar entradas o un conteo físico, con bitácora en `s35_central_entries`.
+- **Entregas:** `s35_admin_set_delivery_units` marca la entrega y mueve el inventario en una sola operación. Regresar a pendientes devuelve las piezas a central y restaura los apartados. `admin/admin.js` la usa, identifica los renglones de Fayuca y archiva con la función S35.
+- Borradores nuevos: `docs/s35/fayucas-admin-draft.sql` y `docs/s35/fayucas-delivery-sync-draft.sql`. Se regeneró `PRIVE-S35-MIGRACION-REVISADA.sql` y se actualizó `PRIVE-S35-ROLLBACK.sql`.
+- Las funciones de recepción y reversión quedaron internas: solo se usan a través de las entregas.
+
+### 2. Qué falta
+- Pantalla del distribuidor (existencias, apartar, vender) y registro de abonos en administración.
+- Devolución de piezas no vendidas y conciliación de pagos de inventario propio.
+- Enlace al panel de Fayucas desde el menú de administración; hoy se abre en `/admin/fayucas-s35.html`.
+- Ensayo en un Supabase de pruebas, iPhone Safari, respaldo, hosting y autorización.
+
+### 3. Qué se decidió
+Decisión de Angel:
+- Avanzar con las tres partes (alta, stock central y entregas) en la rama de trabajo, con pruebas locales, sin publicar ni migrar.
+
+Criterios técnicos que tomó Claude y que Angel puede cambiar:
+- Sin stock central suficiente, una entrega de Fayuca no se puede marcar; primero hay que capturar la entrada.
+- La modalidad no cambia una vez que la Fayuca tiene movimientos.
+- Una Fayuca suspendida no vende ni recibe, pero sí puede abonar su adeudo.
+- La entrega de inventario propio exige la referencia del pago a $200 por pieza y respeta la primera caja de 30.
+- Pedidos habituales y muestras no mueven el stock central.
+
+### 4. Qué pruebas se realizaron
+- `bash tests/s35-migration-local.sh`: pasaron 89 comprobaciones en PostgreSQL 16 local y desechable.
+- `S35_UI=1 bash tests/s35-migration-local.sh`: pasaron además los cuatro recorridos en Chromium con tamaño de teléfono, contra la base local: alta y stock; entregar, regresar y falta de stock; inventario propio y archivado; y entregas sin S35 instalado, como producción hoy.
+- Todas las pruebas `tests/*.mjs` y la simulación de 12 reglas: pasaron.
+- **No ejecutadas:** Supabase real, PostgreSQL 17, sesiones reales e iPhone Safari.
+
+### 5. Qué errores o bloqueadores existen
+- Ninguno impide la siguiente tarea. Ver "Bloqueadores actuales" para lo que falta antes de producción.
+- Al instalar S35, una pantalla de administración abierta con la versión anterior no podrá marcar entregas de Fayuca: mostrará un aviso para recargar.
+
+### 6. Cuál es el siguiente paso exacto
+1. Partir de la rama `claude/project-thread-qo09xa`.
+2. Agregar en `portal/` la pantalla "Mi Fayuca" con `s35_inventory`, `s35_reserve_central`, `s35_release_central_reservation` y `s35_register_sale`; y en `admin/fayucas-s35.html` los abonos con `s35_register_payment`. Ampliar `tests/s35-admin-ui.cjs`.
+
+**Publicación:** no publicado, no desplegado y no migrado.
 
 ## Registro: 29 de diciembre de 2026, 09:15 (hora del centro de México)
 
@@ -117,6 +160,18 @@ Criterios técnicos que tomó Claude y que Angel puede cambiar:
 ## Historial: contenido reemplazado el 29 de diciembre de 2026
 
 Se conserva como referencia; lo vigente está en las secciones de arriba.
+
+### Bloqueadores al cierre de las 09:15
+
+1. Faltan funciones para dar de alta y activar Fayucas y para capturar el stock central. Sin ellas, la migración deja S35 instalado pero vacío y sin forma de operarlo desde la interfaz.
+2. Falta unir "marcar entregado" en admin con la recepción S35 y usar el archivado S35. El archivado actual se bloquea si el corte tiene unidades acreditadas a una Fayuca.
+3. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
+4. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
+5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
+
+### Siguiente tarea al cierre de las 09:15
+
+Preparar en los borradores las funciones de administración para alta/activación de Fayucas y captura de stock central, con pruebas en `tests/s35-db/`. Después, conectar "marcar entregado" con la recepción S35. El ensayo en un Supabase de pruebas espera autorización.
 
 ### Bloqueadores anteriores
 

@@ -93,6 +93,6 @@ BEGIN
   v_user,v_reversal::text,v_reason);
  RETURN v_reversal;
 END $$;
-REVOKE ALL ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) TO authenticated;
+-- INTERNA: se usa al regresar una entrega a pendientes (s35_admin_set_delivery_units).
+REVOKE ALL ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) FROM PUBLIC,anon,authenticated;
 COMMIT;

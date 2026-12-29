@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="${1:-docs/s35/PRIVE-S35-MIGRACION-REVISADA.sql}"
-parts=(schema rpc transfers reservations order-destinations order-atomic sample-guard samples-guard delivery delivery-guard reversal archive)
+parts=(schema rpc transfers reservations order-destinations order-atomic sample-guard samples-guard delivery delivery-guard reversal delivery-sync archive admin)
 {
   echo "-- PRIVÉ S35 · migración para revisar. NO ejecutada en Supabase; requiere autorización explícita."
   echo "-- Generada por tools/build-s35-migration.sh: edita los borradores docs/s35/fayucas-*-draft.sql, no este archivo."

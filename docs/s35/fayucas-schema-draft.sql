@@ -49,9 +49,10 @@ CREATE TABLE public.s35_reservations (
  idempotency_key uuid NOT NULL UNIQUE,
  order_item_id uuid REFERENCES public.order_items(id) ON DELETE RESTRICT,
  created_at timestamptz NOT NULL DEFAULT now(),
- closed_at timestamptz,
- UNIQUE (order_item_id, fayuca_id)
+ closed_at timestamptz
 );
+-- Una partida puede consumir varios apartados del mismo aroma.
+CREATE INDEX s35_reservations_order_item_idx ON public.s35_reservations(order_item_id);
 
 CREATE TABLE public.s35_order_lines (
  order_item_id uuid PRIMARY KEY REFERENCES public.order_items(id) ON DELETE CASCADE,
@@ -72,10 +73,14 @@ CREATE TABLE public.s35_receipts (
  delivery_source_key text NOT NULL,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
  quantity integer NOT NULL CHECK (quantity > 0),
+ unit_cost_mxn numeric(12,2) NOT NULL DEFAULT 0 CHECK (unit_cost_mxn IN (0,200)),
+ payment_reference text,
  actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  idempotency_key uuid NOT NULL UNIQUE,
  created_at timestamptz NOT NULL DEFAULT now(),
- CONSTRAINT s35_receipt_delivery_quantity_positive CHECK (quantity > 0)
+ -- Consignación: sin cobro al recibir. Propio: $200 por pieza ya liquidados.
+ CONSTRAINT s35_receipt_payment CHECK ((unit_cost_mxn=0 AND payment_reference IS NULL)
+  OR (unit_cost_mxn=200 AND payment_reference IS NOT NULL AND length(btrim(payment_reference))>0))
 );
 
 -- Reversión completa y auditable de una recepción. Nunca se borra el asiento original.
@@ -143,6 +148,21 @@ CREATE TABLE public.s35_transfers (
 );
 CREATE INDEX s35_transfers_fayuca_idx ON public.s35_transfers(fayuca_id,created_at DESC);
 
+-- Captura de existencias centrales: entrada de piezas o conteo físico, con autor y saldo.
+CREATE TABLE public.s35_central_entries (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ request_id uuid NOT NULL UNIQUE,
+ perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
+ mode text NOT NULL CHECK (mode IN ('receipt','count')),
+ quantity integer NOT NULL CHECK (quantity >= 0),
+ previous_on_hand integer NOT NULL CHECK (previous_on_hand >= 0),
+ new_on_hand integer NOT NULL CHECK (new_on_hand >= 0),
+ note text,
+ actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX s35_central_entries_perfume_idx ON public.s35_central_entries(perfume_id,created_at DESC);
+
 CREATE INDEX s35_inventory_fayuca_idx ON public.s35_inventory(fayuca_id);
 CREATE INDEX s35_movements_fayuca_created_idx ON public.s35_movements(fayuca_id, created_at DESC);
 CREATE INDEX s35_reservations_status_idx ON public.s35_reservations(status, fayuca_id);
@@ -160,14 +180,15 @@ ALTER TABLE public.s35_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_transfers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_transfer_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.s35_central_entries ENABLE ROW LEVEL SECURITY;
 
 -- Sin SELECT a inventarios ajenos. No conceder escrituras directas.
 REVOKE ALL ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
- public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches FROM anon, authenticated;
+ public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches, public.s35_central_entries FROM anon, authenticated;
 GRANT SELECT ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
- public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches TO authenticated;
+ public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches, public.s35_central_entries TO authenticated;
 
 -- Permisos: admin activo puede visualizar; dueño solo su Fayuca.
 CREATE POLICY s35_fayucas_select ON public.s35_fayucas FOR SELECT TO authenticated
@@ -213,6 +234,9 @@ CREATE POLICY s35_sales_select ON public.s35_sales FOR SELECT TO authenticated
 CREATE POLICY s35_payments_select ON public.s35_payments FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
+
+CREATE POLICY s35_central_entries_select ON public.s35_central_entries FOR SELECT TO authenticated
+ USING (EXISTS (SELECT 1 FROM public.profiles p WHERE p.id=(SELECT auth.uid()) AND p.role='admin' AND p.status='active'));
 
 CREATE POLICY s35_transfers_select ON public.s35_transfers FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f JOIN public.profiles p ON p.id=(SELECT auth.uid()) AND p.status='active' WHERE f.id=fayuca_id AND (f.distributor_id=p.id OR p.role='admin')));

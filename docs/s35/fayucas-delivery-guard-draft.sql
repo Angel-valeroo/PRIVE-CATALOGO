@@ -36,7 +36,7 @@ BEGIN
     RAISE EXCEPTION 'S35: la identidad de una entrega acreditada es inmutable';
   END IF;
   IF v_received>v_new_units THEN
-    RAISE EXCEPTION 'S35: entrega acreditada a Fayuca (% unidades). Reversa primero la recepción desde administración.',v_received
+    RAISE EXCEPTION 'S35: entrega acreditada a Fayuca (% unidades). Regresa primero la entrega a pendientes.',v_received
       USING ERRCODE='23514';
   END IF;
   IF TG_OP='DELETE' THEN RETURN OLD; END IF;

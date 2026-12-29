@@ -1,10 +1,10 @@
 -- PRIVÉ S35 · recepción real de entrega con traslado ATÓMICO del stock central.
 -- BORRADOR: NO ejecutar en producción hasta integrar eventos de logística y rollback.
--- Requiere esquema y reservas S35; solo habilita consignación mediante pedidos.
+-- INTERNA: solo la llama s35_admin_set_delivery_units, que marca la entrega en la misma transacción.
 BEGIN;
 CREATE OR REPLACE FUNCTION public.s35_receive_order_delivery(
  p_fayuca_id uuid, p_delivery_item_id uuid, p_quantity integer,
- p_request_id uuid, p_reservation_id uuid DEFAULT NULL
+ p_request_id uuid, p_reservation_id uuid DEFAULT NULL, p_paid_reference text DEFAULT NULL
 ) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
  v_actor uuid:=auth.uid();
@@ -25,8 +25,8 @@ BEGIN
  SELECT distributor_id,ownership_mode,enabled INTO v_owner,v_mode,v_enabled
  FROM public.s35_fayucas WHERE id=p_fayuca_id FOR UPDATE;
  IF NOT FOUND OR NOT v_enabled THEN RAISE EXCEPTION 'Fayuca no activa'; END IF;
- IF v_mode='owned' THEN
-   RAISE EXCEPTION 'Inventario propio requiere cobro conciliado previo; recepción mediante pedido no habilitada';
+ IF v_mode='owned' AND nullif(btrim(p_paid_reference),'') IS NULL THEN
+   RAISE EXCEPTION 'Inventario propio: indica la referencia del pago ya liquidado';
  END IF;
 
  SELECT oi.id INTO v_order_item
@@ -92,7 +92,8 @@ BEGIN
        closed_at=CASE WHEN fulfilled_quantity+p_quantity=quantity THEN now() ELSE NULL END
    WHERE id=v_res.id;
  ELSIF EXISTS(SELECT 1 FROM public.s35_reservations
-   WHERE fayuca_id=p_fayuca_id AND perfume_id=v_perfume AND status='active') THEN
+   WHERE fayuca_id=p_fayuca_id AND perfume_id=v_perfume AND status='active'
+    AND (order_item_id IS NULL OR order_item_id=v_order_item)) THEN
   RAISE EXCEPTION 'Existe un apartado activo: selecciónalo para esta entrega';
  END IF;
 
@@ -101,7 +102,8 @@ BEGIN
  IF NOT FOUND OR v_stock.on_hand<p_quantity OR
     (p_reservation_id IS NULL AND v_stock.on_hand-v_stock.reserved<p_quantity)
     OR (p_reservation_id IS NOT NULL AND v_stock.reserved<p_quantity) THEN
-  RAISE EXCEPTION 'Inconsistencia de stock central o apartado';
+  RAISE EXCEPTION 'Stock central insuficiente de %: captura la entrada o el conteo antes de entregar',
+   (SELECT p.name FROM public.perfumes p WHERE p.id=v_perfume);
  END IF;
  UPDATE public.s35_inventory SET on_hand=on_hand-p_quantity,
    reserved=reserved-CASE WHEN p_reservation_id IS NULL THEN 0 ELSE p_quantity END,
@@ -112,15 +114,15 @@ BEGIN
  DO UPDATE SET on_hand=public.s35_inventory.on_hand+EXCLUDED.on_hand,updated_at=now();
 
  INSERT INTO public.s35_receipts(fayuca_id,order_item_id,delivery_item_id,
-  reservation_id,delivery_source_key,perfume_id,quantity,actor_id,idempotency_key)
+  reservation_id,delivery_source_key,perfume_id,quantity,unit_cost_mxn,payment_reference,actor_id,idempotency_key)
  VALUES(p_fayuca_id,v_order_item,p_delivery_item_id,p_reservation_id,v_delivery_key,
-  v_perfume,p_quantity,v_actor,p_request_id)
+  v_perfume,p_quantity,CASE WHEN v_mode='owned' THEN 200 ELSE 0 END,
+  CASE WHEN v_mode='owned' THEN btrim(p_paid_reference) END,v_actor,p_request_id)
  RETURNING id INTO v_receipt;
  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref,description)
  VALUES(p_fayuca_id,v_perfume,'fayuca_receipt',p_quantity,v_actor,
    v_receipt::text,'Traslado central → Fayuca por pedido confirmado');
  RETURN v_receipt;
 END $$;
-REVOKE ALL ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid,text) FROM PUBLIC,anon,authenticated;
 COMMIT;

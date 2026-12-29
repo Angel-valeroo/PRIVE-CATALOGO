@@ -17,17 +17,40 @@ declare ok boolean:=false; begin
  raise notice 'OK %',nombre; end $$;
 grant execute on all functions in schema prueba to authenticated,anon;
 
-insert into prueba.ids select k,gen_random_uuid() from unnest(array['admin','a','b','sin','perf1','perf2','perf3','corte','fa','fb','fo','own']) k;
+insert into prueba.ids select k,gen_random_uuid() from unnest(array['admin','a','b','sin','perf1','perf2','perf3','corte','own']) k;
 insert into auth.users select v from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.profiles(id,full_name,alias,role,status) select v,k,upper(k),case k when 'admin' then 'admin' else 'distributor' end::public.user_role,'active' from prueba.ids where k in ('admin','a','b','sin','own');
 insert into public.perfumes(id,name,category) select v,k,case k when 'perf3' then 'Unisex' else 'Caballero' end from prueba.ids where k like 'perf%';
 insert into public.perfume_keys(perfume_id,code) values(prueba.id('perf1'),'CP1'),(prueba.id('perf2'),'CP2'),(prueba.id('perf3'),'UP3');
 insert into public.order_cycles(id,name,order_day,cutoff_at) values(prueba.id('corte'),'PRUEBA',current_date+5,now()+interval '4 days');
-insert into public.s35_fayucas(id,distributor_id,display_name,ownership_mode,enabled) values
- (prueba.id('fa'),prueba.id('a'),'Fayuca A','consignment',true),(prueba.id('fb'),prueba.id('b'),'Fayuca B','consignment',true),(prueba.id('fo'),prueba.id('own'),'Fayuca O','owned',true);
-insert into public.s35_inventory(perfume_id,on_hand) values(prueba.id('perf1'),100),(prueba.id('perf2'),50),(prueba.id('perf3'),50);
+create function prueba.entrega(p_item text,p_sufijo text,p_u integer,p_si boolean,p_pago text default null) returns text language sql as $$
+ select public.s35_admin_set_delivery_units(array[prueba.id(p_item)||':perfume'||p_sufijo],array[prueba.id(p_item)],array[p_u],p_si,p_pago)::text $$;
+create function prueba.caja(pago text,si boolean default true) returns text language sql as $$
+ select public.s35_admin_set_delivery_units(array[prueba.id('o1')||':perfume',prueba.id('o2')||':perfume'],array[prueba.id('o1'),prueba.id('o2')],array[20,10],si,pago)::text $$;
+-- volatile: debe ver lo que la misma sentencia acaba de mover.
+create function prueba.central(p text) returns text language sql volatile as $$ select on_hand||'/'||reserved from public.s35_inventory where fayuca_id is null and perfume_id=prueba.id(p) $$;
+grant execute on all functions in schema prueba to authenticated,anon;
 
 set role authenticated;
+-- Alta de Fayucas y captura de stock central.
+select prueba.soy('a');
+select prueba.falla('distribuidor no da de alta Fayucas',format('select public.s35_admin_save_fayuca(%L,''X1'',''consignment'',true)',prueba.id('a')),'administrador');
+select prueba.falla('distribuidor no captura stock',format('select public.s35_admin_record_central_stock(%L,''receipt'',1,gen_random_uuid())',prueba.id('perf1')),'administrador');
+select prueba.soy('admin');
+insert into prueba.ids values('fa',public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca provisional','owned',false));
+select prueba.igual('editar no duplica; modalidad editable sin movimientos',public.s35_admin_save_fayuca(prueba.id('a'),' Fayuca A ','consignment',true,40)::text,prueba.id('fa')::text);
+select prueba.igual('datos de la Fayuca',(select display_name||'/'||ownership_mode||'/'||enabled||'/'||capacity from public.s35_fayucas),'Fayuca A/consignment/true/40');
+insert into prueba.ids values('fb',public.s35_admin_save_fayuca(prueba.id('b'),'Fayuca B','consignment',true)),('fo',public.s35_admin_save_fayuca(prueba.id('own'),'Fayuca O','owned',true));
+select prueba.falla('admin no puede ser Fayuca',format('select public.s35_admin_save_fayuca(%L,''Mía'',''consignment'',true)',prueba.id('admin')),'distribuidor activa');
+insert into prueba.ids values('c1',gen_random_uuid()),('c2',gen_random_uuid());
+select prueba.igual('entrada de stock',public.s35_admin_record_central_stock(prueba.id('perf1'),'receipt',90,prueba.id('c1'))::text,'90');
+select prueba.igual('conteo físico',public.s35_admin_record_central_stock(prueba.id('perf1'),'count',100,prueba.id('c2'),90,'Conteo inicial')::text,'100');
+select prueba.igual('entrada repetida no suma dos veces',public.s35_admin_record_central_stock(prueba.id('perf1'),'receipt',90,prueba.id('c1'))||' '||prueba.central('perf1'),'90 100/0');
+select prueba.falla('clave de captura reutilizada',format('select public.s35_admin_record_central_stock(%L,''receipt'',5,%L)',prueba.id('perf1'),prueba.id('c1')),'ya fue utilizada');
+select prueba.falla('conteo con saldo viejo',format('select public.s35_admin_record_central_stock(%L,''count'',80,gen_random_uuid(),90)',prueba.id('perf1')),'cambió a 100');
+select public.s35_admin_record_central_stock(p,'receipt',50,gen_random_uuid()) from unnest(array[prueba.id('perf2'),prueba.id('perf3')]) p;
+select prueba.igual('bitácora central cuadra',(select sum(new_on_hand-previous_on_hand)::text from public.s35_central_entries where perfume_id=prueba.id('perf1')),'100');
+
 -- Pedido mixto de A: tres renglones, una muestra, un folio.
 select prueba.soy('a');
 insert into prueba.ids select 'pa',order_id from public.get_or_create_editable_order();
@@ -64,47 +87,60 @@ select prueba.soy('a');
 insert into prueba.ids select 'r1',public.s35_reserve_central(prueba.id('fa'),prueba.id('perf1'),5,prueba.id('l2'));
 select prueba.igual('apartado repetido es el mismo',public.s35_reserve_central(prueba.id('fa'),prueba.id('perf1'),5,prueba.id('l2'))::text,prueba.id('r1')::text);
 select prueba.igual('apartar no baja físico',(select on_hand||'/'||reserved from public.s35_inventory where fayuca_id is null and perfume_id=prueba.id('perf1')),'100/5');
-select prueba.falla('distribuidor no recibe entregas',format('select public.s35_receive_order_delivery(%L,%L,1,gen_random_uuid())',prueba.id('fa'),prueba.id('l2')),'administrador');
+select prueba.falla('distribuidor no marca entregas','select prueba.entrega(''l2'','''',5,true)','administrador');
 select prueba.soy('admin');
 select public.admin_activate_delivery_cycle(prueba.id('corte'));
-select prueba.igual('marcar entregado',public.admin_set_delivery_units_v28(array[prueba.id('l2')||':perfume'],array[prueba.id('l2')],array[5],true)::text,'5');
-reset role; insert into prueba.ids select 'e2',id from public.delivery_items where order_item_id=prueba.id('l2'); set role authenticated;
-select prueba.falla('exige usar el apartado',format('select public.s35_receive_order_delivery(%L,%L,3,gen_random_uuid())',prueba.id('fa'),prueba.id('e2')),'apartado activo');
-insert into prueba.ids select 'k1',gen_random_uuid();
-insert into prueba.ids select 'rec1',public.s35_receive_order_delivery(prueba.id('fa'),prueba.id('e2'),3,prueba.id('k1'),prueba.id('r1'));
-select prueba.igual('recepción repetida es la misma',public.s35_receive_order_delivery(prueba.id('fa'),prueba.id('e2'),3,prueba.id('k1'),prueba.id('r1'))::text,prueba.id('rec1')::text);
-select prueba.igual('traslado parcial central',(select on_hand||'/'||reserved from public.s35_inventory where fayuca_id is null and perfume_id=prueba.id('perf1')),'97/2');
-select prueba.igual('muestra no entra a existencias',(select on_hand::text from public.s35_inventory where fayuca_id=prueba.id('fa') and perfume_id=prueba.id('perf1')),'3');
-select prueba.falla('no recibe más de lo entregado',format('select public.s35_receive_order_delivery(%L,%L,3,gen_random_uuid(),%L)',prueba.id('fa'),prueba.id('e2'),prueba.id('r1')),'supera');
-select prueba.falla('no desmarca entrega acreditada',format('select public.admin_set_delivery_units_v28(array[%L],array[%L::uuid],array[5],false)',prueba.id('l2')||':perfume',prueba.id('l2')),'acreditada');
+select prueba.igual('admin identifica renglones de Fayuca',(select string_agg(fayuca_name||':'||destination,',' order by destination) from public.s35_admin_delivery_lines(prueba.id('corte'))),'Fayuca A:fayuca_extra,Fayuca A:fayuca_restock');
+select prueba.falla('conteo no baja de lo apartado',format('select public.s35_admin_record_central_stock(%L,''count'',4,gen_random_uuid(),100)',prueba.id('perf1')),'5 piezas apartadas');
+select prueba.falla('recepción interna no expuesta',format('select public.s35_receive_order_delivery(%L,%L,1,gen_random_uuid())',prueba.id('fa'),prueba.id('l2')),'permission denied');
+select prueba.falla('reversión interna no expuesta','select public.s35_admin_reverse_receipt(gen_random_uuid(),gen_random_uuid(),''Motivo de prueba'')','permission denied');
+select prueba.falla('pantalla antigua no entrega sin mover stock',format('select public.admin_set_delivery_units_v28(array[%L],array[%L::uuid],array[5],true); set constraints all immediate',prueba.id('l2')||':perfume',prueba.id('l2')),'debe mover su inventario');
+set constraints all deferred;
+select prueba.igual('marcar entregado',prueba.entrega('l2','',5,true),'5');
+select prueba.igual('entrega traslada y consume apartado',prueba.central('perf1')||' '||(select status from public.s35_reservations),'95/0 fulfilled');
+select prueba.falla('doble clic no entrega dos veces','select prueba.entrega(''l2'','''',5,true)','cambiaron');
+select prueba.igual('muestra no entra a existencias',(select on_hand::text from public.s35_inventory where fayuca_id=prueba.id('fa') and perfume_id=prueba.id('perf1')),'5');
+select prueba.igual('renglón habitual entregado',prueba.entrega('l1','',2,true),'2');
+select prueba.igual('muestra entregada',public.s35_admin_set_delivery_units(array[prueba.id('l2')||':sample:1'],array[prueba.id('l2')],array[1],true)::text,'1');
+select prueba.igual('habitual y muestra no mueven stock',prueba.central('perf1'),'95/0');
+select prueba.falla('pantalla antigua no desmarca entrega de Fayuca',format('select public.admin_set_delivery_units_v28(array[%L],array[%L::uuid],array[5],false)',prueba.id('l2')||':perfume',prueba.id('l2')),'acreditada');
+select prueba.falla('cancelar exige regresar la entrega',format('select public.admin_cancel_order(%L,''x'')',prueba.id('pa')),'acreditada');
 
 -- Pedido reabierto con unidades ya recibidas.
 select public.admin_reopen_order(prueba.id('pa'),'Prueba de reapertura');
 select prueba.soy('a');
-select prueba.falla('reabierto: no cambia destino ya recibido',format('select public.s35_set_order_destination(%L,''regular'')',prueba.id('l2')),'ya recibida');
+select prueba.falla('reabierto: no cambia destino ya recibido',format('select public.s35_set_order_destination(%L,''regular'')',prueba.id('l2')),'ya entregada');
+select prueba.falla('reabierto: habitual ya entregado no pasa a Fayuca',format('select public.s35_set_order_destination(%L,''fayuca_extra'')',prueba.id('l1')),'ya entregada');
 select prueba.falla('reabierto: no baja de lo recibido',format('select public.portal_update_order_item(%L,2,0,null,null)',prueba.id('l2')),'ya recibió');
 select prueba.falla('reabierto: no cambia aroma por la API',format('update public.order_items set perfume_id=%L where id=%L',prueba.id('perf2'),prueba.id('l2')),'ya recibió');
 select prueba.falla('reabierto: no elimina renglón recibido',format('select public.portal_delete_order_item(%L)',prueba.id('l2')),'acreditada|s35_receipts');
 select public.s35_update_order_item_with_destination(prueba.id('l3'),4,0,null,'dama','fayuca_restock');
+select public.portal_update_order_item(prueba.id('l2'),7,1,null,null);
 select count(*) from public.confirm_order(prueba.id('pa'));
 
--- Reversión y nueva recepción.
+-- Entrega parcial posterior, regreso a pendientes y nueva entrega con varios apartados.
+insert into prueba.ids values('r2',public.s35_reserve_central(prueba.id('fa'),prueba.id('perf1'),1,gen_random_uuid()));
 select prueba.soy('admin');
-insert into prueba.ids select 'k2',gen_random_uuid();
-insert into prueba.ids select 'rev1',public.s35_admin_reverse_receipt(prueba.id('rec1'),prueba.id('k2'),'Prueba de reversión');
-select prueba.igual('reversión repetida es la misma',public.s35_admin_reverse_receipt(prueba.id('rec1'),prueba.id('k2'),'Prueba de reversión')::text,prueba.id('rev1')::text);
-select prueba.igual('reversión restaura central y apartado',(select on_hand||'/'||reserved from public.s35_inventory where fayuca_id is null and perfume_id=prueba.id('perf1')),'100/5');
-insert into prueba.ids select 'rec2',public.s35_receive_order_delivery(prueba.id('fa'),prueba.id('e2'),5,gen_random_uuid(),prueba.id('r1'));
-select prueba.igual('tras revertir se recibe completo',(select on_hand||'/'||reserved from public.s35_inventory where fayuca_id is null and perfume_id=prueba.id('perf1')),'95/0');
+select prueba.igual('entrega de unidades agregadas',prueba.entrega('l2',':pending',2,true),'2');
+select prueba.igual('agregadas: un apartado y una libre',prueba.central('perf1'),'93/0');
+select prueba.igual('regresar a pendientes',prueba.entrega('l2','',7,false),'7');
+select prueba.igual('regreso restaura central y apartados',prueba.central('perf1')||' '||(select on_hand::text from public.s35_inventory where fayuca_id=prueba.id('fa') and perfume_id=prueba.id('perf1')),'100/6 0');
+select prueba.igual('nueva entrega completa',prueba.entrega('l2','',7,true),'7');
+select prueba.igual('usa dos apartados y stock libre',prueba.central('perf1'),'93/0');
+select prueba.igual('l3 cambiado a resurtido',(select destination from public.s35_admin_delivery_lines(prueba.id('corte')) where order_item_id=prueba.id('l3')),'fayuca_restock');
+select public.s35_admin_record_central_stock(prueba.id('perf3'),'count',3,gen_random_uuid(),50);
+select prueba.falla('sin stock central no se marca entregado','select prueba.entrega(''l3'','''',4,true)','insuficiente de perf3');
+select prueba.igual('entrega fallida no deja marca',(select count(*)::text from public.admin_get_delivery_items_v28(prueba.id('corte')) where order_item_id=prueba.id('l3') and delivered),'0');
+select public.s35_admin_record_central_stock(prueba.id('perf3'),'receipt',47,gen_random_uuid());
 select prueba.soy('a');
-select prueba.igual('el dueño consulta sus reversiones',(select count(*)::text from public.s35_receipt_reversals),'1');
+select prueba.igual('el dueño consulta sus reversiones',(select count(*)::text from public.s35_receipt_reversals),'3');
 
 -- Ventas y abonos de consignación.
 insert into prueba.ids select 'k3',gen_random_uuid();
 insert into prueba.ids select 'v1',public.s35_register_sale(prueba.id('fa'),prueba.id('perf1'),2,prueba.id('k3'));
 select prueba.igual('venta repetida es la misma',public.s35_register_sale(prueba.id('fa'),prueba.id('perf1'),2,prueba.id('k3'))::text,prueba.id('v1')::text);
 select prueba.igual('deuda de $250 por pieza',(select sum(quantity*unit_cost_mxn)::text from public.s35_sales),'500.00');
-select prueba.falla('no vende sin existencias',format('select public.s35_register_sale(%L,%L,4,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'insuficientes');
+select prueba.falla('no vende sin existencias',format('select public.s35_register_sale(%L,%L,6,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'insuficientes');
 select prueba.falla('distribuidor no registra abonos',format('select public.s35_register_payment(%L,100,gen_random_uuid())',prueba.id('fa')),'administración');
 select prueba.soy('b');
 select prueba.falla('B no vende por A',format('select public.s35_register_sale(%L,%L,1,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'no autorizada');
@@ -114,28 +150,48 @@ insert into prueba.ids select 'k4',gen_random_uuid();
 select public.s35_register_payment(prueba.id('fa'),200,prueba.id('k4')); select public.s35_register_payment(prueba.id('fa'),200,prueba.id('k4'));
 select prueba.igual('abono parcial sin duplicar',(select sum(amount_mxn)::text from public.s35_payments),'200.00');
 select prueba.falla('abono no excede saldo',format('select public.s35_register_payment(%L,301,gen_random_uuid())',prueba.id('fa')),'excede');
-select prueba.falla('no revierte lo ya vendido',format('select public.s35_admin_reverse_receipt(%L,gen_random_uuid(),''Prueba tras venta'')',prueba.id('rec2')),'suficientes');
+select prueba.falla('no regresa a pendientes lo ya vendido','select prueba.entrega(''l2'','''',7,false)','suficientes');
+select prueba.falla('modalidad fija con movimientos',format('select public.s35_admin_save_fayuca(%L,''Fayuca A'',''owned'',true)',prueba.id('a')),'modalidad');
+select public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca A','consignment',false);
+select prueba.falla('suspendida no vende',format('select public.s35_register_sale(%L,%L,1,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'no autorizada');
+select public.s35_register_payment(prueba.id('fa'),50,gen_random_uuid());
+select prueba.igual('suspendida sí abona',(select sum(amount_mxn)::text from public.s35_payments),'250.00');
+select public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca A','consignment',true);
 
--- Inventario propio.
-select prueba.falla('propio: primera caja de 29',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid(),''PAGO'')',prueba.id('fo'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',29))),'30');
-select prueba.falla('propio: exige pago',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid())',prueba.id('fo'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30))),'pago');
-select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fo'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30)),gen_random_uuid(),'PAGO-1'));
-select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fo'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',2)),gen_random_uuid(),'PAGO-2'));
-select prueba.igual('propio: $200 por pieza y resurtido sin mínimo',(select sum(quantity*unit_cost_mxn)::text from public.s35_transfers),'6400.00');
+-- Inventario propio mediante pedido.
 select prueba.soy('own');
-select count(*) from (select public.s35_register_sale(prueba.id('fo'),prueba.id('perf2'),1,gen_random_uuid())) x;
+insert into prueba.ids select 'po',order_id from public.get_or_create_editable_order();
+insert into prueba.ids select 'o1',public.s35_add_order_item_with_destination(prueba.id('po'),prueba.id('perf3'),20,0,null,'dama','fayuca_restock');
+insert into prueba.ids select 'o2',public.s35_add_order_item_with_destination(prueba.id('po'),prueba.id('perf3'),10,0,null,'caballero','fayuca_restock');
+select count(*) from public.confirm_order(prueba.id('po'));
+select prueba.soy('admin');
+select prueba.falla('propio por pedido: primera caja incompleta','select prueba.entrega(''o1'','''',20,true,''PAGO-0'')','30');
+select prueba.falla('propio por pedido: exige pago','select prueba.caja(null)','liquidado');
+select prueba.igual('propio por pedido: caja de 30',prueba.caja('PAGO-0'),'30');
+select prueba.igual('propio por pedido: $200 por pieza',(select sum(quantity*unit_cost_mxn)::text from public.s35_receipts where fayuca_id=prueba.id('fo')),'6000.00');
+select prueba.falla('propio: regresar exige conciliar el pago','select prueba.caja(null,false)','conciliación');
+
+-- Inventario propio por transferencia.
+insert into prueba.ids values('fs',public.s35_admin_save_fayuca(prueba.id('sin'),'Fayuca S','owned',true));
+select prueba.falla('propio: primera caja de 29',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid(),''PAGO'')',prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',29))),'30');
+select prueba.falla('propio: exige pago',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid())',prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30))),'pago');
+select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30)),gen_random_uuid(),'PAGO-1'));
+select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',2)),gen_random_uuid(),'PAGO-2'));
+select prueba.igual('propio: $200 por pieza y resurtido sin mínimo',(select sum(quantity*unit_cost_mxn)::text from public.s35_transfers),'6400.00');
+select prueba.soy('sin');
+select count(*) from (select public.s35_register_sale(prueba.id('fs'),prueba.id('perf2'),1,gen_random_uuid())) x;
 select prueba.igual('propio: vender no genera deuda',(select sum(quantity*unit_cost_mxn)::text from public.s35_sales),'0.00');
 
 -- Archivado: el método anterior se bloquea y el nuevo conserva recepciones.
 select prueba.soy('admin');
 select prueba.falla('no archiva con pendientes',format('select public.s35_admin_archive_delivery_cycle(%L)',prueba.id('corte')),'pendientes');
-select count(*) from public.admin_set_delivery_units_v28(
+select count(*) from public.s35_admin_set_delivery_units(
  (select array_agg(delivery_key order by delivery_key) from public.admin_get_delivery_items_v28(prueba.id('corte')) where not delivered),
  (select array_agg(order_item_id order by delivery_key) from public.admin_get_delivery_items_v28(prueba.id('corte')) where not delivered),
  (select array_agg(quantity+sample_quantity order by delivery_key) from public.admin_get_delivery_items_v28(prueba.id('corte')) where not delivered),true);
 select prueba.falla('archivado anterior bloqueado con Fayuca',format('select public.admin_archive_delivery_cycle_v28(%L)',prueba.id('corte')),'acreditada');
 select public.s35_admin_archive_delivery_cycle(prueba.id('corte'));
-select prueba.igual('archivar conserva recepciones',(select count(*)::text from public.s35_receipts),'2');
+select prueba.igual('archivar conserva recepciones',(select sum(quantity)::text from public.s35_receipts r where not exists(select 1 from public.s35_receipt_reversals x where x.receipt_id=r.id)),'41');
 
 reset role; set role anon; select prueba.soy('nadie');
 select prueba.falla('anónimo sin lectura','select * from public.s35_inventory','permission denied');

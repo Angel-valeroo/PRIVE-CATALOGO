@@ -31,7 +31,7 @@ BEGIN
   IF v_received>0 AND (NEW.quantity<v_received
     OR NEW.perfume_id IS DISTINCT FROM OLD.perfume_id
     OR NEW.order_id IS DISTINCT FROM OLD.order_id) THEN
-   RAISE EXCEPTION 'S35: la Fayuca ya recibió % unidades de esta partida. Reversa primero la recepción',v_received;
+   RAISE EXCEPTION 'S35: la Fayuca ya recibió % unidades de esta partida. Regresa primero la entrega a pendientes',v_received;
   END IF;
  END IF;
  RETURN NEW;

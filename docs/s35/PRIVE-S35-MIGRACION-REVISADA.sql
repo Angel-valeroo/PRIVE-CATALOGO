@@ -55,9 +55,10 @@ CREATE TABLE public.s35_reservations (
  idempotency_key uuid NOT NULL UNIQUE,
  order_item_id uuid REFERENCES public.order_items(id) ON DELETE RESTRICT,
  created_at timestamptz NOT NULL DEFAULT now(),
- closed_at timestamptz,
- UNIQUE (order_item_id, fayuca_id)
+ closed_at timestamptz
 );
+-- Una partida puede consumir varios apartados del mismo aroma.
+CREATE INDEX s35_reservations_order_item_idx ON public.s35_reservations(order_item_id);
 
 CREATE TABLE public.s35_order_lines (
  order_item_id uuid PRIMARY KEY REFERENCES public.order_items(id) ON DELETE CASCADE,
@@ -78,10 +79,14 @@ CREATE TABLE public.s35_receipts (
  delivery_source_key text NOT NULL,
  perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
  quantity integer NOT NULL CHECK (quantity > 0),
+ unit_cost_mxn numeric(12,2) NOT NULL DEFAULT 0 CHECK (unit_cost_mxn IN (0,200)),
+ payment_reference text,
  actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
  idempotency_key uuid NOT NULL UNIQUE,
  created_at timestamptz NOT NULL DEFAULT now(),
- CONSTRAINT s35_receipt_delivery_quantity_positive CHECK (quantity > 0)
+ -- Consignación: sin cobro al recibir. Propio: $200 por pieza ya liquidados.
+ CONSTRAINT s35_receipt_payment CHECK ((unit_cost_mxn=0 AND payment_reference IS NULL)
+  OR (unit_cost_mxn=200 AND payment_reference IS NOT NULL AND length(btrim(payment_reference))>0))
 );
 
 -- Reversión completa y auditable de una recepción. Nunca se borra el asiento original.
@@ -149,6 +154,21 @@ CREATE TABLE public.s35_transfers (
 );
 CREATE INDEX s35_transfers_fayuca_idx ON public.s35_transfers(fayuca_id,created_at DESC);
 
+-- Captura de existencias centrales: entrada de piezas o conteo físico, con autor y saldo.
+CREATE TABLE public.s35_central_entries (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ request_id uuid NOT NULL UNIQUE,
+ perfume_id uuid NOT NULL REFERENCES public.perfumes(id) ON DELETE RESTRICT,
+ mode text NOT NULL CHECK (mode IN ('receipt','count')),
+ quantity integer NOT NULL CHECK (quantity >= 0),
+ previous_on_hand integer NOT NULL CHECK (previous_on_hand >= 0),
+ new_on_hand integer NOT NULL CHECK (new_on_hand >= 0),
+ note text,
+ actor_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX s35_central_entries_perfume_idx ON public.s35_central_entries(perfume_id,created_at DESC);
+
 CREATE INDEX s35_inventory_fayuca_idx ON public.s35_inventory(fayuca_id);
 CREATE INDEX s35_movements_fayuca_created_idx ON public.s35_movements(fayuca_id, created_at DESC);
 CREATE INDEX s35_reservations_status_idx ON public.s35_reservations(status, fayuca_id);
@@ -166,14 +186,15 @@ ALTER TABLE public.s35_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_transfers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.s35_transfer_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.s35_central_entries ENABLE ROW LEVEL SECURITY;
 
 -- Sin SELECT a inventarios ajenos. No conceder escrituras directas.
 REVOKE ALL ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
- public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches FROM anon, authenticated;
+ public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches, public.s35_central_entries FROM anon, authenticated;
 GRANT SELECT ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
- public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches TO authenticated;
+ public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches, public.s35_central_entries TO authenticated;
 
 -- Permisos: admin activo puede visualizar; dueño solo su Fayuca.
 CREATE POLICY s35_fayucas_select ON public.s35_fayucas FOR SELECT TO authenticated
@@ -219,6 +240,9 @@ CREATE POLICY s35_sales_select ON public.s35_sales FOR SELECT TO authenticated
 CREATE POLICY s35_payments_select ON public.s35_payments FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f WHERE f.id = fayuca_id AND f.distributor_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.status = 'active'))
  OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin' AND p.status = 'active'));
+
+CREATE POLICY s35_central_entries_select ON public.s35_central_entries FOR SELECT TO authenticated
+ USING (EXISTS (SELECT 1 FROM public.profiles p WHERE p.id=(SELECT auth.uid()) AND p.role='admin' AND p.status='active'));
 
 CREATE POLICY s35_transfers_select ON public.s35_transfers FOR SELECT TO authenticated
  USING (EXISTS (SELECT 1 FROM public.s35_fayucas f JOIN public.profiles p ON p.id=(SELECT auth.uid()) AND p.status='active' WHERE f.id=fayuca_id AND (f.distributor_id=p.id OR p.role='admin')));
@@ -283,7 +307,6 @@ DECLARE
  v_user uuid:=auth.uid();
  v_role text;
  v_mode text;
- v_enabled boolean;
  v_payment uuid;
  v_debt numeric;
 BEGIN
@@ -292,10 +315,11 @@ BEGIN
  END IF;
  SELECT role::text INTO v_role FROM public.profiles WHERE id=v_user AND status='active';
  IF v_role IS DISTINCT FROM 'admin' THEN RAISE EXCEPTION 'Solo administración registra abonos'; END IF;
- SELECT ownership_mode, enabled INTO v_mode, v_enabled
+ SELECT ownership_mode INTO v_mode
  FROM public.s35_fayucas WHERE id=p_fayuca_id FOR UPDATE;
- IF NOT FOUND OR NOT v_enabled OR v_mode <> 'consignment' THEN
-  RAISE EXCEPTION 'Fayuca sin consignación activa';
+ -- Una Fayuca suspendida deja de operar, pero su adeudo se puede seguir cobrando.
+ IF NOT FOUND OR v_mode <> 'consignment' THEN
+  RAISE EXCEPTION 'Fayuca sin consignación';
  END IF;
  SELECT id INTO v_payment FROM public.s35_payments WHERE idempotency_key=p_request_id;
  IF FOUND THEN
@@ -384,7 +408,8 @@ BEGIN
  FROM pg_catalog.jsonb_array_elements(p_lines) e;
  IF v_mode='owned' THEN
   IF v_paid IS NULL THEN RAISE EXCEPTION 'Confirma referencia del pago liquidado'; END IF;
-  SELECT COUNT(*) INTO v_prior FROM public.s35_transfer_batches WHERE fayuca_id=p_fayuca_id;
+  SELECT (SELECT count(*) FROM public.s35_transfer_batches WHERE fayuca_id=p_fayuca_id)
+   +(SELECT count(*) FROM public.s35_receipts WHERE fayuca_id=p_fayuca_id) INTO v_prior;
   IF v_prior=0 AND v_total<30 THEN
    RAISE EXCEPTION 'La primera caja de inventario propio requiere al menos 30 perfumes';
   END IF;
@@ -560,12 +585,14 @@ BEGIN
   RAISE EXCEPTION 'Partida sin perfume padre válido';
  END IF;
 
- -- En un pedido reabierto, lo ya recibido por la Fayuca conserva su origen.
- IF EXISTS (SELECT 1 FROM public.s35_receipts r WHERE r.order_item_id=p_order_item_id
-    AND NOT EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id))
-  AND p_destination IS DISTINCT FROM (SELECT ol.destination FROM public.s35_order_lines ol
-    WHERE ol.order_item_id=p_order_item_id) THEN
-  RAISE EXCEPTION 'S35: partida ya recibida en la Fayuca. Reversa primero la recepción';
+ -- En un pedido reabierto, lo ya entregado conserva su origen (habitual o Fayuca).
+ IF p_destination IS DISTINCT FROM coalesce((SELECT ol.destination FROM public.s35_order_lines ol
+    WHERE ol.order_item_id=p_order_item_id),'regular')
+  AND (EXISTS (SELECT 1 FROM public.delivery_items di WHERE di.order_item_id=p_order_item_id
+     AND di.assignment_key=p_order_item_id::text||':perfume')
+   OR EXISTS (SELECT 1 FROM public.s35_receipts r WHERE r.order_item_id=p_order_item_id
+     AND NOT EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id))) THEN
+  RAISE EXCEPTION 'S35: partida ya entregada. Regresa primero la entrega a pendientes';
  END IF;
 
  IF p_destination='regular' THEN
@@ -704,7 +731,7 @@ BEGIN
   IF v_received>0 AND (NEW.quantity<v_received
     OR NEW.perfume_id IS DISTINCT FROM OLD.perfume_id
     OR NEW.order_id IS DISTINCT FROM OLD.order_id) THEN
-   RAISE EXCEPTION 'S35: la Fayuca ya recibió % unidades de esta partida. Reversa primero la recepción',v_received;
+   RAISE EXCEPTION 'S35: la Fayuca ya recibió % unidades de esta partida. Regresa primero la entrega a pendientes',v_received;
   END IF;
  END IF;
  RETURN NEW;
@@ -762,10 +789,10 @@ REVOKE ALL ON FUNCTION public.s35_assert_sample_rule() FROM PUBLIC,anon,authenti
 -- ===== fayucas-delivery-draft.sql =====
 -- PRIVÉ S35 · recepción real de entrega con traslado ATÓMICO del stock central.
 -- BORRADOR: NO ejecutar en producción hasta integrar eventos de logística y rollback.
--- Requiere esquema y reservas S35; solo habilita consignación mediante pedidos.
+-- INTERNA: solo la llama s35_admin_set_delivery_units, que marca la entrega en la misma transacción.
 CREATE OR REPLACE FUNCTION public.s35_receive_order_delivery(
  p_fayuca_id uuid, p_delivery_item_id uuid, p_quantity integer,
- p_request_id uuid, p_reservation_id uuid DEFAULT NULL
+ p_request_id uuid, p_reservation_id uuid DEFAULT NULL, p_paid_reference text DEFAULT NULL
 ) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
  v_actor uuid:=auth.uid();
@@ -786,8 +813,8 @@ BEGIN
  SELECT distributor_id,ownership_mode,enabled INTO v_owner,v_mode,v_enabled
  FROM public.s35_fayucas WHERE id=p_fayuca_id FOR UPDATE;
  IF NOT FOUND OR NOT v_enabled THEN RAISE EXCEPTION 'Fayuca no activa'; END IF;
- IF v_mode='owned' THEN
-   RAISE EXCEPTION 'Inventario propio requiere cobro conciliado previo; recepción mediante pedido no habilitada';
+ IF v_mode='owned' AND nullif(btrim(p_paid_reference),'') IS NULL THEN
+   RAISE EXCEPTION 'Inventario propio: indica la referencia del pago ya liquidado';
  END IF;
 
  SELECT oi.id INTO v_order_item
@@ -853,7 +880,8 @@ BEGIN
        closed_at=CASE WHEN fulfilled_quantity+p_quantity=quantity THEN now() ELSE NULL END
    WHERE id=v_res.id;
  ELSIF EXISTS(SELECT 1 FROM public.s35_reservations
-   WHERE fayuca_id=p_fayuca_id AND perfume_id=v_perfume AND status='active') THEN
+   WHERE fayuca_id=p_fayuca_id AND perfume_id=v_perfume AND status='active'
+    AND (order_item_id IS NULL OR order_item_id=v_order_item)) THEN
   RAISE EXCEPTION 'Existe un apartado activo: selecciónalo para esta entrega';
  END IF;
 
@@ -862,7 +890,8 @@ BEGIN
  IF NOT FOUND OR v_stock.on_hand<p_quantity OR
     (p_reservation_id IS NULL AND v_stock.on_hand-v_stock.reserved<p_quantity)
     OR (p_reservation_id IS NOT NULL AND v_stock.reserved<p_quantity) THEN
-  RAISE EXCEPTION 'Inconsistencia de stock central o apartado';
+  RAISE EXCEPTION 'Stock central insuficiente de %: captura la entrada o el conteo antes de entregar',
+   (SELECT p.name FROM public.perfumes p WHERE p.id=v_perfume);
  END IF;
  UPDATE public.s35_inventory SET on_hand=on_hand-p_quantity,
    reserved=reserved-CASE WHEN p_reservation_id IS NULL THEN 0 ELSE p_quantity END,
@@ -873,17 +902,17 @@ BEGIN
  DO UPDATE SET on_hand=public.s35_inventory.on_hand+EXCLUDED.on_hand,updated_at=now();
 
  INSERT INTO public.s35_receipts(fayuca_id,order_item_id,delivery_item_id,
-  reservation_id,delivery_source_key,perfume_id,quantity,actor_id,idempotency_key)
+  reservation_id,delivery_source_key,perfume_id,quantity,unit_cost_mxn,payment_reference,actor_id,idempotency_key)
  VALUES(p_fayuca_id,v_order_item,p_delivery_item_id,p_reservation_id,v_delivery_key,
-  v_perfume,p_quantity,v_actor,p_request_id)
+  v_perfume,p_quantity,CASE WHEN v_mode='owned' THEN 200 ELSE 0 END,
+  CASE WHEN v_mode='owned' THEN btrim(p_paid_reference) END,v_actor,p_request_id)
  RETURNING id INTO v_receipt;
  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref,description)
  VALUES(p_fayuca_id,v_perfume,'fayuca_receipt',p_quantity,v_actor,
    v_receipt::text,'Traslado central → Fayuca por pedido confirmado');
  RETURN v_receipt;
 END $$;
-REVOKE ALL ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.s35_receive_order_delivery(uuid,uuid,integer,uuid,uuid,text) FROM PUBLIC,anon,authenticated;
 
 -- ===== fayucas-delivery-guard-draft.sql =====
 -- S35 safety gate for legacy delivery reversals (DRAFT, staging only).
@@ -923,7 +952,7 @@ BEGIN
     RAISE EXCEPTION 'S35: la identidad de una entrega acreditada es inmutable';
   END IF;
   IF v_received>v_new_units THEN
-    RAISE EXCEPTION 'S35: entrega acreditada a Fayuca (% unidades). Reversa primero la recepción desde administración.',v_received
+    RAISE EXCEPTION 'S35: entrega acreditada a Fayuca (% unidades). Regresa primero la entrega a pendientes.',v_received
       USING ERRCODE='23514';
   END IF;
   IF TG_OP='DELETE' THEN RETURN OLD; END IF;
@@ -1032,8 +1061,129 @@ BEGIN
   v_user,v_reversal::text,v_reason);
  RETURN v_reversal;
 END $$;
-REVOKE ALL ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) FROM PUBLIC,anon;
-GRANT EXECUTE ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) TO authenticated;
+-- INTERNA: se usa al regresar una entrega a pendientes (s35_admin_set_delivery_units).
+REVOKE ALL ON FUNCTION public.s35_admin_reverse_receipt(uuid,uuid,text) FROM PUBLIC,anon,authenticated;
+
+-- ===== fayucas-delivery-sync-draft.sql =====
+-- PRIVÉ S35 · "marcar entregado" y el inventario de la Fayuca en UNA transacción (BORRADOR).
+-- Envuelve admin_set_delivery_units_v28 sin modificarla. Pedidos habituales y muestras no mueven stock.
+-- Renglones de Fayuca de un corte, para que administración los identifique antes de entregar.
+CREATE OR REPLACE FUNCTION public.s35_admin_delivery_lines(p_cycle_id uuid)
+RETURNS TABLE(order_item_id uuid, fayuca_name text, destination text, ownership_mode text)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ PERFORM public.assert_active_admin();
+ RETURN QUERY SELECT ol.order_item_id,f.display_name,ol.destination,f.ownership_mode
+ FROM public.s35_order_lines ol JOIN public.s35_fayucas f ON f.id=ol.fayuca_id
+ JOIN public.order_items oi ON oi.id=ol.order_item_id JOIN public.orders o ON o.id=oi.order_id
+ WHERE o.cycle_id=p_cycle_id AND o.status='confirmed';
+END $$;
+
+CREATE OR REPLACE FUNCTION public.s35_admin_set_delivery_units(
+ p_delivery_keys text[],p_order_item_ids uuid[],p_units integer[],p_delivered boolean,
+ p_paid_reference text DEFAULT NULL
+) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE
+ v_total integer;
+ v_line record;
+ v_receipt record;
+ v_owned integer;
+ v_owned_fayuca uuid;
+ v_delivery uuid;
+ v_left integer;
+ v_take integer;
+ v_res record;
+BEGIN
+ PERFORM public.assert_active_admin();
+ -- Fayuca primero, igual que ventas y apartados.
+ PERFORM 1 FROM public.s35_fayucas f WHERE f.id IN (
+  SELECT ol.fayuca_id FROM public.s35_order_lines ol WHERE ol.order_item_id=ANY(p_order_item_ids))
+ ORDER BY f.id FOR UPDATE;
+
+ IF p_delivered IS FALSE THEN
+  -- Devuelve el inventario antes de quitar la marca; falla si la Fayuca ya lo vendió.
+  FOR v_receipt IN SELECT r.id FROM unnest(p_delivery_keys,p_order_item_ids) k(key,item)
+   JOIN public.s35_receipts r ON r.order_item_id=k.item AND r.delivery_source_key=k.key
+   WHERE NOT EXISTS(SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id)
+   ORDER BY r.perfume_id,r.created_at,r.id LOOP
+   PERFORM public.s35_admin_reverse_receipt(v_receipt.id,gen_random_uuid(),'Entrega regresada a pendientes');
+  END LOOP;
+ END IF;
+
+ -- Valida corte, cantidades vigentes y duplicados.
+ v_total:=public.admin_set_delivery_units_v28(p_delivery_keys,p_order_item_ids,p_units,p_delivered);
+ IF NOT p_delivered THEN RETURN v_total; END IF;
+
+ -- Inventario propio: la primera caja se valida con el total de esta entrega.
+ SELECT coalesce(sum(k.units),0)::integer,min(f.id::text)::uuid INTO v_owned,v_owned_fayuca
+ FROM unnest(p_delivery_keys,p_order_item_ids,p_units) k(key,item,units)
+ JOIN public.s35_order_lines ol ON ol.order_item_id=k.item
+ JOIN public.s35_fayucas f ON f.id=ol.fayuca_id AND f.ownership_mode='owned'
+ WHERE regexp_replace(k.key,':pending$','')=k.item::text||':perfume';
+ IF v_owned>0 THEN
+  IF EXISTS(SELECT 1 FROM public.s35_order_lines ol JOIN public.s35_fayucas f ON f.id=ol.fayuca_id
+    WHERE ol.order_item_id=ANY(p_order_item_ids) AND f.ownership_mode='owned' AND f.id<>v_owned_fayuca) THEN
+   RAISE EXCEPTION 'Entrega por separado cada Fayuca de inventario propio: su pago es distinto';
+  END IF;
+  IF v_owned<30 AND NOT EXISTS(SELECT 1 FROM public.s35_transfer_batches b WHERE b.fayuca_id=v_owned_fayuca)
+   AND NOT EXISTS(SELECT 1 FROM public.s35_receipts r WHERE r.fayuca_id=v_owned_fayuca) THEN
+   RAISE EXCEPTION 'La primera caja de inventario propio requiere al menos 30 perfumes';
+  END IF;
+ END IF;
+
+ FOR v_line IN SELECT k.item,k.units,ol.fayuca_id,oi.perfume_id
+  FROM unnest(p_delivery_keys,p_order_item_ids,p_units) k(key,item,units)
+  JOIN public.s35_order_lines ol ON ol.order_item_id=k.item AND ol.destination<>'regular'
+  JOIN public.order_items oi ON oi.id=k.item
+  WHERE regexp_replace(k.key,':pending$','')=k.item::text||':perfume'
+  ORDER BY oi.perfume_id,k.item LOOP
+  SELECT di.id INTO v_delivery FROM public.delivery_items di WHERE di.assignment_key=v_line.item::text||':perfume';
+  v_left:=v_line.units;
+  -- Usa primero los apartados de esta partida, luego los libres más antiguos.
+  FOR v_res IN SELECT r.id,r.quantity-r.fulfilled_quantity AS pending FROM public.s35_reservations r
+   WHERE r.fayuca_id=v_line.fayuca_id AND r.perfume_id=v_line.perfume_id AND r.status='active'
+    AND (r.order_item_id IS NULL OR r.order_item_id=v_line.item)
+   ORDER BY (r.order_item_id IS NULL),r.created_at,r.id LOOP
+   EXIT WHEN v_left=0;
+   v_take:=least(v_left,v_res.pending);
+   PERFORM public.s35_receive_order_delivery(v_line.fayuca_id,v_delivery,v_take,gen_random_uuid(),v_res.id,p_paid_reference);
+   v_left:=v_left-v_take;
+  END LOOP;
+  IF v_left>0 THEN
+   PERFORM public.s35_receive_order_delivery(v_line.fayuca_id,v_delivery,v_left,gen_random_uuid(),NULL,p_paid_reference);
+  END IF;
+ END LOOP;
+ RETURN v_total;
+END $$;
+
+-- Invariante al confirmar la transacción: entregado = recibido por la Fayuca.
+-- Impide que una pantalla antigua marque la entrega sin mover el inventario.
+CREATE OR REPLACE FUNCTION public.s35_check_delivery_received()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE v_units integer; v_received integer;
+BEGIN
+ SELECT di.delivered_units INTO v_units FROM public.delivery_items di
+ JOIN public.s35_order_lines ol ON ol.order_item_id=di.order_item_id AND ol.destination<>'regular'
+ WHERE di.id=NEW.id AND di.assignment_key=di.order_item_id::text||':perfume';
+ IF NOT FOUND THEN RETURN NULL; END IF;
+ SELECT coalesce(sum(r.quantity),0)::integer INTO v_received FROM public.s35_receipts r
+ WHERE r.order_item_id=NEW.order_item_id
+  AND NOT EXISTS(SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id);
+ IF v_received IS DISTINCT FROM v_units THEN
+  RAISE EXCEPTION 'Esta entrega es de una Fayuca y debe mover su inventario. Recarga la página de administración'
+   USING ERRCODE='23514';
+ END IF;
+ RETURN NULL;
+END $$;
+DROP TRIGGER IF EXISTS s35_delivery_received ON public.delivery_items;
+CREATE CONSTRAINT TRIGGER s35_delivery_received AFTER INSERT OR UPDATE ON public.delivery_items
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.s35_check_delivery_received();
+
+REVOKE ALL ON FUNCTION public.s35_check_delivery_received() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.s35_admin_delivery_lines(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.s35_admin_set_delivery_units(text[],uuid[],integer[],boolean,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.s35_admin_delivery_lines(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.s35_admin_set_delivery_units(text[],uuid[],integer[],boolean,text) TO authenticated;
 
 -- ===== fayucas-archive-draft.sql =====
 -- S35: archivado compatible con historial de inventario y guardas logísticas.
@@ -1070,4 +1220,96 @@ END $$;
 
 REVOKE ALL ON FUNCTION public.s35_admin_archive_delivery_cycle(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.s35_admin_archive_delivery_cycle(uuid) TO authenticated;
+
+-- ===== fayucas-admin-draft.sql =====
+-- PRIVÉ S35 · alta de Fayucas y captura de stock central (BORRADOR; solo administración).
+-- Alta o edición: una Fayuca por distribuidor. Repetir la misma solicitud no duplica.
+CREATE OR REPLACE FUNCTION public.s35_admin_save_fayuca(
+ p_distributor_id uuid, p_display_name text, p_ownership_mode text,
+ p_enabled boolean, p_capacity integer DEFAULT NULL
+) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE
+ v_old public.s35_fayucas%ROWTYPE;
+ v_id uuid;
+ v_name text:=btrim(coalesce(p_display_name,''));
+BEGIN
+ PERFORM public.assert_active_admin();
+ IF length(v_name) NOT BETWEEN 2 AND 100 THEN RAISE EXCEPTION 'El nombre debe tener de 2 a 100 caracteres'; END IF;
+ IF p_ownership_mode IS NULL OR p_ownership_mode NOT IN ('consignment','owned') OR p_enabled IS NULL THEN
+  RAISE EXCEPTION 'Elige modalidad y estado de la Fayuca';
+ END IF;
+ IF p_capacity<1 THEN RAISE EXCEPTION 'La capacidad debe ser mayor a cero'; END IF;
+ -- Bloquear el perfil serializa dos altas simultáneas del mismo distribuidor.
+ PERFORM 1 FROM public.profiles p WHERE p.id=p_distributor_id AND p.role='distributor'
+  AND (p.status='active' OR NOT p_enabled) FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Selecciona una cuenta de distribuidor activa'; END IF;
+ SELECT * INTO v_old FROM public.s35_fayucas f WHERE f.distributor_id=p_distributor_id FOR UPDATE;
+ IF v_old.id IS NULL THEN
+  INSERT INTO public.s35_fayucas(distributor_id,display_name,ownership_mode,enabled,capacity)
+  VALUES(p_distributor_id,v_name,p_ownership_mode,p_enabled,p_capacity) RETURNING id INTO v_id;
+  RETURN v_id;
+ END IF;
+ -- La modalidad define deuda y cobros: no cambia si ya hubo operación.
+ IF v_old.ownership_mode<>p_ownership_mode AND (
+   EXISTS(SELECT 1 FROM public.s35_movements m WHERE m.fayuca_id=v_old.id)
+   OR EXISTS(SELECT 1 FROM public.s35_payments y WHERE y.fayuca_id=v_old.id)) THEN
+  RAISE EXCEPTION 'Esta Fayuca ya tiene movimientos: su modalidad no puede cambiar';
+ END IF;
+ UPDATE public.s35_fayucas SET display_name=v_name,ownership_mode=p_ownership_mode,
+  enabled=p_enabled,capacity=p_capacity,updated_at=now() WHERE id=v_old.id;
+ RETURN v_old.id;
+END $$;
+
+-- receipt: suma piezas que llegaron. count: fija el físico contado y exige el saldo
+-- que se veía en pantalla, para no pisar movimientos hechos mientras se contaba.
+CREATE OR REPLACE FUNCTION public.s35_admin_record_central_stock(
+ p_perfume_id uuid, p_mode text, p_quantity integer, p_request_id uuid,
+ p_expected_on_hand integer DEFAULT NULL, p_note text DEFAULT NULL
+) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE
+ v_user uuid:=auth.uid();
+ v_old public.s35_central_entries%ROWTYPE;
+ v_stock public.s35_inventory%ROWTYPE;
+ v_new integer;
+ v_note text:=nullif(btrim(p_note),'');
+BEGIN
+ PERFORM public.assert_active_admin();
+ IF p_request_id IS NULL OR p_mode IS NULL OR p_mode NOT IN ('receipt','count') OR p_quantity IS NULL
+   OR p_quantity NOT BETWEEN (CASE WHEN p_mode='receipt' THEN 1 ELSE 0 END) AND 9999
+   OR length(v_note)>500 THEN
+  RAISE EXCEPTION 'Captura de stock inválida';
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.perfumes p WHERE p.id=p_perfume_id) THEN RAISE EXCEPTION 'Perfume inexistente'; END IF;
+ INSERT INTO public.s35_inventory(fayuca_id,perfume_id) VALUES(NULL,p_perfume_id)
+ ON CONFLICT (fayuca_id,perfume_id) DO NOTHING;
+ SELECT * INTO v_stock FROM public.s35_inventory
+ WHERE fayuca_id IS NULL AND perfume_id=p_perfume_id FOR UPDATE;
+ SELECT * INTO v_old FROM public.s35_central_entries e WHERE e.request_id=p_request_id;
+ IF FOUND THEN
+  IF v_old.perfume_id<>p_perfume_id OR v_old.mode<>p_mode OR v_old.quantity<>p_quantity THEN
+   RAISE EXCEPTION 'La clave de operación ya fue utilizada para otra captura';
+  END IF;
+  RETURN v_old.new_on_hand;
+ END IF;
+ IF p_mode='count' AND p_expected_on_hand IS DISTINCT FROM v_stock.on_hand THEN
+  RAISE EXCEPTION 'El stock central cambió a % piezas. Actualiza y vuelve a contar',v_stock.on_hand;
+ END IF;
+ v_new:=CASE WHEN p_mode='receipt' THEN v_stock.on_hand+p_quantity ELSE p_quantity END;
+ IF v_new<v_stock.reserved THEN
+  RAISE EXCEPTION 'Hay % piezas apartadas: libera apartados antes de registrar un conteo menor',v_stock.reserved;
+ END IF;
+ UPDATE public.s35_inventory SET on_hand=v_new,updated_at=now() WHERE id=v_stock.id;
+ INSERT INTO public.s35_central_entries(request_id,perfume_id,mode,quantity,previous_on_hand,new_on_hand,note,actor_id)
+ VALUES(p_request_id,p_perfume_id,p_mode,p_quantity,v_stock.on_hand,v_new,v_note,v_user);
+ IF v_new<>v_stock.on_hand THEN
+  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref,description)
+  VALUES(NULL,p_perfume_id,CASE WHEN p_mode='receipt' THEN 'central_receipt' ELSE 'central_adjustment' END,
+   v_new-v_stock.on_hand,v_user,p_request_id::text,v_note);
+ END IF;
+ RETURN v_new;
+END $$;
+REVOKE ALL ON FUNCTION public.s35_admin_save_fayuca(uuid,text,text,boolean,integer) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.s35_admin_record_central_stock(uuid,text,integer,uuid,integer,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.s35_admin_save_fayuca(uuid,text,text,boolean,integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.s35_admin_record_central_stock(uuid,text,integer,uuid,integer,text) TO authenticated;
 COMMIT;

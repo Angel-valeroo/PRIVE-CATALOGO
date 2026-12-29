@@ -63,7 +63,8 @@ BEGIN
  FROM pg_catalog.jsonb_array_elements(p_lines) e;
  IF v_mode='owned' THEN
   IF v_paid IS NULL THEN RAISE EXCEPTION 'Confirma referencia del pago liquidado'; END IF;
-  SELECT COUNT(*) INTO v_prior FROM public.s35_transfer_batches WHERE fayuca_id=p_fayuca_id;
+  SELECT (SELECT count(*) FROM public.s35_transfer_batches WHERE fayuca_id=p_fayuca_id)
+   +(SELECT count(*) FROM public.s35_receipts WHERE fayuca_id=p_fayuca_id) INTO v_prior;
   IF v_prior=0 AND v_total<30 THEN
    RAISE EXCEPTION 'La primera caja de inventario propio requiere al menos 30 perfumes';
   END IF;

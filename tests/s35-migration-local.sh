@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ensaya la migración S35 en un PostgreSQL LOCAL y desechable (socket, sin red). No toca Supabase.
-# Uso (como root o postgres): bash tests/s35-migration-local.sh [migración.sql]
+# Uso (como root o postgres): [S35_UI=1] bash tests/s35-migration-local.sh [migración.sql]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 migration="${1:-docs/s35/PRIVE-S35-MIGRACION-REVISADA.sql}"
@@ -22,15 +22,17 @@ if [ $# = 0 ]; then
   bash tools/build-s35-migration.sh "$dir/gen.sql"
   cmp "$dir/gen.sql" "$migration" || { echo "La migración no coincide con los borradores: ejecuta tools/build-s35-migration.sh"; exit 1; }
 fi
+q -d template1 -c "create database sin_s35 template postgres"
 schema() { pg_dump -h "$dir" -U postgres -s postgres | grep -v '^\\\(un\)\?restrict '; }
 schema > "$dir/antes"
 q -f "$migration"; q -f docs/s35/PRIVE-S35-ROLLBACK.sql; schema > "$dir/despues"
 cmp "$dir/antes" "$dir/despues"; echo "OK migración y reversión dejan el esquema idéntico"
 q -f "$migration"
+q -d template1 -c "create database con_s35 template postgres"
 PGOPTIONS='' q -f tests/s35-db/03-pruebas.sql 2>&1 >/dev/null | grep -E 'OK|FALLA|ERROR' | sed 's/^.*NOTICE:  //' | tee "$dir/res"
 ! grep -qE 'FALLA|ERROR' "$dir/res"
-# Dos sesiones simultáneas intentan vender las 3 piezas restantes: solo una lo logra.
-sale="set role authenticated; begin; select prueba.soy('a'); select public.s35_register_sale(prueba.id('fa'),prueba.id('perf1'),3,gen_random_uuid()); select pg_sleep(1); commit;"
+# Dos sesiones simultáneas intentan vender las 5 piezas restantes: solo una lo logra.
+sale="set role authenticated; begin; select prueba.soy('a'); select public.s35_register_sale(prueba.id('fa'),prueba.id('perf1'),5,gen_random_uuid()); select pg_sleep(1); commit;"
 q -c "$sale" >/dev/null 2>&1 & one=$!; q -c "$sale" >/dev/null 2>&1 & two=$!
 ok=0; wait $one && ok=$((ok+1)); wait $two && ok=$((ok+1))
 [ "$ok" = 1 ] && [ "$(q -Atc "select on_hand from public.s35_inventory where fayuca_id=prueba.id('fa') and perfume_id=prueba.id('perf1')")" = 0 ]
@@ -38,3 +40,5 @@ echo "OK ventas simultáneas no dejan inventario negativo"
 if q -f docs/s35/PRIVE-S35-ROLLBACK.sql >/dev/null 2>&1; then echo "FALLA: la reversión borró datos"; exit 1; fi
 echo "OK la reversión se niega si hay registros"
 echo "PASS migración S35: $(( $(grep -c '^OK' "$dir/res") + 3 )) comprobaciones en $("$bin/postgres" --version)"
+# Opcional: S35_UI=1 prueba además las pantallas de administración en Chromium (requiere Playwright).
+if [ "${S35_UI:-}" = 1 ]; then S35_PG="$dir" node tests/s35-admin-ui.cjs; fi
