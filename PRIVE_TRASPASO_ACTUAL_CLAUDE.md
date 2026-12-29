@@ -384,3 +384,26 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 6. **Siguiente paso exacto:** revisar el alcance restante de S35 y preparar las pruebas finales antes de autorizar cualquier migración o publicación.
 
 **Resultado de pruebas manuales:** vista de distribuidor y panel administrativo aprobados por el usuario · **Producción:** no publicada.
+
+## Registro de sincronización Site S33 — 2026-12-29
+
+1. **Qué se hizo:** se sincronizó el Site privado S33 con los archivos S35 de la rama `claude/project-thread-qo09xa`: portal/distribuidor actualizado, estilos de Fayucas, panel administrativo `admin/fayucas-s35.html` y este traspaso.
+2. **Qué falta:** repetir en Safari la prueba de las pantallas sincronizadas. La validación de RLS, transacciones y cobros reales sigue fuera del Site de pruebas.
+3. **Qué se decidió:** usar el Site de ChatGPT como entorno de revisión, sin Netlify, sin publicación de producción y sin migración de Supabase.
+4. **Pruebas realizadas:** `node --check dist/portal/portal.js` pasó; el Site se publicó correctamente en privado.
+5. **Errores o bloqueadores:** no hubo errores de publicación. El Site sigue siendo un entorno de pantallas/flujo y no prueba la seguridad ni las transacciones reales de Supabase.
+6. **Siguiente paso exacto:** abrir nuevamente el enlace S33 desde Safari y comprobar que la versión sincronizada conserva el flujo aprobado.
+
+**Site:** `https://prive-s33-editorial-valero.selectmeringue8.chatgpt.site` · **Commit interno del Site:** `d3747fe9c8fb6a5dde156f53f2ab8399b2cbf138` · **Deploy:** exitoso.
+**Rama GitHub separada:** `codex/site-s33-sync-2026-12-29` · **Commit:** `c5ffe11436c4f1fd9f3b6ed6d5d9dcea15152d3d` · **Producción:** no publicada.
+
+## Corrección de recursos del Site — 2026-12-29
+
+1. **Qué se hizo:** se corrigió el Site S33 agregando `dist/IMAGES/` con las 1,094 imágenes usadas por el portal S35.
+2. **Qué falta:** repetir la prueba desde Safari y confirmar que las tarjetas de perfumes ya muestran sus imágenes.
+3. **Qué se decidió:** mantener el Site S33 como entorno privado de pruebas y conservar producción, Netlify y Supabase sin cambios.
+4. **Pruebas realizadas:** `node --check dist/portal/portal.js` pasó; el despliegue privado del Site terminó con estado exitoso.
+5. **Errores o bloqueadores:** el error visible era que el portal nuevo resolvía rutas `IMAGES/...` que no estaban dentro de `dist/` del Site. Ya se corrigió en el checkout del Site.
+6. **Siguiente paso exacto:** abrir de nuevo `/inventario/?vista=distribuidor&cuenta=s33-demo-user` y comprobar carga de tarjetas e imágenes.
+
+**Nuevo commit interno del Site:** `056f7fc72081a21ec8f2dbbcf3e9ea699071e25f` · **Deploy privado:** exitoso · **Producción:** no publicada.
