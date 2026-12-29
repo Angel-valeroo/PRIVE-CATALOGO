@@ -1,3 +1,4 @@
+@import url('/s35-mobile-safe-area.css?v=35.5');
 /* S33: shared palette, no additional network requests for night art */
 :root{--s33-bg:#f3f8fb;--s33-panel:#fff;--s33-text:#172a39;--s33-muted:#466071;--s33-accent:#14668b;--s33-line:#cadce5;--s33-stage:#e6f1f8;--s33-warm:#f1f6f9}
 :root[data-s33-theme=dark]{--s33-bg:#0c1725;--s33-panel:#142438;--s33-text:#edf5fb;--s33-muted:#b7c8d8;--s33-accent:#73cbe9;--s33-line:#30485e;--s33-stage:#223c54;--s33-warm:#1b3044;color-scheme:dark}

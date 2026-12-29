@@ -1,0 +1,11 @@
+/* S35.5 — barras seguras para iPhone y gestos de interacción.
+   El zoom con dos dedos permanece disponible; se bloquea únicamente el doble toque. */
+html,button,a,[role="button"]{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
+.s32-public .s32-header{position:sticky!important;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top))!important;background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-s33-theme="dark"] .s32-public .s32-header{background:rgba(12,23,37,.9)!important}
+.s32-subpage .new-hero-nav,.s32-subpage .top-back,.s32-directory .dist-top{position:sticky;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-s33-theme="dark"] .s32-subpage .new-hero-nav,html[data-s33-theme="dark"] .s32-subpage .top-back,html[data-s33-theme="dark"] .s32-directory .dist-top{background:rgba(12,23,37,.9)}
+.prive-portal .portal-topbar,.prive-admin .topbar,body:has(>.header-inner)>header{position:sticky;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-s33-theme="dark"] .prive-portal .portal-topbar,html[data-s33-theme="dark"] .prive-admin .topbar,html[data-theme="dark"] body:has(>.header-inner)>header{background:rgba(12,23,37,.9)}
+.prive-portal .portal-topbar,.prive-admin .topbar{margin-top:calc(-1 * max(8px,env(safe-area-inset-top)))}
