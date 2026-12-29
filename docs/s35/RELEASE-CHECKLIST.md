@@ -2,6 +2,12 @@
 
 **Estado:** desarrollo aislado, NO publicar ni ejecutar en producción. Rama: `s35-fayucas-integracion-segura`.
 
+## Pruebas internas en ChatGPT (sin Netlify)
+- Las revisiones visuales e interacciones de prototipo se realizan dentro de ChatGPT; no utilizamos Netlify como entorno de pruebas.
+- `docs/s35/business-rules-simulation.test.cjs`: 12 escenarios deterministas ejecutados en un entorno JavaScript aislado y aprobados: apartados, entrega parcial, idempotencia, deudas, abonos, compra propia, resurtidos y muestras.
+- `docs/s35/fayucas-samples-guard-draft.sql`: borrador de validación SQL de máximo una muestra dependiente por línea etiquetada Fayuca; no altera pedidos regulares.
+- **Límite de evidencia:** los escenarios son una simulación de las reglas y NO ejecutan procedimientos PostgreSQL; no acreditan integridad, seguridad, permisos, compatibilidad con entregas reales ni experiencia Safari.
+
 ## Panel real de lectura (rama aislada)
 - `admin/fayucas-s35.html` conserva estilo S35 V6, tema claro/oscuro, filtros y KPIs.
 - Consulta datos del proyecto Supabase con sesión de admin activa; rechaza una sesión no admin.
