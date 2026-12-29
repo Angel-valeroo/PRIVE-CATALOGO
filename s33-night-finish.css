@@ -1,0 +1,188 @@
+/* S33.2 — shared finishing layer for both modes. */
+html[data-s33-theme=dark]{color-scheme:dark!important;background:#0b1420!important;color:#eaf2fa;--s33-bg:#0b1420;--s33-panel:#152435;--s33-text:#edf5fb;--s33-muted:#b4c6d6;--s33-accent:#86cce9;--s33-line:#32465b;--s33-stage:#20364b;--s33-warm:#192b3e;--s32-paper:#152435;--s32-ink:#edf5fb;--s32-blue:#86cce9;--s32-muted:#b4c6d6;--s32-line:#32465b;--s32-stage:#20364b;--advisor-bg:#152435;--advisor-line:#32465b}
+html[data-s33-theme=dark] body:is(.s32-public,.s32-subpage,.s32-directory,.s29-admin-order){background:var(--s33-bg)!important;color:var(--s33-text)!important;color-scheme:dark!important}
+html[data-s33-theme=dark] body :is(input,textarea,select){color:var(--s33-text)!important;-webkit-text-fill-color:var(--s33-text);caret-color:var(--s33-accent)}
+html[data-s33-theme=dark] body :is(input,textarea)::placeholder{color:#a4b9ca!important;-webkit-text-fill-color:#a4b9ca!important;opacity:1}
+html[data-s33-theme=dark] body :is(input,textarea):-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #172b3c inset!important;-webkit-text-fill-color:var(--s33-text)!important}
+html[data-s33-theme=dark] :is(.search-box,.catalog-search-dock__box,.s32-public .search-box,.s29-admin-order .search-box){background:#172b3c!important;border-color:#344b60!important;color:#eaf2fa!important}
+html[data-s33-theme=dark] :is(.search-box,.catalog-search-dock__box) input{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-s33-theme=dark] :is(.search-svg,.catalog-search-dock__icon){color:#bdd9eb!important;stroke:#bdd9eb!important}
+html[data-s33-theme=dark] :is(.search-clear,.catalog-search-dock__clear,.s33-search-clear){background:#283f53!important;color:#e2f1fc!important;border-color:#425c71!important}
+html[data-s33-theme=dark] .s32-public :is(.hero,.hero-inner,main,.catalog-shell,.s32-header){background:var(--s33-bg)!important;color:var(--s33-text)!important}
+html[data-s33-theme=dark] .s32-public .s32-categories button{background:#172e44!important;color:#83c5ef!important;border-color:#344e68!important}
+html[data-s33-theme=dark] .s32-public .s32-categories button:nth-child(2){background:#352235!important;color:#efa5ca!important;border-color:#65425a!important}
+html[data-s33-theme=dark] .s32-public .s32-categories button:nth-child(3){background:#17362f!important;color:#8cdbb8!important;border-color:#355c50!important}
+html[data-s33-theme=dark] .s32-public .s32-categories strong{color:#f0f6fb!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner{background-size:cover!important;background-position:center!important;background-blend-mode:normal!important;background-color:#14283b!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=men]{background-image:url('/assets/s33-night/men.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=women]{background-image:url('/assets/s33-night/women.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=unisex]{background-image:url('/assets/s33-night/unisex.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=favorites]{background-image:url('/assets/s33-night/favorites.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=sweet]{background-image:url('/assets/s33-night/sweet.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=winter]{background-image:url('/assets/s33-night/winter.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner::before{background:linear-gradient(90deg,#071321e8 0%,#0a152cb0 30%,#08132120 66%,transparent 100%)!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner :is(h3,p,span).prive-banner-eyebrow,html[data-s33-theme=dark] .s32-public .s32-themed-banner .prive-banner-copy :is(h3,p,span){color:#f5f9fc!important;text-shadow:0 1px 6px #0009!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner .prive-banner-cta{background:#14658c!important;color:white!important;border:1px solid #528eb2!important}
+html[data-s33-theme=dark] .s32-public :is(.prive-banner-product,.s32-rail-image,.image-stage,.s32-result-stage,.s32-related-stage,.detail-bottle-stage,.new-image,.top-image) img{filter:drop-shadow(0 7px 8px #0008)!important}
+html[data-s33-theme=dark] .s32-public :is(.image-stage,.s32-rail-image,.top-sales-image,.s32-result-stage,.s32-related-stage,.detail-media,.detail-bottle-stage,.new-image,.top-image),html[data-s33-theme=dark] .s29-admin-order :is(.p29-product-stage,.p29-rail-stage,.p29-cart-thumb,.s30-new-image){background:radial-gradient(ellipse at 50% 35%,#45647c,#1d3449 57%,#142335 100%)!important;border-color:var(--s33-line)!important}
+html[data-s33-theme=dark] .s32-public .s32-advisor-banner{background:linear-gradient(90deg,#0b2033eb,#0d223761 65%),url('/assets/advisor-night/banner-4.webp') right center/cover no-repeat!important;color:#f5faff!important}
+html[data-s33-theme=dark] .s32-public .s32-advisor-banner span{background:transparent!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .s32-advisor-banner :is(strong,small){color:white!important}
+html[data-s33-theme=dark] .s32-public .s32-advisor-banner b{background:#185f84!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .s32-drawer{background:#122234!important;color:#ebf4fa!important;border-color:#30465c!important}
+html[data-s33-theme=dark] .s32-public .s32-drawer>a{background:#1b3044!important;border-color:#344b60!important;color:#e7f2fa!important}
+html[data-s33-theme=dark] .s32-public .s32-drawer-head :is(strong,button){color:#e7f2fa!important}
+html[data-s33-theme=dark] .s32-public .s32-drawer-head button{background:#24394d!important}
+html[data-s33-theme=dark] :is(.s32-dock,.s29-dock){background:#0e1b29!important;border-color:#30475c!important;box-shadow:0 -3px 15px #0004!important}
+html[data-s33-theme=dark] :is(.s32-dock a,.s29-dock .s29-tab){background:transparent!important;color:#b9cddd!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html[data-s33-theme=dark] :is(.s32-dock a,.s29-dock .s29-tab) svg{background:none!important;color:inherit!important}
+html[data-s33-theme=dark] :is(.s32-dock a[aria-current=page],.s29-dock .s29-tab.is-active){background:#203b50!important;color:#a8dfff!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=home] svg path,html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=catalog] svg rect{fill:#79c9ef!important;stroke:#79c9ef!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=advisor] svg path{fill:#ffd45d!important;stroke:#de9d31!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=new] svg path:first-child{fill:#ff803e!important;stroke:#ff803e!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=new] svg path:last-child{fill:#ffe69b!important;stroke:#ffe69b!important}
+html[data-s33-theme=dark] #s32ScrollHint{background:#203b50!important;color:#deeffb!important;border-color:#5683a4!important}
+html[data-s33-theme=dark] .s32-public :is(#perfumeDialog,#advisorDialog){background:#0b1420!important;color:#edf5fb!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-copy,.detail-glass-panel,.detail-section,.related-section,.detail-layout){background:#0f1e2e!important;color:#edf5fb!important;border-color:#30485b!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-label,.detail-description,.detail-designer,#detailName,.related-heading h3){color:#edf5fb!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-section-note,.related-heading p,.related-card>small,.related-reason,.s32-family-copy small){color:#b6cada!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-section,.related-section){padding:16px 12px!important;margin:0!important;border-top:1px solid #30485b!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.related-card,.s32-note-list li,#detailFamily.s32-family-card,.notes-grid>div){background:#172a3e!important;border-color:#375269!important;color:#e6f1fa!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.related-card strong,.s32-note-list li>span:last-child,.s32-family-copy strong){color:#eaf4fc!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-use-chip,.detail-chip,.use-chip,.detail-tag,.tag-button,.use-link,.note-link){background:#203b50!important;color:#c5e8fc!important;border-color:#3d5b71!important}
+html[data-s33-theme=dark] .s32-public :is(#perfumeDialog,#advisorDialog) :is(.dialog-close,.dialog-back){background:#20374b!important;color:#eaf2fa!important;border:1px solid #57758e!important;box-shadow:0 2px 12px #0005!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.advisor-shell,.advisor-head,.advisor-actions,.advisor-results,.advisor-steps){background:#0f1e2e!important;color:#edf5fb!important;border-color:#30485b!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .journey-prompt{background:#14283a!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .journey-prompt::after{background:linear-gradient(90deg,#081625e8,#0d2034a1 43%,transparent 83%)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.journey-prompt-copy,.advisor-question,.advisor-step-label,.advisor-question-note,.journey-wordmark,.advisor-progress-text){color:#edf5fb!important;text-shadow:0 1px 3px #0007!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.journey-prompt-art,.journey-option-art,.journey-photo img,.s32-profile-photo){filter:none!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.advisor-option,.journey-option-text,.advisor-result-card,.advisor-no-match){background:#182a3d!important;color:#edf5fb!important;border-color:#354e64!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.advisor-option strong,.advisor-result-card h4,.advisor-results-heading h3){color:#edf5fb!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(.advisor-option small,.advisor-result-card p,.advisor-results-heading p){color:#c4d5e3!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-option.is-selected{background:#244760!important;border-color:#86cce9!important;box-shadow:0 0 0 2px #86cce935!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-actions #advisorNext{background:linear-gradient(110deg,#155b80,#1f759c)!important;color:white!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog :is(#advisorBack,#advisorSkip,#advisorRestart){color:#bce3fa!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-results-heading{background:linear-gradient(90deg,#10283cd9,#10233760),url('/assets/s33-night/favorites.webp') center/cover!important}
+html[data-s33-theme=dark] .s32-public .s32-family-photo{filter:none!important}
+html[data-s33-theme=dark] #priveTrustNotice :is(.prive-trust-warning,.prive-trust-alert-band){background:#382b30!important;color:#ffc5b2!important;border-color:#8b5150!important}
+html[data-s33-theme=dark] #priveTrustNotice .prive-trust-warning strong{color:#ffe0d2!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-shell,.dist-hero,.dist-top){background:#0b1420!important;color:#edf5fb!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-card,.dist-card-inner,.dist-profile-panel,.dist-profile-modal,.dist-alert,.dist-contact,.dist-profile-network,.dist-network-member,.dist-btn--secondary){background:#172a3d!important;color:#e6f3fc!important;border-color:#365167!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-brand,.dist-back,.dist-view-profile,.dist-profile-close){color:#9fdaff!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-lead,.dist-note,.dist-meta,.dist-alias){color:#bed0e0!important}
+html[data-s33-theme=dark] .s32-directory .dist-status{background:#183d36!important;color:#a1e4c5!important}
+html[data-s33-theme=dark] .s29-admin-order :is(.cart-note,.cart-note strong,.cart-presentation,.cart-code,#cartDiscountMessage,#orderDiscountMessage,.order-progress-head span,.history-detail-item span,.cart-totals-card small,.p29-product-name small,.cart-empty span,.note-field small){color:#c4d5e4!important}
+html[data-s33-theme=dark] .s29-admin-order :is(.cart-note strong,.cart-code strong,.cart-presentation strong,.history-detail-item strong,.order-progress-head strong){color:#f0f6fc!important}
+html[data-s33-theme=dark] .s29-admin-order .p29-editorial{background:linear-gradient(270deg,#0c1b2fe6,#0c1b2f33),url('/assets/s33-night/winter.webp') center/cover!important;color:#f3f8ff!important}
+html[data-s33-theme=dark] .s29-admin-order .s30-campaign-new{background:linear-gradient(270deg,#24172ce8,#24172c22),url('/assets/s33-night/women.webp') center/cover!important}
+html[data-s33-theme=dark] .s29-admin-order .s30-campaign-explore{background:linear-gradient(270deg,#112d28e8,#112d2822),url('/assets/s33-night/unisex.webp') center/cover!important}
+html[data-s33-theme=dark] .s29-admin-order .p29-editorial :is(strong,small,span,p){color:#f0f6fc!important}
+/* Keep the shell entrance subtle; bottle motion is shared by both themes below. */
+html #priveAccessGate :is(.prive-gate-logo,.prive-entry-option,.prive-entry-shell),.s33-login-brand{animation:none!important;transform:none!important}
+html #priveAccessGate .prive-gate-logo,.s33-login-brand{background:none!important;color:var(--s33-text)!important;-webkit-text-fill-color:currentColor!important}
+html #priveAccessGate .prive-entry-shell{animation:s33-rise .35s ease-out both!important}
+.s33-entry-photos,.s33-login-visual{height:clamp(92px,29vw,138px);margin:10px 0;box-shadow:none}
+#loginView .auth-card{max-width:470px;width:100%;box-sizing:border-box}
+#loginView .auth-form :is(input,textarea){font-size:16px!important}
+#loginView .auth-form input:focus{outline:2px solid var(--s33-accent)!important;outline-offset:2px}
+.s33-theme-switch:focus-visible{outline:2px solid var(--s33-accent)!important}
+@media(prefers-reduced-motion:reduce){html #priveAccessGate .prive-entry-shell{animation:none!important}}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame i{background:linear-gradient(0deg,#ffed59 2%,#ff7518 43%,#e7350d 78%,#ff5423 100%)!important;box-shadow:0 0 .28em #fa5d3370!important}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame b{background:linear-gradient(0deg,#fff5b6 3%,#ffb72b 42%,#ff5b08 100%)!important}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame u{background:linear-gradient(0deg,#fffde8 12%,#ffe35e 69%,#ffac21)!important}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame::after{background:#ff8b24!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner .prive-banner-product img{filter:drop-shadow(0 4px 6px #0008) drop-shadow(0 0 12px #bbdefc35)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .journey-prompt-art img{filter:none!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-progress span{background:#69c4ec!important}
+.dist-top .s33-theme-switch{margin-inline-start:8px}
+
+/* Editorial backgrounds for the standalone arrivals and favorites pages. */
+html[data-s33-theme=dark] .s32-nuevos .new-hero[data-s33-art-theme=men]{background:linear-gradient(90deg,#0c192bea 0%,#0c192b66 52%,transparent),url('/assets/s33-night/men.webp') center/cover!important}
+html[data-s33-theme=dark] .s32-nuevos .new-hero[data-s33-art-theme=women]{background:linear-gradient(90deg,#281629ef 0%,#28162955 52%,transparent),url('/assets/s33-night/women.webp') center/cover!important}
+html[data-s33-theme=dark] .s32-nuevos .new-hero[data-s33-art-theme=unisex]{background:linear-gradient(90deg,#0e2925ed 0%,#0e292555 52%,transparent),url('/assets/s33-night/unisex.webp') center/cover!important}
+html[data-s33-theme=dark] .s32-top .top-hero{background:linear-gradient(90deg,#101d36ed 0%,#101d3666 55%,transparent),url('/assets/s33-night/favorites.webp') center/cover!important}
+
+
+/* S33.3 — preserve the brand behind the original bottle in dark mode. */
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-media{
+ background:radial-gradient(ellipse at 50% 30%,#35566d 0%,#20394e 55%,#142638 100%)!important;
+ border:1px solid #3a5267!important;
+}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-product-composition,.detail-bottle-stage,.detail-brand-mark){
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark .s32-mark-main{
+ display:block!important;top:8%!important;left:0!important;width:100%!important;
+ font-size:clamp(44px,19.8cqw,110px)!important;color:#a7c8db!important;
+ background-image:linear-gradient(112deg,#91b2c7 0%,#b5d5e5 25%,#f5ffff 34%,#b3d4e7 42%,#86aabd 54%,#b0cedf 74%,#91b2c7 100%)!important;
+ background-color:transparent!important;background-size:280% 100%!important;background-position:100% 50%;
+ -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
+ opacity:1!important;filter:drop-shadow(0 1px 0 #e7f5ff45) drop-shadow(0 2px 3px #0b142055)!important;text-shadow:none!important;
+ border:0!important;
+}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-bottle-ready::after{
+ background:linear-gradient(110deg,transparent 39%,#ffffff82 48%,#ffffffb0 50%,transparent 59%)!important;
+ background-size:350% 100%!important;
+ -webkit-mask-image:var(--s32-bottle-mask);mask-image:var(--s32-bottle-mask);
+ -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-position:center;mask-position:center;
+}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-media-frame,.detail-stage-identity,.detail-stage-caption,.detail-atmosphere,.detail-reflection){display:none!important}
+/* Four equally sized bottles at login, and a symmetric header in both palettes. */
+.s33-login-visual{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;justify-items:center;gap:6px}
+.s33-login-visual img{display:block!important;min-width:0;width:100%!important;height:100%!important;max-height:100%;object-fit:contain!important}
+#adminOrderHeader.s29-order-topbar{
+ grid-template-columns:40px 46px minmax(0,1fr) 40px 46px!important;
+ column-gap:4px!important;align-items:center;position:relative;
+}
+#adminOrderHeader #adminOrderMenuBtn{grid-column:1;grid-row:1;justify-self:center}
+#adminOrderHeader .s29-brand{grid-column:3!important;grid-row:1;justify-self:stretch;min-width:0;text-align:center}
+#adminOrderHeader .s29-avatar{grid-column:4!important;grid-row:1;justify-self:center}
+#adminOrderHeader .s33-theme-switch{grid-column:5!important;grid-row:1;justify-self:center}
+@media(max-width:390px){#adminOrderHeader #s30OrderBrand{font-size:clamp(17px,5.5vw,24px);letter-spacing:.025em;line-height:1.12}}
+.s33-login-visual{grid-template-rows:minmax(0,1fr);box-sizing:border-box;align-items:center}
+.s33-login-visual img{min-height:0!important;align-self:stretch!important}
+
+/* S33.4 — shared motion contract: day and night differ only in light/palette.
+   Reuse the established S32 reflection timing and existing bottle images. */
+.s33-entry-photos img,.s33-login-visual img{animation:none!important;transform:none}
+@keyframes s33WelcomeBottleFloat{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-4px)}
+}
+@media (prefers-reduced-motion:no-preference){
+ html[data-s33-theme] .s32-public #perfumeDialog .detail-brand-mark .s32-mark-main{animation:s32MetalLight 6s ease-in-out infinite!important}
+ html[data-s33-theme] .s32-public #perfumeDialog .s32-bottle-ready::after{display:block!important;animation:s32GlassLight 8s ease-in-out infinite!important}
+ .s33-entry-photos img,.s33-login-visual img{animation:s33WelcomeBottleFloat 4.8s ease-in-out infinite!important}
+ .s33-entry-photos img:nth-child(2),.s33-login-visual img:nth-child(2){animation-delay:-1.2s!important}
+ .s33-entry-photos img:nth-child(3),.s33-login-visual img:nth-child(3){animation-delay:-2.4s!important}
+ .s33-entry-photos img:nth-child(4),.s33-login-visual img:nth-child(4){animation-delay:-3.6s!important}
+}
+@media (prefers-reduced-motion:reduce){
+ html[data-s33-theme] .s32-public #perfumeDialog .detail-brand-mark .s32-mark-main{animation:none!important}
+ html[data-s33-theme] .s32-public #perfumeDialog .s32-bottle-ready::after{animation:none!important;display:none!important}
+ .s33-entry-photos img,.s33-login-visual img{animation:none!important;transform:none!important}
+}
+
+/* S33.5: identical, gently rotating showcases in day and night. */
+.s33-entry-photos,.s33-login-visual{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:minmax(0,1fr);align-items:stretch;justify-items:stretch;
+ gap:6px;box-sizing:border-box;perspective:600px;
+}
+.s33-bottle-slot{display:grid;place-items:center;min-width:0;min-height:0;height:100%;transform-origin:center;backface-visibility:hidden}
+.s33-entry-photos .s33-bottle-slot img,.s33-login-visual .s33-bottle-slot img{
+ display:block!important;width:100%!important;height:100%!important;min-height:0!important;min-width:0!important;
+ max-height:100%;object-fit:contain!important;
+}
+@keyframes s33BottleTurnOut{0%{transform:rotateY(0deg);opacity:1}100%{transform:rotateY(88deg);opacity:0}}
+@keyframes s33BottleTurnIn{0%{transform:rotateY(-88deg);opacity:0}100%{transform:rotateY(0deg);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .s33-bottle-slot.s33-turn-out{animation:s33BottleTurnOut .36s ease-in both}
+ .s33-bottle-slot.s33-turn-in{animation:s33BottleTurnIn .42s ease-out both}
+ .s33-bottle-slot:nth-child(2) img{animation-delay:-1.2s!important}
+ .s33-bottle-slot:nth-child(3) img{animation-delay:-2.4s!important}
+ .s33-bottle-slot:nth-child(4) img{animation-delay:-3.6s!important}
+}
+@media(prefers-reduced-motion:reduce){.s33-bottle-slot{animation:none!important;transform:none!important;opacity:1!important}}
+html[data-s33-theme=dark] .p29-rail>p{color:#b4c6d6!important}

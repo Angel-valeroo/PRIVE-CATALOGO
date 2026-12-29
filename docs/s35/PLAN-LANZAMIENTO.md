@@ -1,5 +1,7 @@
 # Plan de lanzamiento de Fayucas (S35)
 
+> **Histórico.** El lanzamiento inicial ya se hizo (`8351821`). Para publicar el diseño aprobado, seguir el registro de las 12:55 en `PRIVE_TRASPASO_ACTUAL_CLAUDE.md`: solo archivos del sitio, sin migración.
+
 29 de diciembre de 2026 · Borrador para revisión de Angel. **No autoriza publicar ni migrar.**
 
 El lanzamiento son cuatro pasos en este orden: respaldo, base de datos, reportes y páginas. Después se activa una sola Fayuca piloto. Hasta registrar el primer dato de Fayuca, todo se puede deshacer sin perder pedidos.

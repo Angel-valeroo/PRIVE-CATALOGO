@@ -285,16 +285,20 @@ async function main() {
     const seen = (page, t) => page.getByText(t).first().waitFor({ timeout: 15000 }).catch(async () => { throw new Error(`No apareció "${t}": ${(await page.locator('#status, #toast, #loginError').allTextContents()).join(' / ')}`); });
     {
       const { page, errors, context } = await screen('b', '/portal/'), was = stock('b', 'p1');
-      await page.locator('#s31AccountTab').click(); await page.locator('#s35AccountFayuca').click(); await seen(page, 'Datos actualizados.');
-      await page.locator('[data-s35-action="sale"]', { hasText: 'AROMA UNO' }).locator('button').click(); await seen(page, 'Venta registrada.');
+      await page.locator('#s31AccountTab').click(); await page.locator('#s35AccountFayuca').click(); await page.locator('#app:visible').waitFor({ timeout: 15000 });
+      await page.locator('.inventory-item', { hasText: 'AROMA UNO' }).getByRole('button', { name: 'Vender' }).click(); await page.click('#saveSale'); await seen(page, '1 pieza vendida registrada');
       equal('Mi Fayuca con sesión real: vende una pieza', was - stock('b', 'p1'), 1);
       await page.screenshot({ path: path.join(out, 'mi-fayuca.png'), fullPage: true }); assert.deepEqual(errors, []); await context.close();
     }
     {
       const { page, errors, context } = await screen('admin', '/portal/'), was = await debt('admin', f.b);
-      await page.goto('https://local.test/admin/fayucas-s35.html'); await seen(page, 'Datos reales actualizados');
-      await page.selectOption('#payShop', f.b); await page.fill('#payAmount', '100'); await page.click('#payForm [type=submit]'); await seen(page, 'Abono guardado.');
-      await page.selectOption('#returnShop', f.b); await page.selectOption('#returnPerfume', p.p1); await page.fill('#returnQuantity', '1'); await page.click('#returnForm [type=submit]'); await seen(page, 'Devolución guardada');
+      const name = admin(`select display_name from public.s35_fayucas where id='${f.b}'`).trim(), pick = async what => { await page.locator('#accounts .account-open', { hasText: name }).click(); await page.locator('#detailDialog').getByRole('button', { name: what }).click(); };
+      await page.goto('https://local.test/fayucas/'); await page.locator('#app:visible').waitFor({ timeout: 15000 });
+      await pick('Abonar'); await page.fill('#paymentAmount', '100'); await page.click('#savePayment'); await seen(page, 'Abono de $100');
+      await page.waitForTimeout(1500); await pick('Devolver'); await page.selectOption('#returnPerfume', p.p1); await page.click('#saveReturn'); await seen(page, 'de vuelta en el stock central');
+      // Enviar stock con sesión, RLS y PostgREST reales.
+      await page.waitForTimeout(1500); const had = stock('b', 'p1'); await pick('Enviar stock'); await page.locator('#sendResults .setup-photo', { hasText: 'AROMA UNO' }).locator('.qty-plus').click();
+      await page.click('#sendNext'); await page.check('#sendConfirmed'); await page.click('#sendSave'); await seen(page, '1 pieza enviada a'); equal('Enviar stock con sesión real: una pieza llega a la Fayuca', stock('b', 'p1') - had, 1);
       equal('panel con sesión real: abono de $100 y devolución', was - await debt('admin', f.b), 100);
       assert.deepEqual(errors, []); await context.close();
     }

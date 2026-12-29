@@ -9,18 +9,17 @@ const $=id=>{if(!nodes.has(id)){const n=make();n.classList={toggle:(k,v)=>v?n.cl
 const els=new Proxy({},{get(o,k){return o[k]??=$('#'+k)}});
 const body=$('body'),privileged=[make(),make()],calls=[];
 const state={profile:{role:'distributor',id:'own'},session:{user:{email:'own@example.test'}},order:{cycle_name:'Corte viernes',cutoff_at:'2026-12-24'},orderItems:[{quantity:3,sample_quantity:2}],s35:{hasFayuca:false},search:'',category:'all',filtered:[],visibleCount:48};
-const ctx=vm.createContext({s35ShowFayucaMenu:visible=>{state.s35.hasFayuca=visible},s35LoadFayuca:()=>calls.push('fayuca'),$,els,state,document:{body,querySelectorAll:()=>privileged},window:{scrollTo:()=>{}},PAGE_SIZE:48,DISCOUNT_GOAL:15,configureAdminPages:enabled=>calls.push(['layout',enabled]),displayName:()=>'Soto',totalsFromItems:()=>({perfumes:3,samples:2}),progressCopy:()=>({message:'Faltan 12'}),formatCutoff:()=> 'Jueves',closeAdminTransientPages:()=>calls.push('closed'),applyFilters:()=>vm.runInContext('s31RenderBrowse()',ctx),rpc:async name=>{calls.push(name);return [{confirmed_at:'2026-12-10T20:00:00Z',total_perfumes:4,total_samples:3}];},orderIsEditable:()=>true,resolveImageUrl:()=>'',esc:String,setAdminCartTab:()=>{}});
+const ctx=vm.createContext({s35ShowFayucaMenu:visible=>{state.s35.hasFayuca=visible},$,els,state,document:{body,querySelectorAll:()=>privileged},window:{scrollTo:()=>{}},PAGE_SIZE:48,DISCOUNT_GOAL:15,configureAdminPages:enabled=>calls.push(['layout',enabled]),displayName:()=>'Soto',totalsFromItems:()=>({perfumes:3,samples:2}),progressCopy:()=>({message:'Faltan 12'}),formatCutoff:()=> 'Jueves',closeAdminTransientPages:()=>calls.push('closed'),applyFilters:()=>vm.runInContext('s31RenderBrowse()',ctx),rpc:async name=>{calls.push(name);return [{confirmed_at:'2026-12-10T20:00:00Z',total_perfumes:4,total_samples:3}];},orderIsEditable:()=>true,resolveImageUrl:()=>'',esc:String,setAdminCartTab:()=>{}});
 const functions=js.slice(js.indexOf('  const s31OnlyIds='),js.indexOf('  // S29 V1.1: the admin home links'));
 vm.runInContext(functions,ctx);
 vm.runInContext('setDistributorLayout(true)',ctx);
 assert.ok(body.classes.has('s31-distributor'));assert.ok(body.classes.has('s29-admin-order'));
 assert.ok(privileged.every(x=>x.hidden));
 assert.equal($('#s31HistoryTab').hidden,false);assert.equal($('#s31AccountTab').hidden,false);
-const pages=['#appView','#cartSheet','#historySheet','#s31AccountPage','#s31StatsPage','#s35FayucaPage'];
+const pages=['#appView','#cartSheet','#historySheet','#s31AccountPage','#s31StatsPage'];
 const expected={home:'#appView',catalog:'#appView',cart:'#cartSheet',history:'#historySheet',account:'#s31AccountPage',stats:'#s31StatsPage'};
-vm.runInContext("s31Navigate('home');s31Navigate('fayuca')",ctx);
-assert.equal($('#s35FayucaPage').hidden,true,'sin Fayuca no se abre su pantalla');
-state.s35.hasFayuca=true;expected.fayuca='#s35FayucaPage';
+// Mi Fayuca y Stock PRIVÉ son páginas propias: el portal solo enlaza, y sus accesos nacen ocultos.
+assert.equal([...read('portal/index.html').matchAll(/<a[^>]*data-s35-fayuca[^>]*hidden>/g)].length,4);
 for(const view of Object.keys(expected)){
   vm.runInContext('s31Navigate('+JSON.stringify(view)+')',ctx);
   assert.deepEqual(pages.filter(id=>!$(id).hidden),[expected[view]]);
@@ -53,7 +52,7 @@ const before=state.s31Page;vm.runInContext("s31Navigate('account')",ctx);assert.
 vm.runInContext('renderCatalog();renderCartItems()',ctx);assert.match(els.catalogGrid.innerHTML,/SENSITIVE/);
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
 for(const match of html.matchAll(/<a[^>]*href="\.\.\/admin\/\?apartado=[^"]+"[^>]*>/g))assert.match(match[0],/data-s31-admin-only/);
-assert.match(js,/if \(state\.profile\?\.role !== 'admin'\) return;\n    const url/);
+assert.match(js,/if \(state\.profile\?\.role !== 'admin'\) return;\n    const perfumeId/);
 assert.match(css,/\.s31-distributor \[data-s31-admin-only\]\{display:none!important\}/);
 assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(read('tools/build-netlify-preview.sh'),/portal\/distributor.css/);

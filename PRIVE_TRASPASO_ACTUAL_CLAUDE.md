@@ -27,6 +27,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Estado confirmado
 
+- **Actualización 29 de diciembre, 12:55:** S35 está en producción (Codex publicó `8351821` en `main` y aplicó la migración). La rama `claude/project-thread-qo09xa` contiene ahora el diseño aprobado con datos reales y falta publicarla. Donde un punto de abajo diga lo contrario, vale este.
 - El panel visual S35 V6 es una demo independiente; muestra cifras ficticias y no está conectado a Supabase.
 - Repositorio oficial: `Angel-valeroo/PRIVE-CATALOGO`.
 - Rama de trabajo actual: `claude/project-thread-qo09xa`.
@@ -34,7 +35,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - Avance del 29 de diciembre: rama `claude/project-thread-qo09xa`, primer commit `d3c022d`, creada sobre `s35-fayucas-integracion-segura` (`e61a1d1`). Subida a GitHub; continuar desde esta rama. No se fusionó con `s35-fayucas-integracion-segura` ni con `main`.
 - `main` sigue siendo la referencia de producción hasta que exista autorización de publicación.
 - Proyecto Supabase oficial: `PRIVE-SISTEMA`, referencia `uqjrotqqquorsagwiara`.
-- En Supabase no existen todavía tablas ni RPC de S35; por tanto, S35 aún no está operativo en producción.
+- (Histórico, superado el 29 de diciembre) En Supabase no existían tablas ni RPC de S35. Ya están instaladas en producción.
 - No publicar en `prive-s25-pruebas` sin confirmar que sea el hosting oficial.
 
 ## Trabajo ya realizado en la rama de trabajo
@@ -67,6 +68,17 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Bloqueadores actuales
 
+1. Nada impide publicar la rama: no necesita migración ni cambios en Supabase. Falta que Codex la revise y la publique con la autorización de Angel.
+2. El stock central de producción estaba en cero en la última lectura. Para enviar piezas a la Fayuca de Soto, Angel debe registrarlas antes con «Agregar stock».
+3. Las pantallas nuevas no se han probado en un iPhone real.
+4. Funciones del Site de prueba que Supabase todavía no soporta: ver «Qué falta» en el registro de las 12:55.
+
+## Siguiente tarea recomendada
+
+Codex: revisar y publicar siguiendo el punto 6 del registro de las 12:55.
+
+### Bloqueadores antes del lanzamiento (histórico)
+
 1. Falta la autorización de lanzamiento de Angel, con fecha y alcance. Plan para su revisión: `docs/s35/PLAN-LANZAMIENTO.md`.
 2. Antes de instalar: confirmar el respaldo en Supabase y descargar una copia propia. Hosting y dominio ya están confirmados: GitHub Pages publica `main` en `www.perfumeriaprive.com`.
 3. Las pantallas reales no se han probado en iPhone. La aprobación de Angel es sobre la demo S35. Se prueban en los pasos 4 y 5 del plan.
@@ -74,7 +86,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 **Ya no son pendientes de desarrollo,** aunque registros anteriores los mencionen: PDF y Excel individuales separan Fayuca en esta rama (falta publicarlos), y permisos/RLS, transacciones simultáneas y reportes pasaron en un Supabase local.
 
-## Siguiente tarea recomendada
+### Siguiente tarea antes del lanzamiento (histórico)
 
 1. Angel: revisar `docs/s35/PLAN-LANZAMIENTO.md` y decidir fecha, distribuidor piloto, modalidad y qué pasos autoriza.
 2. ChatGPT/Codex: con esa autorización por escrito, ejecutar el plan paso a paso desde el commit aprobado `f18b9f1`, y anotar aquí el resultado de cada paso. Sin ella, no publicar ni migrar.
@@ -105,6 +117,66 @@ Claude: antes de trabajar, lee todo este archivo y confirma la rama/commit que e
 ### Instrucción de cierre para Codex
 
 Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude/project-thread-qo09xa`, parte de ese estado y no de una copia anterior del Site. Después de cada tarea sincroniza este archivo en la rama de Claude y Library cuando las herramientas lo permitan, registra commits y deployments, y comunica cualquier divergencia antes de continuar.
+
+## Registro: 29 de diciembre de 2026, 12:55 (diseño aprobado con datos reales y «Enviar stock a una Fayuca»)
+
+Responde al encargo de 12 puntos de Angel. Fuente visual: `docs/s35/PRIVE-S35-SITE-APROBADO-SOURCE.tar.gz` y el paquete completo. Trabajo solo en la rama de Claude. No se tocó Supabase, `main` ni el Site, y no se borró ningún dato.
+
+### 1. Qué se hizo
+
+- **Enviar stock a una Fayuca** (administración, en `/inventario/`, `/fayucas/`, el detalle de cada Fayuca y la ficha de cada perfume). Tres pasos: Fayuca activa; perfumes del catálogo real con buscador, foto y cantidad por renglón; revisión con el stock central antes y después. Usa `s35_admin_transfer_stock`. Con inventario propio exige la referencia del pago y al menos 30 piezas en la primera caja. Si se pierde la respuesta o se recarga la página, conserva la misma clave y no duplica. Si el stock central está en cero, lo dice y permite registrar las piezas ahí mismo.
+- **Diseño aprobado:** `/fayucas/` y `/inventario/` dejan de ser demo y leen y escriben en Supabase con la sesión del portal. Administración: alta, edición, suspensión, venta, abono, devolución, anulación de ventas, historial, entregas, entrada y conteo de stock, apartados. Distribuidor: Mi Fayuca, vender, resurtir, stock extra, Stock PRIVÉ con apartados, Mi pedido e historial.
+- `admin/fayucas-s35.html` queda solo como redirección a `/fayucas/`.
+- **Portal:** acceso, menús, Mi pedido separado en «🛍️ Pedido habitual» y «📦 Pedido Fayuca», Mi cuenta e historial con el diseño aprobado. «Resurtir» y «Agregar stock» abren el catálogo con ese destino ya elegido.
+- **Catálogo del cliente:** entrada, Inicio, catálogo, ficha, Top, Nuevos y Distribuidores con el diseño y las animaciones aprobadas (S33 y S34) y fotos reales. Se agregó el interruptor de tema a Top y Nuevos.
+- **Modo día/noche global** con una sola preferencia (`prive-s33-theme`), también en administración y Entregas, que el Site de prueba no tenía. `admin/s35-night-admin.css` se genera con `tools/build-s35-night-admin.py`: si cambia un CSS de administración, hay que volver a ejecutarlo.
+- **Errores corregidos:** «Revisar y confirmar pedido» podía ignorar el toque, porque el efecto del botón se salía y agrandaba la página; los avisos tapaban botones; varios textos de administración y del catálogo casi no se leían de día.
+- Se quitó de este archivo el correo personal de Angel que venía en una nota anterior. Esa nota sigue en el historial público del repositorio.
+- Se unió `main` (`8351821`) a la rama para que la publicación no tenga conflictos.
+
+### 2. Qué falta
+
+- Publicar (Codex) y probar en el iPhone de Angel.
+- Funciones del Site de prueba que **no** se incluyeron porque Supabase no tiene cómo guardarlas: venta directa desde el stock central, entrega a un distribuidor sin Fayuca, apartar para alguien sin Fayuca, cambiar un perfume por otro en un paso (se hace con Devolver y Enviar stock), convertir una consignación en inventario propio, ajustar el resurtido, recordatorio de resurtido por corte, inventario inicial sin descontar del stock central y anular un abono. Requieren una migración nueva y autorización de Angel.
+- La devolución de inventario propio sigue sin estar disponible: necesita conciliar el pago.
+
+### 3. Qué se decidió
+
+- Los avisos de prueba, las cuentas demo y sus datos no se copiaron. Tampoco `s33-preview-api.js`, `propuestas/` ni los `data/s32-*.json`.
+- La tarjeta «Por recibir» del Site se llama «Apartadas», porque es el dato real que existe.
+- «Entregar» en un apartado lo libera y enseguida lo envía a su Fayuca. Si el envío falla después de liberar, se avisa y las piezas quedan disponibles en el stock central.
+- «Ventas a precio público» y «Ganancia estimada» usan $350 por pieza, igual que el Site aprobado. Es una estimación: el sistema no guarda el precio real de venta.
+- Una venta de varios perfumes guarda cada perfume por separado, cada uno con su clave.
+
+### 4. Qué pruebas se realizaron
+
+Todo en local, sin datos reales:
+
+- `S35_UI=1 bash tests/s35-migration-local.sh`: PASS, 126 comprobaciones de base de datos más tres pruebas de pantallas: Fayucas, stock y entregas (`s35-admin-ui`), pedidos y catálogo (`s35-pedidos-ui`) y tema y navegación (`s35-tema-ui`).
+- `node tests/s35-supabase-local.cjs`: PASS, 161 comprobaciones en un Supabase local con sesiones, permisos y reportes PDF/Excel reales, incluido enviar stock.
+- `tests/*.mjs`: PASS, 17 de 17. Se actualizaron los que fijaban versiones de archivos o la pantalla anterior de Mi Fayuca.
+- `docs/s35/business-rules-simulation.test.cjs`: 12 de 12. `node --check` y `git diff --check`: limpios.
+- Agregar, editar y quitar perfumes en pedidos (administración y distribuidor), pedido mixto confirmado, y alta y edición de perfumes en el catálogo: PASS.
+- Comparación visual contra el Site aprobado ejecutado en local, de día y de noche: `docs/s35/capturas/`. El paquete no traía capturas, así que se tomaron de su propio código.
+- En una corrida, con todas las pruebas a la vez, el alta de perfume no mostró su aviso a tiempo. Pasó en todas las corridas siguientes. No se encontró la causa.
+
+### 5. Qué errores o bloqueadores existen
+
+- Ningún error conocido en la rama. No se abrió el sitio publicado ni un iPhone real.
+- El anterior límite de 1,000 registros del panel ya no existe: las listas se leen por páginas.
+- Diferencias visuales que quedan a propósito: sin avisos de prueba, el botón «Enviar stock» es nuevo, y los mosaicos sin soporte en Supabase no aparecen.
+
+### 6. Cuál es el siguiente paso exacto
+
+Codex, con la autorización de Angel para publicar:
+
+1. Revisar la rama `claude/project-thread-qo09xa` contra `main`. **No hay migración ni función que instalar.**
+2. Publicar en `main` los archivos del sitio que cambian. Se obtienen con:
+   `git diff --name-only origin/main origin/claude/project-thread-qo09xa -- . ':!docs' ':!tests' ':!tools' ':!supabase' ':!PRIVE_TRASPASO_ACTUAL_CLAUDE.md'`
+   Incluye las carpetas nuevas `fayucas/`, `inventario/`, `assets/advisor-day/`, `assets/advisor-night/`, `assets/s33-entry/` y `assets/s33-night/`. Deben subir juntos.
+3. Comprobar en www.perfumeriaprive.com, sin guardar nada: entrada, catálogo de día y de noche, acceso, Mi pedido, `/admin/?apartado=deliveries`, `/fayucas/` e `/inventario/`. La Fayuca de Soto debe aparecer igual que antes.
+4. Si algo falla, revertir ese commit en `main`. No ejecutar el rollback de Supabase: hay datos reales y no hace falta.
+5. Angel registra sus piezas en «Agregar stock» y hace el primer envío a la Fayuca de Soto.
 
 ## Registro: 29 de diciembre de 2026, 11:12 (ChatGPT/Codex ejecuta los lanzamientos)
 
@@ -773,7 +845,7 @@ La afirmación anterior de que “no quedó guardado el código completo del Sit
 - Tiene una versión guardada, versión 1, commit interno `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5`.
 - El archivo fuente interno contiene 1,968 archivos y ocupa aproximadamente 73 MB.
 - La versión incluye la demo visual S35 que Ángel aprobó: navegación, emojis/imágenes, animaciones, modo claro/oscuro, Mi Fayuca, entregas, cuenta, ventas, abonos e historial.
-- El Site es privado y su política solo permite el acceso a la cuenta de Ángel (`byangelyt3@gmail.com`); Claude no puede abrirlo desde su sesión.
+- El Site es privado y su política solo permite el acceso a la cuenta de Angel; Claude no puede abrirlo desde su sesión.
 - El código sí está guardado dentro del almacenamiento interno de Sites, pero **no se exportó a GitHub ni a Library**, que es la razón por la que Claude no puede leerlo.
 
 Claude debe tratar ese Site y las capturas aprobadas como referencia visual exacta. Codex debe recuperar/exportar la fuente del Site antes de la siguiente publicación, o reconstruirla fielmente en la rama usando esa versión como referencia. No volver a afirmar que la versión se perdió: está guardada, pero aislada dentro del Site privado.

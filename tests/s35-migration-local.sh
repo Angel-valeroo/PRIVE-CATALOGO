@@ -41,4 +41,15 @@ if q -f docs/s35/PRIVE-S35-ROLLBACK.sql >/dev/null 2>&1; then echo "FALLA: la re
 echo "OK la reversión se niega si hay registros"
 echo "PASS migración S35: $(( $(grep -c '^OK' "$dir/res") + 3 )) comprobaciones en $("$bin/postgres" --version)"
 # Opcional: S35_UI=1 prueba además las pantallas de administración en Chromium (requiere Playwright).
-if [ "${S35_UI:-}" = 1 ]; then S35_PG="$dir" node tests/s35-admin-ui.cjs; fi
+if [ "${S35_UI:-}" = 1 ]; then
+  # Segunda base con las funciones del catálogo (S10, S11 y S24), para pedidos, catálogo y tema.
+  q -d template1 -c "create database pantallas_s35 template con_s35"
+  for f in tests/s35-db/04-catalogo-local.sql sql/PRIVE-S10-MAYUSCULAS-BUSQUEDA.sql sql/PRIVE-S11-ALTA-INTELIGENTE-URL.sql sql/PRIVE-S24-V1-NUEVOS-MES-ELIMINAR-CATALOGO.sql; do
+    q -d pantallas_s35 -f "$f" >/dev/null
+  done
+  export S35_PG="$dir"
+  node tests/s35-admin-ui.cjs & admin=$!
+  node tests/s35-pedidos-ui.cjs
+  node tests/s35-tema-ui.cjs
+  wait $admin
+fi

@@ -21,6 +21,8 @@ function filteredRows(){
 }
 function render(){
   const list=filteredRows();
+  const genders=[...new Set(list.map(row=>row.category))];
+  document.querySelector(".new-hero").dataset.s33ArtTheme=({Caballero:"men",Dama:"women",Unisex:"unisex"})[state.scope==="Todos"&&genders.length===1?genders[0]:state.scope]||"unisex";
   grid.replaceChildren();
   count.textContent=`${list.length} ${list.length===1?"fragancia":"fragancias"}`;
   if(!list.length){

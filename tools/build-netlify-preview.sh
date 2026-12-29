@@ -18,6 +18,11 @@ cp portal/portal.js dist/portal/portal-s31-v1-1.js
 cp portal/distributor.css dist/portal/distributor-s31-v1-1.css
 sed -e 's@./portal.js?v=31.1@./portal-s31-v1-1.js@' -e 's@./distributor.css?v=31.1@./distributor-s31-v1-1.css@' portal/index.html > dist/portal/s31-v1-1.html
 
+cp s3[234]-*.js s3[234]-*.css dist/
+cp portal/fayuca-cart.css portal/s33-portal-fixes.css dist/portal/
+cp admin/s35-night-admin.css dist/admin/
+cp -R fayucas inventario dist/
+cp -R assets/advisor-day assets/advisor-night assets/s33-entry assets/s33-night dist/assets/
 cp top/index.html top/top.css top/top.js dist/top/
 cp nuevos/index.html nuevos/nuevos.css nuevos/nuevos.js dist/nuevos/
 printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt

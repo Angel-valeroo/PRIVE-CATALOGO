@@ -1,0 +1,374 @@
+/* Dark palette generated from the page cascade; day styles untouched. */
+html[data-s33-theme=dark]{background:#07090d}
+html[data-s33-theme=dark] body{background:#07090d;color:#f5f1e8}
+html[data-s33-theme=dark] .new-page{background:radial-gradient(circle at 72% 0,#896a2f26,transparent 28rem),linear-gradient(180deg,#0c0f15,#07090d 46%)}
+html[data-s33-theme=dark] .new-hero{border-bottom:1px solid #36455414}
+html[data-s33-theme=dark] .new-hero:before{background:linear-gradient(115deg,#1a242c06,transparent 40%)}
+html[data-s33-theme=dark] .new-back{color:#faf7ef}
+html[data-s33-theme=dark] .new-brand p{color:#e3edf5}
+html[data-s33-theme=dark] .new-kicker,html[data-s33-theme=dark] .new-section-label{color:#ebddc0}
+html[data-s33-theme=dark] .new-month{color:#e2cc98}
+html[data-s33-theme=dark] .new-explainer{color:#e3edf5}
+html[data-s33-theme=dark] .new-spark{color:#f6efe04c}
+html[data-s33-theme=dark] .new-tabs button{border:1px solid #3645541f;background:#10131a;color:#e3edf5}
+html[data-s33-theme=dark] .new-tabs button.is-active{border-color:#7b622d;background:#8b6c2d1f;color:#e7cf95}
+html[data-s33-theme=dark] .new-count{border:1px solid #7b622d38;color:#f4efe2;background:#8b6c2d0f}
+html[data-s33-theme=dark] .new-card{border:1px solid #3645541a;background:linear-gradient(155deg,#141820,#0c0f14);color:#f5f1e8}
+html[data-s33-theme=dark] .new-card:hover{border-color:#7b632d6b;background:linear-gradient(155deg,#181d27,#0d1016)}
+html[data-s33-theme=dark] .new-card-mark{border:1px solid #7b642d57;background:rgba(8,10,14,.74);color:#fcf9f3}
+html[data-s33-theme=dark] .new-image i{color:#cabea3}
+html[data-s33-theme=dark] .new-copy small{color:#e3edf5}
+html[data-s33-theme=dark] .new-copy em{color:#efe8d7}
+html[data-s33-theme=dark] .new-arrow{color:#f8f4ea}
+html[data-s33-theme=dark] .new-empty,html[data-s33-theme=dark] .new-loading,html[data-s33-theme=dark] .new-error{border:1px dashed #3645541f;color:#e3edf5}
+html[data-s33-theme=dark] .new-error{color:#e9aaa6}
+html[data-s33-theme=dark]{--s32-paper:#2e271a;--s32-ink:#e3edf5;--s32-blue:#6bd1eb;--s32-muted:#e3edf5;--s32-line:#544736;--s32-stage:#1c262f}
+html[data-s33-theme=dark]:has(body.s32-public),html[data-s33-theme=dark] body.s32-public{background:var(--s32-paper)!important;color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-header{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-header button{border:0;background:none;color:inherit}
+html[data-s33-theme=dark] .s32-brand{color:inherit}
+html[data-s33-theme=dark] .s32-public .hero,html[data-s33-theme=dark] .s32-public .hero-inner{background:none!important}
+html[data-s33-theme=dark] .s32-public .search-box{border:1px solid #425567;background:#1c252e!important;color:var(--s32-ink);box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .search-box input{color:var(--s32-ink)!important;background:none!important;border:0}
+html[data-s33-theme=dark] .s32-public .search-box input::placeholder{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .search-svg{color:var(--s32-ink);stroke:currentColor}
+html[data-s33-theme=dark] .s32-public .search-clear{color:#e3edf5!important;background:transparent!important;box-shadow:none;border:none}
+html[data-s33-theme=dark] .s32-public .category-filter,html[data-s33-theme=dark] .s32-public :is(.top-tabs,.new-tabs) button{border:1px solid #364554;background:#2e261c!important;color:#e3edf5!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .category-filter.is-active,html[data-s33-theme=dark] .s32-public :is(.top-tabs,.new-tabs) button.is-active{background:var(--s32-blue)!important;color:#fff!important;border-color:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-public .prive-banner-viewport{border:0;background:#2f1c21;box-shadow:none}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide{background:#1c2a2e url('/assets/s30-campaign-ice-night.webp') center/cover no-repeat!important;color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide--rose{background:#341923 url('/assets/s30-campaign-floral-night.webp') center/cover no-repeat!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide--emerald,html[data-s33-theme=dark] .s32-public .prive-banner-slide--violet{background:#1d301d url('/assets/s30-campaign-leaves-night.webp') center/cover no-repeat!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide::before{background:linear-gradient(90deg,#352213d4,#35221333 62%,transparent 85%)}
+html[data-s33-theme=dark] .s32-public .prive-banner-copy h3{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-copy p{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-cta{background:var(--s32-blue)!important;color:white!important;border:0;box-shadow:none}
+html[data-s33-theme=dark] .s32-public .prive-banner-nav{color:var(--s32-blue);background:#2e271add;border:0;box-shadow:none}
+html[data-s33-theme=dark] .s32-public .prive-banner-dot{background:#1f2933!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-dot.is-active{background:var(--s32-blue)!important}
+html[data-s33-theme=dark] .s32-categories button{background:transparent;border:0;border-right:1px solid var(--s32-line);color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-categories button:last-child{border:0}
+html[data-s33-theme=dark] .s32-feature h2{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-feature header a{color:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-glint{color:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-rail>:is(.top-sales-card,.s32-rail-card){border:0;background:none!important;box-shadow:none!important;color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-rail :is(.top-sales-image,.s32-rail-image){background:var(--s32-stage)!important;border:0}
+html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy){color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy) strong{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy) small{color:#e3edf5}
+html[data-s33-theme=dark] .s32-rail .top-sales-rank,html[data-s33-theme=dark] .s32-new-tag,html[data-s33-theme=dark] .s32-stock{background:var(--s32-blue);color:white;box-shadow:0 3px 9px #050d1722}
+html[data-s33-theme=dark] .s32-stock{background:#782b2e}
+html[data-s33-theme=dark] .s32-advisor-banner{border:0;background:#252f1c url('/assets/s30-campaign-leaves-night.webp') center/cover;color:#e3edf5}
+html[data-s33-theme=dark] .s32-advisor-banner span{background:#2e271acc}
+html[data-s33-theme=dark] .s32-advisor-banner b{background:var(--s32-blue);color:white}
+html[data-s33-theme=dark] .s32-public .catalog-shell{border:0;background:none!important;box-shadow:none;color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .section-heading h2{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .toolbar{background:none;border:0;box-shadow:none}
+html[data-s33-theme=dark] .s32-public .toolbar-label{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .toolbar select{background:#2e271c;color:var(--s32-ink);border:1px solid #364554}
+html[data-s33-theme=dark] .s32-public .text-button,html[data-s33-theme=dark] .s32-public .filter-chip{color:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-public .perfume-card{border:0;background:transparent!important;box-shadow:none!important;color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .card-open{border:0;background:none!important}
+html[data-s33-theme=dark] .s32-public .image-stage{background:var(--s32-stage)!important;border:0}
+html[data-s33-theme=dark] .s32-public .card-copy{color:var(--s32-ink);background:none!important}
+html[data-s33-theme=dark] .s32-public .name-button{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .perfume-name{color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-public .designer{color:#e3edf5;border:0}
+html[data-s33-theme=dark] .s32-public .card-footer{border:0}
+html[data-s33-theme=dark] .s32-public .details-link{background:none!important;color:var(--s32-blue)!important;border:0;box-shadow:none}
+html[data-s33-theme=dark] .s32-gender{background:#1c2f21;color:#87cea7!important}
+html[data-s33-theme=dark] .s32-gender[data-gender="Caballero"]{background:#192c32;color:#6bc8eb!important}
+html[data-s33-theme=dark] .s32-gender[data-gender="Dama"]{background:#331824;color:#d87da8!important}
+html[data-s33-theme=dark] .s32-gender[data-gender="Unisex"]{background:#1c2f24;color:#81d4aa!important}
+html[data-s33-theme=dark] .s32-public :is(.empty-state,.catalog-network-error,.catalog-loading,.catalog-load-sentinel,.catalog-load-status){color:var(--s32-muted);background:none;border-color:var(--s32-line)}
+html[data-s33-theme=dark] .s32-public .site-footer{background:none;color:#e3edf5;border-top:1px solid var(--s32-line)}
+html[data-s33-theme=dark] .s32-public .site-footer *{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-dock{background:#2e271af7;border-top:1px solid #544636}
+html[data-s33-theme=dark] .s32-dock a{color:#e3edf5}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"]{color:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"]::after{background:var(--s32-blue)}
+html[data-s33-theme=dark] .s32-public .s32-drawer{border:0;background:var(--s32-paper);color:var(--s32-ink);box-shadow:10px 0 32px #050d1733}
+html[data-s33-theme=dark] .s32-drawer::backdrop{background:#0005}
+html[data-s33-theme=dark] .s32-drawer-head button{background:none;border:0;color:var(--s32-ink)}
+html[data-s33-theme=dark] .s32-drawer>a{color:var(--s32-ink);border-bottom:1px solid var(--s32-line)}
+html[data-s33-theme=dark] .s32-public :is(.perfume-dialog,.advisor-dialog)[open]{border:0!important;background:var(--s32-paper)!important;color:var(--s32-ink)!important;box-shadow:none!important;--advisor-bg:var(--s32-paper)!important}
+html[data-s33-theme=dark] .s32-public :is(.perfume-dialog,.advisor-dialog)::backdrop{background:var(--s32-paper)!important}
+html[data-s33-theme=dark] .s32-public .detail-layout{background:none!important}
+html[data-s33-theme=dark] .s32-public .detail-media{background:var(--s32-stage)!important;border:0!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .detail-product-composition{background:none!important}
+html[data-s33-theme=dark] .s32-public .detail-bottle-stage{background:none!important}
+html[data-s33-theme=dark] .s32-public .detail-copy{background:none!important;color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .detail-glass-panel,html[data-s33-theme=dark] .s32-public .detail-section,html[data-s33-theme=dark] .s32-public .related-section,html[data-s33-theme=dark] .s32-public .notes-grid>div,html[data-s33-theme=dark] .s32-public .pending-data{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .detail-designer,html[data-s33-theme=dark] .s32-public .detail-description,html[data-s33-theme=dark] .s32-public .detail-label,html[data-s33-theme=dark] .s32-public .detail-section p,html[data-s33-theme=dark] .s32-public .related-heading p,html[data-s33-theme=dark] .s32-public .pending-data span{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #detailName{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public #detailCategory{background:#1c2f24;color:#87cea7!important}
+html[data-s33-theme=dark] .s32-public #detailCategory[data-gender="Dama"]{background:#331824;color:#d87da8!important}
+html[data-s33-theme=dark] .s32-public #detailCategory[data-gender="Caballero"]{background:#192c32;color:#6bc8eb!important}
+html[data-s33-theme=dark] .s32-public :is(.dialog-close,.dialog-back){background:#2e271a!important;border:1px solid #544936!important;color:var(--s32-ink)!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .profile-chip,html[data-s33-theme=dark] .s32-public .family-link{background:#1c252e!important;color:var(--s32-blue)!important;border-color:#365449!important}
+html[data-s33-theme=dark] .s32-public .advisor-shell{background:none!important;color:var(--s32-ink)!important;border:0!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-head h2{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .advisor-head p,html[data-s33-theme=dark] .s32-public .advisor-question-note,html[data-s33-theme=dark] .s32-public .advisor-step-label,html[data-s33-theme=dark] .s32-public .advisor-results-intro{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-head .detail-eyebrow{color:var(--s32-blue)!important}
+html[data-s33-theme=dark] .s32-public .advisor-progress{background:#1d2731!important}
+html[data-s33-theme=dark] .s32-public #advisorProgressBar{background:var(--s32-blue)!important}
+html[data-s33-theme=dark] .s32-public .advisor-question{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .advisor-steps,html[data-s33-theme=dark] .s32-public .advisor-results{background:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-option{border:1px solid #544736!important;background:#1c252e!important;color:var(--s32-ink)!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-option span{color:var(--s32-blue)!important;background:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-option strong{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .advisor-option.is-selected{border:2px solid var(--s32-blue)!important;background:#1c2b2f!important}
+html[data-s33-theme=dark] .s32-public .advisor-options--profiles .advisor-option span{background-image:url('/assets/s32-aroma-grid.webp')!important;color:transparent!important}
+html[data-s33-theme=dark] .s32-public .advisor-actions{background:none!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-primary{background:var(--s32-blue)!important;color:#fff!important;border:0!important}
+html[data-s33-theme=dark] .s32-public .advisor-secondary{background:#2f261c!important;border:1px solid #544736!important;color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .advisor-results :is(h3,p,strong,small,span){color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-public .advisor-recommendation{background:#2e271c!important;color:var(--s32-ink)!important;border-color:var(--s32-line)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-page,.new-page){background:var(--s32-paper)!important;color:var(--s32-ink)!important;border:0}
+html[data-s33-theme=dark] .s32-subpage :is(.top-hero,.new-hero){background:#2f251c url('/assets/s30-campaign-floral-night.webp') center/cover!important;color:var(--s32-ink)!important;border:0}
+html[data-s33-theme=dark] .s32-top .top-hero{background:#1c282f url('/assets/s30-campaign-ice-night.webp') center/cover!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-hero,.new-hero) *:not(.top-back,.new-back){color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-back,.new-back){color:var(--s32-blue)!important;background:#2e271a;border:0;box-shadow:none}
+html[data-s33-theme=dark] .s32-subpage :is(.top-content,.new-content){background:none!important;color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-heading-row,.new-heading-row){color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-heading-row,.new-heading-row) h2{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-card,.new-card){border:0!important;background:none!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-image,.new-image){background:var(--s32-stage)!important;border:0!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy){color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy) strong{color:var(--s32-ink)!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy) small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-subpage :is(.top-rank,.new-card-mark){background:var(--s32-blue)!important;color:white!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card,html[data-s33-theme=dark] .s32-public .related-card{background:#2e271c!important;border:1px solid #544636!important;color:#e3edf5!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card :is(h4,p,span,li),html[data-s33-theme=dark] .s32-public .related-card :is(span,small){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card button{background:var(--s32-blue)!important;color:white!important;border:0!important}
+html[data-s33-theme=dark] .s32-public .advisor-score{color:var(--s32-blue)!important;background:#1c2b2f!important}
+html[data-s33-theme=dark] .s32-public main{background:var(--s32-paper)!important}
+html[data-s33-theme=dark] .s32-public .perfume-card,html[data-s33-theme=dark] .s32-rail>:is(.top-sales-card,.s32-rail-card),html[data-s33-theme=dark] .s32-subpage :is(.top-card,.new-card){border:1px solid var(--s32-line)!important;background:#352712!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .card-copy,html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy),html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy){background:#352712!important}
+html[data-s33-theme=dark] .s32-preview-note{background:#1c2e27;color:#8dc9c1}
+html[data-s33-theme=dark]{--s32-paper:#1a242c;--s32-ink:#e3edf5;--s32-blue:#6dc3e9;--s32-muted:#e3edf5;--s32-line:#364754;--s32-stage:#1b262d;--prive-gold:#6dc3e9;--advisor-line:#364754;--advisor-bg:#1a242c}
+html[data-s33-theme=dark]:has(body.s32-public),html[data-s33-theme=dark]:has(body.s32-subpage),html[data-s33-theme=dark] body.s32-public,html[data-s33-theme=dark] body.s32-subpage{background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public button:focus,html[data-s33-theme=dark] .s32-public a:focus,html[data-s33-theme=dark] .s32-subpage a:focus{outline:none}
+html[data-s33-theme=dark] .s32-public button:focus-visible,html[data-s33-theme=dark] .s32-public a:focus-visible,html[data-s33-theme=dark] .s32-subpage a:focus-visible{outline:2px solid #15688d!important}
+html[data-s33-theme=dark] .s32-public :is(.hero,.hero-inner,main){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-header button{background:#1b242d;border:1px solid #364a54}
+html[data-s33-theme=dark] .s32-public .search-box{border:1px solid #364854!important;box-shadow:none!important;background:#1b262d!important}
+html[data-s33-theme=dark] .s32-public .search-svg{stroke:#91aec5!important;fill:none!important}
+html[data-s33-theme=dark] .s32-public .category-filter,html[data-s33-theme=dark] .s32-subpage :is(.top-tabs,.new-tabs) button{border:1px solid #364854!important;background:#1b242d!important;color:#94acc2!important}
+html[data-s33-theme=dark] .s32-public .category-filter.is-active,html[data-s33-theme=dark] .s32-subpage :is(.top-tabs,.new-tabs) button.is-active{color:white!important;background:#15688d!important;border-color:#15688d!important}
+html[data-s33-theme=dark] .s32-public .section-heading{border:0!important}
+html[data-s33-theme=dark] .s32-public .toolbar{border:1px solid #354655!important;background:#1b272d!important}
+html[data-s33-theme=dark] .s32-public .toolbar-label{color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .toolbar select{background:#1a242c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23344b59' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 9px center/16px no-repeat!important;border:1px solid #354955!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #resetFilters{border:0!important;background:none!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .perfume-card,html[data-s33-theme=dark] .s32-rail>:is(.top-sales-card,.s32-rail-card),html[data-s33-theme=dark] .s32-subpage :is(.top-card,.new-card){border:1px solid #364754!important;background:#1a242c!important;box-shadow:0 2px 8px #050d1708!important}
+html[data-s33-theme=dark] .s32-public .card-copy,html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy),html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-public .designer,html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy) small,html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy) small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .details-link{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-categories button{border:1px solid #2f4a5b!important;background:#162932;color:#6dc3e9}
+html[data-s33-theme=dark] .s32-categories button:nth-child(2){background:#331623;color:#d693b0;border-color:#602a44!important}
+html[data-s33-theme=dark] .s32-categories button:nth-child(3){background:#1b2e23;color:#7dd8af;border-color:#31593d!important}
+html[data-s33-theme=dark] .s32-categories strong{color:#e3edf5}
+html[data-s33-theme=dark] .s32-rail .s32-rail-card:only-child .s32-rail-image{background:linear-gradient(135deg,#152834,#1b262e)!important}
+html[data-s33-theme=dark] .s32-advisor-banner span{background:#1a242cee}
+html[data-s33-theme=dark] .s32-dock{background:#1a242cf7!important;border-color:#364754!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page]{background:#162a33;color:#6dc3e9}
+html[data-s33-theme=dark] .s32-drawer{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-drawer>a{background:#1b262d;border:0}
+html[data-s33-theme=dark] .s32-public :is(.dialog-close,.dialog-back){background:#1b272d!important;border:1px solid #364754!important;outline:none!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-head{border:0!important;background:linear-gradient(120deg,#162a34,#18282f)!important}
+html[data-s33-theme=dark] .s32-public .advisor-head>p:not(.detail-eyebrow):not(.advisor-progress-text){color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .advisor-progress{background:#1d2930!important}
+html[data-s33-theme=dark] .s32-public .advisor-progress-text{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .advisor-option{background:#1b262d!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-public .advisor-option span{background:#192931!important}
+html[data-s33-theme=dark] .s32-public .advisor-option span svg{stroke:currentColor;fill:none}
+html[data-s33-theme=dark] .s32-public .advisor-option.is-selected{border:2px solid #15688d!important;background:#152a35!important;box-shadow:0 0 0 2px #050d1718!important}
+html[data-s33-theme=dark] .s32-public .advisor-options--category [data-value=Dama] span{background:#331624!important;color:#d693b0!important}
+html[data-s33-theme=dark] .s32-public .advisor-options--category [data-value=Unisex] span{background:#1c2f25!important;color:#7dd8af!important}
+html[data-s33-theme=dark] .s32-public .advisor-actions button{outline:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .advisor-secondary{background:#1b262d!important;color:#90b0c5!important;border:1px solid #364754!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card,html[data-s33-theme=dark] .s32-public .related-card{background:#1a242c!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card :is(h4,h3),html[data-s33-theme=dark] .s32-public .related-card strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .detail-media{border:1px solid #364754!important;background:#1b262d!important}
+html[data-s33-theme=dark] .s32-public .detail-section,html[data-s33-theme=dark] .s32-public .related-section{border-top:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .notes-grid>div{background:#1b262d!important;border:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .notes-grid>div span{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public :is(.profile-chip,.family-link){background:#192830!important;border:1px solid #2b4c5f!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .pending-data{background:#172732!important}
+html[data-s33-theme=dark] .s32-public #priveAccessGate{--gate-bg:#1a272e;--gate-text:#e3edf5;--gate-muted:#e3edf5;--gate-gold:#6dc3e9;--gate-line:#364754;background:#1a272e!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-shell{background:#1a242c!important;border:1px solid #364754!important;box-shadow:0 8px 32px #050d1712!important}
+html[data-s33-theme=dark] .s32-public .prive-gate-logo{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-slogan,html[data-s33-theme=dark] .s32-public .prive-entry-note{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-copy h1{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option{background:#1b262d!important;border:1px solid #364754!important;box-shadow:none!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-copy strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-copy span{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-icon{background:#162934!important;color:#6dc3e9!important;border:0!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-card{--prive-trust-text:#e3edf5;--prive-trust-muted:#e3edf5;--prive-trust-gold:#6dc3e9;--prive-trust-line:#364754;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-warning{background:#172631!important;color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-warning strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-secondary{background:#1b262d!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] body.s32-directory{--bg:#1a242c;--panel:#1b252d;--text:#e3edf5;--muted:#e3edf5;--gold:#6dc3e9;--gold-soft:#6dc3e9;--line:#364754;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark]:has(.s32-directory){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-brand,.dist-hero h1,.dist-card h2,.dist-empty strong,.dist-profile-panel h2){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-lead,html[data-s33-theme=dark] .s32-directory .dist-note,html[data-s33-theme=dark] .s32-directory .dist-meta,html[data-s33-theme=dark] .s32-directory .dist-alias{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-alert{background:#172631!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-directory .dist-card{background:#1c272f!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-directory .dist-card-inner{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo-frame{background:#192830!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo{border:2px solid #364554!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo--placeholder{background:#162b34!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-directory .dist-status{background:#1b2f24!important;color:#73e3b1!important;border:0!important}
+html[data-s33-theme=dark] .s32-directory .dist-contact,html[data-s33-theme=dark] .s32-directory .dist-btn--secondary{background:#1b252d!important;color:#6dc3e9!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-directory .dist-contact :is(strong,span),html[data-s33-theme=dark] .s32-directory .dist-id{color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-directory .dist-btn--primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-profile-modal,.dist-profile-panel){background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-profile-panel :is(p,h2,h3,small,span,strong){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--profiles .s32-profile-photo{background-image:url('/assets/s32-aroma-grid.webp')!important;border:0!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--profiles .advisor-option.is-selected{box-shadow:0 0 0 2px #050d17!important;border-color:#15688d!important}
+html[data-s33-theme=dark] .s32-public .advisor-results-heading h3{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-results-heading #advisorResultsIntro{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .s32-result-stage{background:#1b262d}
+html[data-s33-theme=dark] .s32-public .s32-result-stage .advisor-rank{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .s32-result-no-photo{color:#e3edf5}
+html[data-s33-theme=dark] .s32-public .s32-result-copy .advisor-score{background:#1b2f24!important;color:#75e1b0!important}
+html[data-s33-theme=dark] .s32-public .s32-result-copy p{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why{border-top:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .advisor-why>span{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why ul{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why li::before{color:#75e1b0!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-media{background:radial-gradient(ellipse at 50% 34%,#1a242c 0%,#1a252e 60%,#1c262e 100%)!important;border-color:#364754!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-bottle-stage::before{background:radial-gradient(ellipse,#3b4d5b25,transparent 70%)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFallback{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailMonogram{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-bottle-ready::after{background:linear-gradient(110deg,transparent 32%,#1a242c70 49%,transparent 66%)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-copy,.detail-glass-panel,.detail-section,.related-section){box-shadow:none!important;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-glass-panel{border:0!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailName{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailDesigner{border:0!important;color:#94b0c2!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-description{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid>div{border-left:4px solid #2e627a!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup{border-left-color:#713752!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup{border-left-color:#69a583!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid p{color:#90b0c5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .related-card{box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-related-stage{background:#1b262d}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .related-card>small,html[data-s33-theme=dark] .s32-public #perfumeDialog .related-reason{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-related-fallback{color:#e3edf5}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #viewDesigner{color:#6dc3e9!important;border-color:#364754!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark{color:#88b3ce30!important;text-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark{color:#88b3ce5e!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily.s32-family-card{border:1px solid #2b4c5f!important;background:linear-gradient(115deg,#182b32,#162832)!important;box-shadow:0 3px 12px #050d170a!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-photo{background:radial-gradient(ellipse at 30% 20%,#1a2d31,#203136)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily:not([data-aroma="neutral"]) .s32-family-photo{background-image:url('/assets/s32-aroma-grid.webp')}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-copy strong{color:#80b7d6!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-copy small{color:#8cb2ca!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-chevron{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid>div{--note-accent:#84d2bf;--note-border:#2f5b54;background:linear-gradient(130deg,var(--note-tint),#1a242c)!important;border:1px solid var(--note-border)!important;color:#e3edf5!important;box-shadow:0 3px 12px #050d1708!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #topNotesGroup{--note-accent:#81d4c8;--note-border:#2f5a4d}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup{--note-accent:#e3edf5;--note-border:#573159}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup{--note-accent:#caa88c;--note-border:#624728}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid .s32-note-symbol{background:var(--note-accent)!important;color:#fff!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid header strong{color:var(--note-accent)!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid header small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-list li{background:#1a242c;border:1px solid var(--note-border);color:#93afc3}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark span{color:#8eb6ca}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-symbol i{border:1px solid #364554}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #topNotesGroup .s32-note-symbol i:nth-child(1),html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup .s32-note-symbol i:nth-child(2),html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup .s32-note-symbol i:nth-child(3){background:#1a242c}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily .s32-family-photo{background:#1c272e!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-list li>span:last-child{color:#8eb0c7!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark .s32-mark-main{color:#e3edf5;background:linear-gradient(112deg,#4b606d 0%,#202d35 25%,#123535 34%,#202d35 42%,#425968 54%,#202d35 74%,#4b606d 100%);-webkit-text-fill-color:transparent}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-bottle-ready::after{background:linear-gradient(110deg,transparent 39%,#1a242c82 48%,#1a242cb0 50%,transparent 59%)!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-copy .prive-banner-eyebrow:not(:empty){color:#82b7d4!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide--rose .prive-banner-eyebrow:not(:empty){color:#ce889e!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-nav{background:#1b282d!important;border:1px solid #314a58!important;color:#6dc6e9!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .s32-rail .top-sales-rank{border:0!important;color:#fff!important;background:#146585!important;box-shadow:0 2px 6px #050d1730!important}
+html[data-s33-theme=dark] .s32-public .s32-rail .top-sales-card--rank-1 .top-sales-rank{background:#145d7b!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide.s32-themed-banner{background-image:url('/assets/s32-campaign-scenarios-night.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=men]{background-color:#172734!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=women]{background-color:#341620!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=unisex]{background-color:#1c2f26!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=favorites]{background-color:#151c35!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=sweet]{background-color:#382814!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=winter]{background-color:#172934!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner::before{background:linear-gradient(90deg,#1a242cce 0%,#1a242c9e 34%,#1a242c15 75%,transparent 100%)!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner .prive-banner-copy h3{text-shadow:0 1px 4px #050d1785}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=women] .prive-banner-eyebrow{color:#d086a3!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=sweet] .prive-banner-eyebrow{color:#dda279!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=unisex] .prive-banner-eyebrow{color:#84d2b5!important}
+html[data-s33-theme=dark] .s32-public .s32-banner-variant-next{color:#71c0e4!important;background:#1a242ced!important;border:1px solid #364554!important;box-shadow:0 2px 6px #050d1717}
+html[data-s33-theme=dark] .s32-public .s32-banner-particles i{background:hsl(var(--hue),85%,48%)}
+html[data-s33-theme=dark] .s32-public [data-theme=winter] .s32-banner-particles i{background:#1a242c;box-shadow:0 0 3px #050d17}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame i,html[data-s33-theme=dark] .s32-public .s32-hot-flame b,html[data-s33-theme=dark] .s32-public .s32-hot-flame u{border:0}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame i{background:linear-gradient(0deg,#3f3b16 2%,#a24e16 43%,#9b2e15 78%,#a23516 100%);box-shadow:0 0 .22em #050d1752}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame b{background:linear-gradient(0deg,#393414 3%,#a27216 42%,#a24516 100%)}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame u{background:linear-gradient(0deg,#363313 12%,#3f3816 69%,#a26d16)}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame::after{background:#a25816}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="home"] svg path,html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="catalog"] svg rect{fill:#6dc3e9;stroke:#6dc3e9}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="advisor"] svg path{fill:#faf2db;stroke:#ebbf6b}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="new"] svg path:first-child{fill:#f7d7c6;stroke:#eea284}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="new"] svg path:last-child{fill:#fefdfa;stroke:#fefdfa}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="new"]{color:#ea906c;background:#362213}
+html[data-s33-theme=dark] .s32-dock a[aria-current="page"][data-s32-nav="new"]::after{background:#a24116}
+html[data-s33-theme=dark] #s32ScrollHint{background:#1a242c;border:1px solid #255065;color:#6dc3e9;box-shadow:0 5px 24px #050d1740}
+html[data-s33-theme=dark] #s32ScrollHint i{border-right:2px solid currentColor;border-bottom:2px solid currentColor}
+html[data-s33-theme=dark] .s32-public #advisorDialog[open]{background:linear-gradient(180deg,#162a33 0%,#162832 38%,#1a242c 74%)!important;--adv-accent:#6dc3e9;--adv-soft:#152a35;--adv-border:#306078}
+html[data-s33-theme=dark] .s32-public #advisorDialog[data-advisor-theme="category-dama"]{--adv-accent:#d692af;--adv-soft:#321725;--adv-border:#77315d}
+html[data-s33-theme=dark] .s32-public #advisorDialog[data-advisor-theme="category-unisex"]{--adv-accent:#7cd9ba;--adv-soft:#1b2f24;--adv-border:#3a6e55}
+html[data-s33-theme=dark] .s32-public #advisorDialog[data-advisor-theme="climate-calor"]{--adv-accent:#e0a475;--adv-soft:#362613;--adv-border:#7b522d}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-head{background:none!important;border-bottom:1px solid #2b4f5f!important}
+html[data-s33-theme=dark] .s32-advisor-brand{color:#6dc3e9}
+html[data-s33-theme=dark] .s32-advisor-brand span{background:#1a242c;border:1px solid #284e61;color:#efcc8b;box-shadow:0 4px 12px #050d1710}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-head>p:not(.advisor-progress-text){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-progress-text{color:var(--adv-accent)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-progress{background:repeating-linear-gradient(to right,#1c282f 0,#1c282f calc(16.666% - 4px),transparent calc(16.666% - 4px),transparent 16.666%)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog #advisorProgressBar{background:var(--adv-accent)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-progress::after{background:repeating-linear-gradient(to right,transparent 0,transparent calc(16.666% - 4px),#172731 calc(16.666% - 4px),#172731 16.666%)}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-step-label{color:var(--adv-accent)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-question-note{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-option{background:#1a242c!important;border:1px solid #314a59!important;box-shadow:0 3px 10px #050d1710!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-option.is-selected{background:var(--adv-soft)!important;border:2px solid var(--adv-accent)!important;box-shadow:0 3px 14px #050d1718!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-option.is-selected::after{background:var(--adv-accent);color:white}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--category .advisor-option{background:linear-gradient(105deg,#132a36,#1a242c 80%)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--category [data-value=Dama]{background:linear-gradient(105deg,#341425,#1a242c 80%)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--category [data-value=Unisex]{background:linear-gradient(105deg,#1b2f22,#1a242c 80%)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--category .advisor-option::after{border:1.5px solid #3f5a69}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--category .advisor-option.is-selected::after{border-color:var(--adv-accent)}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-actions{background:linear-gradient(0deg,#1a242c 85%,#1a242c00)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-primary{background:#15688d!important;box-shadow:0 5px 13px #050d1728!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-secondary{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-result-card{box-shadow:0 5px 18px #050d1710!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .s32-result-stage{background:radial-gradient(ellipse at 50% 30%,#1a242c,#192831)!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-result-card:first-child{border-color:#2e647b!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-result-card:first-child .advisor-score{background:#1b3126!important}
+html[data-s33-theme=dark] .s32-nuevos .new-page{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-nuevos .new-hero{background:radial-gradient(ellipse at 88% 45%,#132537 0%,transparent 50%),linear-gradient(125deg,#172c33,#1e1533 65%,#132436)!important;border:0!important}
+html[data-s33-theme=dark] .s32-nuevos .new-hero::before{border:1px solid #364554;box-shadow:0 0 0 20px #050d1745,0 0 0 43px #050d1730}
+html[data-s33-theme=dark] .s32-nuevos .new-hero .new-back{color:#74bae2!important;background:#1a242cb8!important;border:1px solid #294b61!important}
+html[data-s33-theme=dark] .s32-nuevos .new-intro h1 span{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-nuevos .new-month{color:#94acc2!important}
+html[data-s33-theme=dark] .s32-nuevos .new-launch-icon{color:#fff!important;text-shadow:0 4px 18px #050d174d}
+html[data-s33-theme=dark] .s32-nuevos .new-tabs button{background:#1b222d!important;color:#94aec2!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-nuevos .new-tabs [data-scope=Caballero]{background:#162a33!important;color:#6ec1e8!important;border-color:#255165!important}
+html[data-s33-theme=dark] .s32-nuevos .new-tabs [data-scope=Dama]{background:#321725!important;color:#cd89ab!important;border-color:#63274c!important}
+html[data-s33-theme=dark] .s32-nuevos .new-tabs [data-scope=Unisex]{background:#1b2f24!important;color:#80d5af!important;border-color:#2e5b40!important}
+html[data-s33-theme=dark] .s32-nuevos .new-tabs button.is-active{background:#15688d!important;color:#fff!important;border-color:#15688d!important;box-shadow:0 3px 9px #050d1724!important}
+html[data-s33-theme=dark] .s32-nuevos .new-count{border:0!important;background:none!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-nuevos .new-card{border:1px solid #344855!important;box-shadow:0 5px 16px #050d1712!important;--new-stage:#152634}
+html[data-s33-theme=dark] .s32-nuevos .new-card[data-gender=Dama]{--new-stage:#321824}
+html[data-s33-theme=dark] .s32-nuevos .new-card[data-gender=Unisex]{--new-stage:#1c2e23}
+html[data-s33-theme=dark] .s32-nuevos .new-image{background:radial-gradient(ellipse at 50% 40%,#1a242c 0%,var(--new-stage) 85%)!important}
+html[data-s33-theme=dark] .s32-nuevos .new-image::before{color:var(--new-tone)}
+html[data-s33-theme=dark] .s32-nuevos .new-card-mark{background:#1a242c!important;color:var(--new-tone)!important;border:1px solid #364554!important;box-shadow:0 3px 10px #050d1716!important}
+html[data-s33-theme=dark] .s32-nuevos .new-copy small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-nuevos .new-copy .s32-gender{background:var(--new-stage)!important;color:var(--new-tone)!important}
+html[data-s33-theme=dark] .s32-nuevos .new-card-action{background:#172732;color:#6dc3e9}
+html[data-s33-theme=dark] .s32-nuevos .new-empty,html[data-s33-theme=dark] .s32-nuevos .new-loading,html[data-s33-theme=dark] .s32-nuevos .new-error{color:#e3edf5!important;border:1px dashed #2d4b5d!important;background:#1a282d!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-track:empty::before{background:linear-gradient(110deg,#1b282e 15%,#1b272d 48%,#1c272e 85%)}
+html[data-s33-theme=dark] .s32-public .s32-rail>.s32-loading{color:#e3edf5}
+html[data-s33-theme=dark] .s32-public .s32-rail:has(>.s32-loading)::before,html[data-s33-theme=dark] .s32-public .s32-rail:has(>.s32-loading)::after{border:1px solid #344a55;background:linear-gradient(110deg,#1b282e 15%,#1b272d 48%,#1c272e 85%)}
+html[data-s33-theme=dark] .s32-public .prive-banner-viewport:has(.prive-banner-track:empty){background:#1b282e!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .journey-prompt-art.s32-art-image{background-image:none!important}

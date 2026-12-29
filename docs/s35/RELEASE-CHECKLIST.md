@@ -137,3 +137,11 @@
 - 2026-12-29: hosting confirmado (GitHub Pages desde `main`). Orden, comprobaciones y reversión: `PLAN-LANZAMIENTO.md`.
 
 **No confundir:** agregar borradores de SQL a una rama NO equivale a probar el sistema ni a lanzarlo.
+
+## Publicación del diseño aprobado (29 de diciembre de 2026)
+
+- [x] Pantallas reales `/fayucas/` e `/inventario/`, con «Enviar stock a una Fayuca».
+- [x] Modo día/noche en catálogo, portal, administración y Entregas.
+- [x] Pruebas locales completas (detalle en el traspaso, registro de las 12:55).
+- [ ] Publicación por Codex: solo archivos del sitio, sin migración.
+- [ ] Revisión en el iPhone de Angel.

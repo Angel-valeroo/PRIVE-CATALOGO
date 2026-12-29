@@ -50,7 +50,8 @@
     art.append(img);
     prepare(img);
     art.classList.add('s32-art-image');
-    img.src='/assets/advisor-v14/banner-'+(index+1)+'.webp';
+    img.dataset.s33Art='banner-'+(index+1);
+    img.src=window.priveThemeArt?.(img.dataset.s33Art)||'/assets/advisor-v14/'+img.dataset.s33Art+'.webp';
     if(img.complete && img.naturalWidth) reveal(img);
   }
   const observer=new MutationObserver(records => {
