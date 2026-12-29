@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../admin/premium-pages.css?v=29.5">
   <link rel="stylesheet" href="../admin/light-app.css?v=30.3">
   <link rel="stylesheet" href="./distributor.css?v=31.1">
-  <link rel="stylesheet" href="./s35-fayucas.css?v=35.1">
+  <link rel="stylesheet" href="./s35-fayucas.css?v=35.2">
 </head>
 <body class="prive-operational prive-portal">
   <main class="portal-shell">
@@ -162,9 +162,16 @@
       <div class="s31-account-card"><div class="s31-card-head"><h2>Próximo corte</h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><strong id="s31CycleName"></strong><p id="s31CycleCutoff"></p></div>
       <nav class="s31-account-links" aria-label="Herramientas personales">
         <button id="s31AccountHistory" type="button" class="s29-menu-row"><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7zm0 0 9 4 9-4M12 11v10"/></svg><span>Mis pedidos</span></button>
+        <button id="s35AccountFayuca" type="button" class="s29-menu-row" hidden><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v11h16V10M2 9l3-6h14l3 6a3 3 0 0 1-5 1 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-1zM10 21v-6h4v6"/></svg><span>Mi Fayuca</span></button>
         <button id="s31AccountStats" type="button" class="s29-menu-row"><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/></svg><span>Mis estadísticas</span></button>
         <button id="s31AccountLogout" type="button" class="s29-menu-row s29-signout"><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3H4v18h6M10 12h11m-4-4 4 4-4 4"/></svg><span>Cerrar sesión</span></button>
       </nav>
+    </section>
+    <section id="s35FayucaPage" class="s31-account-page s35-fayuca" aria-label="Mi Fayuca" hidden>
+      <div class="s31-stats-head"><button id="s35FayucaBack" type="button" class="s29-icon-button" aria-label="Volver a mi cuenta">←</button><h1 id="s35FayucaName">Mi Fayuca</h1></div>
+      <p id="s35FayucaStatus" role="status">Cargando tu Fayuca…</p>
+      <button id="s35FayucaReload" type="button" class="s35-secondary">Actualizar</button>
+      <div id="s35FayucaBody"></div>
     </section>
     <section id="s31StatsPage" class="s31-account-page" aria-label="Mis estadísticas" hidden>
       <div class="s31-stats-head"><button id="s31StatsBack" type="button" class="s29-icon-button" aria-label="Volver a mi cuenta">←</button><h1>Mis estadísticas</h1></div>
@@ -206,6 +213,7 @@
         <a data-s31-admin-only class="s29-menu-row" href="../admin/?apartado=account" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Mi cuenta</span></a>
         <button type="button" id="s31MenuCatalog" class="s29-menu-row" hidden><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Catálogo</span></button>
         <button type="button" id="s31MenuAccount" class="s29-menu-row" hidden><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Mi cuenta</span></button>
+        <button id="s35MenuFayuca" type="button" class="s29-menu-row" hidden><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v11h16V10M2 9l3-6h14l3 6a3 3 0 0 1-5 1 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-1zM10 21v-6h4v6"/></svg><span>Mi Fayuca</span></button>
         <button type="button" id="s31MenuStats" class="s29-menu-row" hidden><svg class="s29-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3v18h18M7 16v-5M12 16V6M17 16V9"/></svg><span>Mis estadísticas</span></button>
         <button type="button" id="adminMenuLogout" class="s29-menu-row s29-signout" ><svg class="s29-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H4v18h6M10 12h11m-4-4 4 4-4 4"/></svg><span>Cerrar sesión</span></button>
       </nav>
@@ -400,6 +408,6 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./portal.js?v=35.1" defer></script>
+  <script src="./portal.js?v=35.2" defer></script>
 </body>
 </html>

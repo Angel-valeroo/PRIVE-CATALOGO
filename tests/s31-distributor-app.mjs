@@ -8,16 +8,19 @@ const make=()=>({hidden:false,open:false,textContent:'',innerHTML:'',value:'',at
 const $=id=>{if(!nodes.has(id)){const n=make();n.classList={toggle:(k,v)=>v?n.classes.add(k):n.classes.delete(k),add:(...k)=>k.forEach(x=>n.classes.add(x)),remove:(...k)=>k.forEach(x=>n.classes.delete(x))};n.parentNode={insertBefore(){}};nodes.set(id,n);}return nodes.get(id)};
 const els=new Proxy({},{get(o,k){return o[k]??=$('#'+k)}});
 const body=$('body'),privileged=[make(),make()],calls=[];
-const state={profile:{role:'distributor',id:'own'},session:{user:{email:'own@example.test'}},order:{cycle_name:'Corte viernes',cutoff_at:'2026-12-24'},orderItems:[{quantity:3,sample_quantity:2}],search:'',category:'all',filtered:[],visibleCount:48};
-const ctx=vm.createContext({$,els,state,document:{body,querySelectorAll:()=>privileged},window:{scrollTo:()=>{}},PAGE_SIZE:48,DISCOUNT_GOAL:15,configureAdminPages:enabled=>calls.push(['layout',enabled]),displayName:()=>'Soto',totalsFromItems:()=>({perfumes:3,samples:2}),progressCopy:()=>({message:'Faltan 12'}),formatCutoff:()=> 'Jueves',closeAdminTransientPages:()=>calls.push('closed'),applyFilters:()=>vm.runInContext('s31RenderBrowse()',ctx),rpc:async name=>{calls.push(name);return [{confirmed_at:'2026-12-10T20:00:00Z',total_perfumes:4,total_samples:3}];},orderIsEditable:()=>true,resolveImageUrl:()=>'',esc:String,setAdminCartTab:()=>{}});
+const state={profile:{role:'distributor',id:'own'},session:{user:{email:'own@example.test'}},order:{cycle_name:'Corte viernes',cutoff_at:'2026-12-24'},orderItems:[{quantity:3,sample_quantity:2}],s35:{hasFayuca:false},search:'',category:'all',filtered:[],visibleCount:48};
+const ctx=vm.createContext({s35ShowFayucaMenu:visible=>{state.s35.hasFayuca=visible},s35LoadFayuca:()=>calls.push('fayuca'),$,els,state,document:{body,querySelectorAll:()=>privileged},window:{scrollTo:()=>{}},PAGE_SIZE:48,DISCOUNT_GOAL:15,configureAdminPages:enabled=>calls.push(['layout',enabled]),displayName:()=>'Soto',totalsFromItems:()=>({perfumes:3,samples:2}),progressCopy:()=>({message:'Faltan 12'}),formatCutoff:()=> 'Jueves',closeAdminTransientPages:()=>calls.push('closed'),applyFilters:()=>vm.runInContext('s31RenderBrowse()',ctx),rpc:async name=>{calls.push(name);return [{confirmed_at:'2026-12-10T20:00:00Z',total_perfumes:4,total_samples:3}];},orderIsEditable:()=>true,resolveImageUrl:()=>'',esc:String,setAdminCartTab:()=>{}});
 const functions=js.slice(js.indexOf('  const s31OnlyIds='),js.indexOf('  // S29 V1.1: the admin home links'));
 vm.runInContext(functions,ctx);
 vm.runInContext('setDistributorLayout(true)',ctx);
 assert.ok(body.classes.has('s31-distributor'));assert.ok(body.classes.has('s29-admin-order'));
 assert.ok(privileged.every(x=>x.hidden));
 assert.equal($('#s31HistoryTab').hidden,false);assert.equal($('#s31AccountTab').hidden,false);
-const pages=['#appView','#cartSheet','#historySheet','#s31AccountPage','#s31StatsPage'];
+const pages=['#appView','#cartSheet','#historySheet','#s31AccountPage','#s31StatsPage','#s35FayucaPage'];
 const expected={home:'#appView',catalog:'#appView',cart:'#cartSheet',history:'#historySheet',account:'#s31AccountPage',stats:'#s31StatsPage'};
+vm.runInContext("s31Navigate('home');s31Navigate('fayuca')",ctx);
+assert.equal($('#s35FayucaPage').hidden,true,'sin Fayuca no se abre su pantalla');
+state.s35.hasFayuca=true;expected.fayuca='#s35FayucaPage';
 for(const view of Object.keys(expected)){
   vm.runInContext('s31Navigate('+JSON.stringify(view)+')',ctx);
   assert.deepEqual(pages.filter(id=>!$(id).hidden),[expected[view]]);

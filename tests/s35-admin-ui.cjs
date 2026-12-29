@@ -1,4 +1,4 @@
-// S35: pantallas reales de administración contra la base LOCAL. Lo lanza tests/s35-migration-local.sh con S35_UI=1.
+// S35: pantallas reales de administración y del distribuidor contra la base LOCAL. Lo lanza tests/s35-migration-local.sh con S35_UI=1.
 // Todo el tráfico se intercepta: las llamadas a Supabase se responden con psql y RLS; nada sale a la red.
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
@@ -13,9 +13,9 @@ const sql = (db, text) => execFileSync('psql', ['-X', '-q', '-A', '-t', '-h', pg
 const as = (db, user, text) => sql(db, `begin; set local role authenticated; set local "request.jwt.claim.sub"='${user}'; ${text}; commit;`);
 const id = Object.fromEntries(['admin', 'a', 'own', 'p1', 'p2', 'corte'].map(k => [k, randomUUID()]));
 
-function api(db, method, url, body) {
+function api(db, user, method, url, body) {
   try {
-    if (url.pathname === '/auth/v1/user') return [200, { id: id.admin, email: 'admin@local.test' }];
+    if (url.pathname === '/auth/v1/user') return [200, { id: user, email: 'cuenta@local.test' }];
     const rpc = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1];
     if (rpc) {
       const fn = JSON.parse(sql(db, `select coalesce((select json_build_object('set',proretset,'args',(select json_object_agg(n,format_type(t,null)) from unnest(proargnames[1:pronargs],proargtypes::oid[]) x(n,t))) from pg_proc where pronamespace='public'::regnamespace and proname='${rpc}' limit 1),'null')`));
@@ -24,14 +24,14 @@ function api(db, method, url, body) {
         assert.ok(fn.args?.[k], `argumento desconocido ${rpc}.${k}`);
         return `${k} => ${quote(Array.isArray(v) ? `{${v.map(x => JSON.stringify(x)).join(',')}}` : v)}::${fn.args[k]}`;
       }).join(',');
-      const out = as(db, id.admin, fn.set ? `select coalesce(json_agg(t),'[]') from public.${rpc}(${args}) t` : `select coalesce(to_json(public.${rpc}(${args})),'null')`);
+      const out = as(db, user, fn.set ? `select coalesce(json_agg(t),'[]') from public.${rpc}(${args}) t` : `select coalesce(to_json(public.${rpc}(${args})),'null')`);
       return [200, out ? JSON.parse(out) : null];
     }
     const table = url.pathname.match(/^\/rest\/v1\/(\w+)$/)?.[1];
     if (table && method === 'GET') {
       if (sql(db, `select to_regclass('public.${table}') is null`) === 't') return [404, { code: 'PGRST205', message: `Could not find the table public.${table}` }];
       const where = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit'].includes(k)).map(([k, v]) => `${k}=${quote(v.replace(/^eq\./, ''))}`);
-      return [200, JSON.parse(as(db, id.admin, `select coalesce(json_agg(t),'[]') from (select ${url.searchParams.get('select') || '*'} from public.${table} ${where.length ? 'where ' + where.join(' and ') : ''}) t`))];
+      return [200, JSON.parse(as(db, user, `select coalesce(json_agg(t),'[]') from (select ${url.searchParams.get('select') || '*'} from public.${table} ${where.length ? 'where ' + where.join(' and ') : ''}) t`))];
     }
     return [404, { message: 'no simulado' }];
   } catch (error) {
@@ -41,7 +41,7 @@ function api(db, method, url, body) {
   }
 }
 
-async function open(browser, db, page_, options = {}) {
+async function open(browser, db, page_, options = {}, user = id.admin) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Mexico_City', deviceScaleFactor: shots ? 2 : 1, ...options });
   const failures = { drop: null };
   await context.route('**/*', async route => {
@@ -53,14 +53,14 @@ async function open(browser, db, page_, options = {}) {
     if (url.hostname.endsWith('.supabase.co')) {
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 200, headers: cors });
-      const [status, body] = api(db, route.request().method(), url, route.request().postDataJSON());
+      const [status, body] = api(db, user, route.request().method(), url, route.request().postDataJSON());
       if (failures.drop && url.pathname.endsWith(failures.drop)) { failures.drop = null; return route.abort(); } // respuesta perdida tras ejecutarse
       return route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(body) });
     }
     return route.abort();
   });
   await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ['prive-portal-session-v1',
-    JSON.stringify({ access_token: 't', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 9999, user: { id: id.admin } })]);
+    JSON.stringify({ access_token: 't', refresh_token: 'r', expires_at: Math.floor(Date.now() / 1000) + 9999, user: { id: user } })]);
   const page = await context.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('https://local.test' + page_);
@@ -171,7 +171,68 @@ const toast = (page, text) => page.getByText(text).first().waitFor({ timeout: 10
       assert.deepEqual(errors, []); await context.close();
       console.log('OK pantalla: inventario propio con pago y archivado');
     }
-    // 4. Sin S35 instalado, como producción hoy: entregas y archivado funcionan igual.
+    // 4. "Mi Fayuca" del distribuidor, y abono y devolución en administración.
+    as('con_s35', id.admin, `select public.s35_admin_record_central_stock('${id.p2}','receipt',6,gen_random_uuid())`);
+    const money = () => sql('con_s35', `select coalesce((select sum(quantity*unit_cost_mxn) from public.s35_sales),0)-coalesce((select sum(amount_mxn) from public.s35_payments),0)`);
+    {
+      const { page, errors, failures, context } = await open(browser, 'con_s35', '/portal/', {}, id.a);
+      const dialogs = []; let accept = true;
+      page.on('dialog', d => { dialogs.push(d.message()); return accept ? d.accept() : d.dismiss(); });
+      await page.locator('#s31AccountTab').click(); await page.locator('#s35AccountFayuca').click();
+      await toast(page, 'Datos actualizados.');
+      assert.equal(await page.textContent('#s35FayucaName'), 'Fayuca Centro');
+      const stock = page.locator('[data-s35-action="sale"]', { hasText: 'AROMA UNO' });
+      assert.match(await stock.textContent(), /5 piezas/);
+      await stock.locator('input').fill('9'); await stock.locator('button').click();
+      assert.equal(dialogs.length, 0, 'no permite vender más de lo que hay');
+      await stock.locator('input').fill('2'); accept = false; await stock.locator('button').click();
+      assert.match(dialogs.at(-1), /2 piezas de AROMA UNO.*\$500 a tu adeudo/); assert.equal(inShop('a'), '5');
+      accept = true; failures.drop = 's35_register_sale'; await stock.locator('button').click(); await toast(page, 'Sin respuesta del servidor');
+      await stock.locator('button').click(); await toast(page, 'Venta registrada.');
+      assert.deepEqual([inShop('a'), money()], ['3', '500.00'], 'reintentar tras perder la respuesta no vende dos veces');
+      await page.waitForFunction(() => document.querySelector('.s35-money')?.textContent === '$500');
+      const p2 = page.locator('[data-s35-action="reserve"]', { hasText: 'AROMA DOS' });
+      await page.fill('#s35CentralSearch', 'dos'); assert.equal(await page.locator('[data-s35-action="reserve"]').count(), 1);
+      await p2.locator('input').fill('4'); await p2.locator('button').click(); await toast(page, 'Piezas apartadas.');
+      assert.equal(central('p2'), '6/4'); await page.locator('[data-s35-release]').waitFor();
+      assert.equal(await page.evaluate(() => /CP1|DP2/.test(document.querySelector('#s35FayucaPage').textContent)), false, 'sin claves privadas');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde horizontal en móvil');
+      await page.waitForTimeout(400); await shot(page, 'mi-fayuca');
+      await page.locator('[data-s35-release]').click(); await toast(page, 'Apartado liberado.');
+      assert.equal(central('p2'), '6/0');
+      await page.click('#s35FayucaBack'); assert.ok(await page.locator('#s31AccountPage').isVisible());
+      assert.deepEqual(errors, []); await context.close();
+      console.log('OK pantalla: Mi Fayuca vende, aparta y libera sin duplicar');
+    }
+    {
+      const { page, errors, failures, context } = await open(browser, 'con_s35', '/admin/fayucas-s35.html');
+      page.on('dialog', d => d.accept()); await toast(page, 'Datos reales actualizados');
+      assert.equal(await page.locator('#returnShop option', { hasText: 'Fayuca Norte' }).count(), 0, 'inventario propio no se ofrece');
+      await page.locator('.shop', { hasText: 'Fayuca Centro' }).locator('[data-pay]').click();
+      assert.match(await page.textContent('#payNow'), /\$500/);
+      await page.fill('#payAmount', '600'); await page.click('#payForm [type=submit]'); await toast(page, 'El abono excede');
+      await page.fill('#payAmount', '200.50'); failures.drop = 's35_register_payment';
+      await page.click('#payForm [type=submit]'); await toast(page, 'No se guardó'); await page.click('#payForm [type=submit]'); await toast(page, 'Abono guardado.');
+      assert.equal(money(), '299.50'); assert.match(await page.textContent('#payNow'), /\$299\.50/);
+      const before = central('p1');
+      await page.selectOption('#returnShop', { index: 1 }); await page.selectOption('#returnPerfume', id.p1);
+      await page.fill('#returnQuantity', '1'); await page.click('#returnForm [type=submit]'); await toast(page, 'Devolución guardada');
+      assert.deepEqual([before, central('p1'), inShop('a'), money()], ['1/0', '2/0', '2', '299.50']);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await shot(page, 'panel-abonos-devoluciones'); assert.deepEqual(errors, []); await context.close();
+      console.log('OK pantalla: abono y devolución de piezas');
+    }
+    as('con_s35', id.admin, `select public.s35_admin_save_fayuca('${id.a}','Fayuca Centro','consignment',false)`);
+    for (const [who, label] of [['a', 'suspendida'], ['own', 'inventario propio']]) {
+      const { page, errors, context } = await open(browser, 'con_s35', '/portal/', {}, id[who]);
+      await page.locator('#s31AccountTab').click(); await page.locator('#s35AccountFayuca').click();
+      await toast(page, who === 'a' ? 'está suspendida' : 'Datos actualizados.');
+      if (who === 'a') assert.equal(await page.locator('[data-s35-action]').count(), 0);
+      else { assert.match(await page.textContent('#s35FayucaBody'), /Inventario propio/); assert.doesNotMatch(await page.textContent('#s35FayucaBody'), /adeudo\.|Adeudo/i); }
+      assert.deepEqual(errors, []); await context.close();
+      console.log('OK pantalla: Mi Fayuca ' + label);
+    }
+    // 5. Sin S35 instalado, como producción hoy: entregas y archivado funcionan igual.
     seed('sin_s35'); order('sin_s35', 'a', [['p1', 2, 0, null]]);
     as('sin_s35', id.admin, `select public.admin_activate_delivery_cycle('${id.corte}')`);
     {
@@ -185,8 +246,13 @@ const toast = (page, text) => page.getByText(text).first().waitFor({ timeout: 10
       await page.goto('https://local.test/admin/fayucas-s35.html'); await toast(page, 'Panel no disponible');
       assert.equal(await page.locator('#shopForm').isVisible(), false);
       assert.deepEqual(errors, []); await context.close();
-      console.log('OK pantalla: sin S35 instalado las entregas funcionan como siempre');
+      const portal = await open(browser, 'sin_s35', '/portal/', {}, id.a);
+      await portal.page.locator('#s31AccountTab').click(); await portal.page.locator('#s31AccountStats').waitFor();
+      await portal.page.waitForTimeout(500);
+      assert.equal(await portal.page.locator('#s35AccountFayuca').isVisible(), false, 'sin S35 no aparece Mi Fayuca');
+      assert.deepEqual(portal.errors, []); await portal.context.close();
+      console.log('OK pantalla: sin S35 instalado las entregas y el portal funcionan como siempre');
     }
-    console.log('PASS pantallas S35 de administración');
+    console.log('PASS pantallas S35');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

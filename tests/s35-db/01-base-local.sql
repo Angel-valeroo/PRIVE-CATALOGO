@@ -28,7 +28,8 @@ create table public.profiles(
 create table public.perfumes(
  id uuid primary key default gen_random_uuid(), name text not null, designer text, category text, image_url text,
  active boolean not null default true, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- availability_status public.perfume_availability_status not null default 'available');
+ availability_status public.perfume_availability_status not null default 'available',
+ profile_status text); -- el portal la lee; tipo supuesto, S35 no la usa
 create table public.perfume_keys(
  perfume_id uuid primary key references public.perfumes(id) on delete cascade, code text not null unique,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now());

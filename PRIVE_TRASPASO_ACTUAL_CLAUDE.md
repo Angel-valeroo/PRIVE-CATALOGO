@@ -44,6 +44,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 - La interfaz mantiene compatibilidad: si las RPC/tablas S35 aún no existen, captura el error y continúa mostrando el pedido normal.
 - PDF y Excel individuales clasifican los renglones: Pedido habitual, Fayuca · Resurtido y Fayuca · Stock extra (no desplegado).
 - Alta de Fayucas, captura de stock central y entregas conectadas al inventario, con sus pantallas de administración (no desplegado).
+- Pantalla "Mi Fayuca" del distribuidor, abonos y devolución de piezas no vendidas (no desplegado).
 - Migración S35 reunida en un solo archivo, con reversión, ensayada en una base local desechable (no ejecutada en Supabase).
 
 ## Reglas comerciales que no deben cambiarse
@@ -60,15 +61,47 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 ## Bloqueadores actuales
 
-1. El distribuidor aún no tiene pantalla para ver su Fayuca, apartar stock ni registrar ventas; administración tampoco tiene pantalla para abonos. Las funciones SQL ya existen en los borradores.
-2. No existe función para devolver a central piezas no vendidas de un corte ya archivado, ni para conciliar el pago al regresar una entrega de inventario propio.
-3. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
-4. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
+1. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización de Angel.
+2. Faltan pruebas con sesiones reales de admin y dos distribuidores, y en Safari de iPhone.
+3. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
+4. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
 5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
 
 ## Siguiente tarea recomendada
 
-Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
+Pedir a Angel autorización para crear un proyecto Supabase de pruebas, aparte de producción, y ensayar ahí la migración, la reversión y el flujo completo con sesiones reales y datos sintéticos.
+
+## Registro: 29 de diciembre de 2026, 09:44 (commits de Codex, "Mi Fayuca", abonos y devoluciones)
+
+### 1. Qué se hizo
+- La PC de Angel exportó los seis commits de `codex/s35-local` a `codex-s35-local-6-commits.patch` (archivos del proyecto, SHA-256 `da0af008…dcf89da`). Se aplicaron sobre `e61a1d1` en una copia temporal y se compararon con esta rama.
+- **Ya estaba resuelto aquí:** volver a recibir tras una reversión, varios apartados por partida, lectura de reversiones, cambio de destino con piezas recibidas y apartados ligados a otra partida.
+- **Faltaba y se integró:** (a) un destino vacío al agregar guardaba el perfume como habitual sin avisar; ahora se rechaza; (b) pasar un renglón de Fayuca a habitual con más de una muestra fallaba; (c) el candado de piezas recibidas ya no depende de la etiqueta; (d) repetir la clave de una recepción revertida da error; (e) índice de recepciones por partida. Los defectos (a) y (b) se reprodujeron con el borrador anterior.
+- **Portal, "Mi Fayuca"** (Mi cuenta y menú; solo aparece si el distribuidor tiene Fayuca): existencias, adeudo, vender, apartar, liberar y movimientos recientes.
+- **Administración** (`admin/fayucas-s35.html`): registrar abonos y devolver piezas no vendidas al stock central.
+- SQL nuevo: `docs/s35/fayucas-returns-draft.sql` (`s35_returns`, `s35_admin_return_stock`, `s35_my_fayuca_summary`), incluido en la migración y la reversión.
+
+### 2. Qué falta
+- Lo indicado en "Bloqueadores actuales".
+
+### 3. Qué se decidió
+- Angel eligió "Comparar y luego seguir": integrar lo que faltara de Codex y construir "Mi Fayuca", abonos y devoluciones, sin publicar ni migrar.
+- Criterios de Claude, por confirmar: la devolución la registra administración cuando ya tiene las piezas y no cambia el adeudo; se permite con la Fayuca suspendida; no se permite en inventario propio. Vender pide confirmación. Una Fayuca suspendida ve su información, pero no vende ni aparta.
+- No se fusionaron los commits de Codex: se integró su contenido. `codex/s35-local` queda como referencia; Codex debe continuar en `claude/project-thread-qo09xa`.
+
+### 4. Qué pruebas se realizaron
+- `S35_UI=1 bash tests/s35-migration-local.sh`: aprobado, 111 comprobaciones de base de datos (PostgreSQL 16 local) y 8 recorridos en Chromium con tamaño de móvil. Incluye reintento tras perder la respuesta en venta y abono sin duplicar, permisos entre distribuidores y el sistema sin S35 instalado.
+- Los 17 `tests/*.mjs` aprobados, incluidos reportes PDF/Excel.
+- **No ejecutadas:** Supabase real, PostgreSQL 17, sesiones reales, Safari de iPhone, recepción y reversión simultáneas.
+
+### 5. Qué errores o bloqueadores existen
+- Ningún error conocido abierto en lo construido. Ver "Bloqueadores actuales".
+- La base local agrega la columna `perfumes.profile_status` como texto, porque el portal la lee.
+
+### 6. Cuál es el siguiente paso exacto
+- El de "Siguiente tarea recomendada": autorización de Angel para el proyecto de pruebas. Sin ella, se puede avanzar en el enlace del menú y en la corrección de ventas.
+
+**Publicación:** no publicado, no desplegado y no migrado.
 
 ## Registro: 29 de diciembre de 2026, 09:35 (índice de PRIVÉ en la PC de Angel)
 
@@ -264,6 +297,18 @@ Criterios técnicos que tomó Claude y que Angel puede cambiar:
 ## Historial: contenido reemplazado el 29 de diciembre de 2026
 
 Se conserva como referencia; lo vigente está en las secciones de arriba.
+
+### Bloqueadores al cierre de las 09:35
+
+1. El distribuidor aún no tiene pantalla para ver su Fayuca, apartar stock ni registrar ventas; administración tampoco tiene pantalla para abonos. Las funciones SQL ya existen en los borradores.
+2. No existe función para devolver a central piezas no vendidas de un corte ya archivado, ni para conciliar el pago al regresar una entrega de inventario propio.
+3. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización.
+4. Ejecutar pruebas de extremo a extremo con admin, dos distribuidores, consignación, propio, pagos, sustituciones, apartado-entrega, muestras y recepciones parciales.
+5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
+
+### Siguiente tarea al cierre de las 09:35
+
+Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
 
 ### Bloqueadores al cierre de las 09:15
 

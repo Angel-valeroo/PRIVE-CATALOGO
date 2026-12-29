@@ -1,6 +1,6 @@
 # PRIVÉ S35 · Validación y puerta de lanzamiento
 
-**Estado:** desarrollo aislado, NO publicar ni ejecutar en producción. Rama: `s35-fayucas-integracion-segura`.
+**Estado:** desarrollo aislado, NO publicar ni ejecutar en producción. Rama: `claude/project-thread-qo09xa`.
 
 ## Actualización 2026-12-29: reportes y migración ensayada (prevalece sobre notas anteriores)
 - PDF y Excel individuales ya clasifican por destino en esta rama; ver `REPORTS-CONTRACT.md`. No desplegados.
@@ -9,7 +9,10 @@
 - Defectos corregidos en los borradores: una recepción revertida impedía volver a recibir; el dueño no podía leer sus reversiones; en un pedido reabierto se podía cambiar el destino, el aroma o bajar la cantidad de unidades ya recibidas.
 - Alta/activación de Fayucas, captura de stock central, entregas y archivado S35 ya están conectados en admin. `S35_UI=1 bash tests/s35-migration-local.sh` prueba también esas pantallas en Chromium.
 - Recepción y reversión son funciones internas: toda entrega de Fayuca pasa por `s35_admin_set_delivery_units`.
-- Falta: pantalla del distribuidor, abonos en admin y devolución de piezas no vendidas.
+- Pantalla del distribuidor "Mi Fayuca", abonos y devolución de piezas no vendidas: hechas y probadas en local.
+- Revisión de los seis commits de `codex/s35-local`: su contenido está integrado y sus casos cubiertos en `tests/s35-db/03-pruebas.sql`, salvo recepción y reversión simultáneas (pendiente).
+- Propuesta de Codex, no implementada: al eliminar una partida con historial de recepciones, mostrar «No puedes eliminar esta partida porque tiene un historial de recepciones en Fayuca. Solicita revisión al administrador; el historial debe conservarse.»
+- Falta: corregir una venta errónea, conciliar devoluciones de inventario propio, enlace del panel en el menú y ensayo en un Supabase de pruebas.
 
 ## Pruebas internas en ChatGPT (sin Netlify)
 - Las revisiones visuales e interacciones de prototipo se realizan dentro de ChatGPT; no utilizamos Netlify como entorno de pruebas.

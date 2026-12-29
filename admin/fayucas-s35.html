@@ -28,6 +28,21 @@ body.dark{color-scheme:dark;--bg:#071321;--surface:#122237;--surface2:#1a3049;--
 <label>Estado<select id="shopEnabled"><option value="true">Activa</option><option value="false">Suspendida</option></select></label>
 <p class="small wide">Con movimientos registrados, la modalidad ya no puede cambiar. Una Fayuca suspendida no vende ni recibe, pero sí puede abonar.</p>
 <button class="wide" type="submit">Guardar Fayuca</button></form>
+<h2 id="payTitle">Registrar un abono</h2>
+<form id="payForm" class="form">
+<label class="wide">Fayuca en consignación<select id="payShop" required></select></label>
+<p id="payNow" class="status wide" aria-live="polite">Elige una Fayuca.</p>
+<label>Cantidad recibida en pesos<input id="payAmount" type="number" required min="0.01" step="0.01" inputmode="decimal"></label>
+<label>Referencia (opcional)<input id="payReference" maxlength="200" autocomplete="off" placeholder="Transferencia, efectivo…"></label>
+<button class="wide" type="submit">Guardar abono</button></form>
+<h2 id="returnTitle">Devolver piezas no vendidas</h2>
+<form id="returnForm" class="form">
+<label>Fayuca en consignación<select id="returnShop" required></select></label>
+<label>Perfume<select id="returnPerfume" required></select></label>
+<label>Piezas que regresan<input id="returnQuantity" type="number" required min="1" step="1" inputmode="numeric"></label>
+<label>Nota (opcional)<input id="returnNote" maxlength="500" autocomplete="off"></label>
+<p class="small wide">Regístrala cuando ya tengas las piezas: pasan de la Fayuca al stock central. No cambia el adeudo.</p>
+<button class="wide" type="submit">Guardar devolución</button></form>
 <h2>Stock central</h2>
 <form id="stockForm" class="form">
 <label>Buscar perfume<input id="stockSearch" type="search" autocomplete="off" placeholder="Nombre o diseñador"></label>
@@ -45,9 +60,10 @@ const URL='https://uqjrotqqquorsagwiara.supabase.co';
 const KEY='sb_publishable_KV6_5XskGXe8mCg-6vfkiA_vNMKDZNP';
 const SESSION_KEY='prive-portal-session-v1';
 const el=id=>document.getElementById(id);
-const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(n);
+const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',trailingZeroDisplay:'stripIfInteger'}).format(n);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-let shops=[],perfumes=[],central=new Map(),owners=[],filter='all',ready=false,stockRequest=null;
+let shops=[],perfumes=[],central=new Map(),owners=[],filter='all',ready=false,shelves=[];
+const requests={};
 const msg=(t,error=false)=>{el('status').textContent=t;el('status').classList.toggle('danger',error)};
 function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}}
 async function get(path,token){
@@ -80,6 +96,33 @@ function showStock(){
  el('stockNow').textContent=id?`Físico: ${c.on_hand} · Apartado: ${c.reserved} · Disponible: ${c.on_hand-c.reserved}`:'Elige un perfume.';
  el('stockQuantityLabel').textContent=count?'Total físico contado':'Piezas que llegaron';el('stockQuantity').min=count?0:1;
 }
+// Reintentar la misma captura tras un corte de red conserva su clave: nunca se registra dos veces.
+async function once(slot,values,work){
+ const same=JSON.stringify(values);
+ if(requests[slot]?.same!==same)requests[slot]={same,key:crypto.randomUUID(),expected:central.get(values[0])?.on_hand??0};
+ try{await work(requests[slot])}catch(error){if(!(error instanceof TypeError))delete requests[slot];throw error}
+ delete requests[slot];
+}
+function options(select,list,empty){
+ const old=select.value;
+ select.innerHTML='<option value="">'+esc(empty)+'</option>'+list.map(([id,text])=>`<option value="${esc(id)}">${esc(text)}</option>`).join('');
+ select.value=list.some(([id])=>id===old)?old:'';
+}
+function fillOperations(){
+ const list=shops.filter(s=>s.ownership_mode==='consignment').map(s=>[s.id,s.display_name+' · '+s.owner]);
+ for(const id of ['payShop','returnShop'])options(el(id),list,list.length?'Elige una Fayuca':'No hay Fayucas en consignación');
+ showPay();fillReturn();
+}
+function showPay(){
+ const s=shops.find(v=>v.id===el('payShop').value);
+ el('payNow').textContent=s?(s.debt>0?'Adeudo actual: '+fmt(s.debt):'Sin adeudo pendiente.'):'Elige una Fayuca.';
+}
+function fillReturn(){
+ const names=new Map(perfumes.map(p=>[p.id,label(p)]));
+ const list=shelves.filter(v=>v.fayuca_id===el('returnShop').value&&v.on_hand>v.reserved)
+  .map(v=>[v.perfume_id,(names.get(v.perfume_id)||'Perfume')+' · '+(v.on_hand-v.reserved)+' pza.']).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+ options(el('returnPerfume'),list,!el('returnShop').value?'Elige primero la Fayuca':list.length?'Elige un perfume':'Sin piezas por devolver');
+}
 async function save(form,work,done){
  const button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;msg('Guardando…');
  try{await work()}catch(error){msg('No se guardó: '+error.message,true);el('status').scrollIntoView({block:'center'});button.disabled=false;return}
@@ -89,7 +132,7 @@ function render(){
  const q=el('search').value.trim().toLocaleLowerCase('es-MX');
  const list=shops.filter(s=>(s.display_name+' '+s.owner).toLocaleLowerCase('es-MX').includes(q)
  && (filter==='all'||(filter==='debt'?s.debt>0:s.capacity>0&&s.stock<s.capacity)));
- el('shops').innerHTML=list.length?list.map(s=>`<article class="shop"><h3>${esc(s.display_name)}</h3><div class="small">${esc(s.owner)}</div><div class="kind">${s.ownership_mode==='owned'?'Inventario propio':'Consignación'} · ${s.enabled?'Activa':'Suspendida'}</div><div class="stats"><div class="stat"><b>${s.stock}${s.capacity?'/'+s.capacity:''}</b><small>Existencias</small></div><div class="stat"><b>${s.sold}</b><small>Ventas semana</small></div><div class="stat"><b>${fmt(s.debt)}</b><small>Adeudo</small></div></div><p><button type="button" data-edit="${esc(s.distributor_id)}">Editar</button></p></article>`).join(''):'<div class="empty">No hay Fayucas que coincidan con estos filtros.</div>';
+ el('shops').innerHTML=list.length?list.map(s=>`<article class="shop"><h3>${esc(s.display_name)}</h3><div class="small">${esc(s.owner)}</div><div class="kind">${s.ownership_mode==='owned'?'Inventario propio':'Consignación'} · ${s.enabled?'Activa':'Suspendida'}</div><div class="stats"><div class="stat"><b>${s.stock}${s.capacity?'/'+s.capacity:''}</b><small>Existencias</small></div><div class="stat"><b>${s.sold}</b><small>Ventas semana</small></div><div class="stat"><b>${fmt(s.debt)}</b><small>Adeudo</small></div></div><p><button type="button" data-edit="${esc(s.distributor_id)}">Editar</button>${s.debt>0?` <button type="button" data-pay="${esc(s.id)}">Registrar abono</button>`:''}</p></article>`).join(''):'<div class="empty">No hay Fayucas que coincidan con estos filtros.</div>';
 }
 async function load(){
  ready=false;el('dashboard').hidden=true;el('reload').disabled=true;msg('Verificando sesión de administración…');
@@ -116,12 +159,12 @@ async function load(){
  const debt=f.ownership_mode==='consignment'?Math.max(0,fs.reduce((a,v)=>a+v.quantity*Number(v.unit_cost_mxn),0)-payments.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+Number(v.amount_mxn),0)):0;
  return {...f,owner:names.get(f.distributor_id)||'Distribuidor',stock,debt,sold:fs.filter(v=>new Date(v.created_at).getTime()>=week).reduce((a,v)=>a+v.quantity,0)};
  });
- shops=all;perfumes=catalog;
+ shops=all;perfumes=catalog;shelves=inventory;
  central=new Map(inventory.filter(v=>v.fayuca_id===null).map(v=>[v.perfume_id,v]));
  owners=profiles.filter(p=>(p.role==='distributor'&&p.status==='active')||all.some(f=>f.distributor_id===p.id));
  const owner=el('shopOwner').value;
  el('shopOwner').innerHTML='<option value="">Elige un distribuidor</option>'+owners.map(p=>`<option value="${esc(p.id)}">${esc(names.get(p.id))}${all.some(f=>f.distributor_id===p.id)?' · ya tiene Fayuca':''}</option>`).join('');
- el('shopOwner').value=owners.some(p=>p.id===owner)?owner:'';fillShop();fillPerfumes();
+ el('shopOwner').value=owners.some(p=>p.id===owner)?owner:'';fillShop();fillPerfumes();fillOperations();
  el('active').textContent=all.filter(v=>v.enabled).length;
  el('debt').textContent=fmt(all.reduce((a,v)=>a+v.debt,0));
  el('stock').textContent=all.reduce((a,v)=>a+v.stock,0);
@@ -131,10 +174,11 @@ async function load(){
  }catch(error){msg('Panel no disponible: '+error.message+' No se muestran datos de demostración.',true)}
  finally{el('reload').disabled=false}
 }
-el('reload').addEventListener('click',load);
+// Al actualizar a mano ya se ve lo que sí quedó guardado: una captura igual es nueva.
+el('reload').addEventListener('click',()=>{for(const slot in requests)delete requests[slot];load()});
 el('search').addEventListener('input',render);
 document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));
-el('shops').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;el('shopOwner').value=b.dataset.edit;fillShop();el('shopFormTitle').scrollIntoView({behavior:'smooth'})});
+el('shops').addEventListener('click',e=>{const pay=e.target.closest('[data-pay]');if(pay){el('payShop').value=pay.dataset.pay;showPay();el('payTitle').scrollIntoView({behavior:'smooth'});return}const b=e.target.closest('[data-edit]');if(!b)return;el('shopOwner').value=b.dataset.edit;fillShop();el('shopFormTitle').scrollIntoView({behavior:'smooth'})});
 el('shopOwner').addEventListener('change',fillShop);
 el('shopForm').addEventListener('submit',e=>{e.preventDefault();save(e.target,()=>post('s35_admin_save_fayuca',{
  p_distributor_id:el('shopOwner').value,p_display_name:el('shopName').value,p_ownership_mode:el('shopMode').value,
@@ -143,15 +187,25 @@ el('stockSearch').addEventListener('input',fillPerfumes);
 el('stockPerfume').addEventListener('change',showStock);el('stockMode').addEventListener('change',showStock);
 el('stockForm').addEventListener('submit',e=>{e.preventDefault();
  const id=el('stockPerfume').value,mode=el('stockMode').value,quantity=Number(el('stockQuantity').value);
- // Reintentar la misma captura tras un corte de red conserva su clave y su saldo: nunca suma dos veces.
- const same=JSON.stringify([id,mode,quantity]);
- if(stockRequest?.same!==same)stockRequest={same,key:crypto.randomUUID(),expected:central.get(id)?.on_hand??0};
- save(e.target,async()=>{
-  try{await post('s35_admin_record_central_stock',{p_perfume_id:id,p_mode:mode,p_quantity:quantity,p_request_id:stockRequest.key,
-   p_expected_on_hand:mode==='count'?stockRequest.expected:null,p_note:el('stockNote').value||null})}
-  catch(error){if(!(error instanceof TypeError))stockRequest=null;throw error}
-  stockRequest=null;el('stockQuantity').value='';el('stockNote').value='';
- },'Stock central guardado.')});
+ save(e.target,()=>once('stock',[id,mode,quantity],async r=>{
+  await post('s35_admin_record_central_stock',{p_perfume_id:id,p_mode:mode,p_quantity:quantity,p_request_id:r.key,
+   p_expected_on_hand:mode==='count'?r.expected:null,p_note:el('stockNote').value||null});
+  el('stockQuantity').value='';el('stockNote').value='';
+ }),'Stock central guardado.')});
+el('payShop').addEventListener('change',showPay);el('returnShop').addEventListener('change',fillReturn);
+el('payForm').addEventListener('submit',e=>{e.preventDefault();
+ const id=el('payShop').value,amount=Number(el('payAmount').value),name=shops.find(s=>s.id===id)?.display_name;
+ if(!confirm(`¿Registrar un abono de ${fmt(amount)} de ${name}?`))return;
+ save(e.target,()=>once('pay',[id,amount],async r=>{
+  await post('s35_register_payment',{p_fayuca_id:id,p_amount_mxn:amount,p_request_id:r.key,p_reference:el('payReference').value||null});
+  el('payAmount').value='';el('payReference').value='';
+ }),'Abono guardado.')});
+el('returnForm').addEventListener('submit',e=>{e.preventDefault();
+ const shop=el('returnShop').value,id=el('returnPerfume').value,quantity=Number(el('returnQuantity').value);
+ save(e.target,()=>once('return',[id,shop,quantity],async r=>{
+  await post('s35_admin_return_stock',{p_fayuca_id:shop,p_perfume_id:id,p_quantity:quantity,p_request_id:r.key,p_note:el('returnNote').value||null});
+  el('returnQuantity').value='';el('returnNote').value='';
+ }),'Devolución guardada: las piezas ya están en el stock central.')});
 el('theme').addEventListener('click',()=>{let dark=document.body.classList.toggle('dark');el('theme').textContent=dark?'☀️':'🌙'});
 load();
 })();
