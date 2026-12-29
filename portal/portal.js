@@ -1036,6 +1036,14 @@
     els.itemQuantity.value = Math.max(1, Number(quantity || 1));
     els.itemSamples.value = Math.max(0, Number(samples || 0));
     els.itemNote.value = note || '';
+    // El campo solo aparece si el servidor confirmó el permiso Fayuca.
+    const s35Field = $('#s35EditorDestinationField');
+    const s35Input = $('#s35EditorDestination');
+    const s35CanChoose = state.s35.enabled && state.s35.orderId === state.order?.order_id;
+    s35Field.hidden = !s35CanChoose;
+    s35Input.value = s35CanChoose && item
+      ? (state.s35.destinations.get(item.item_id) || 'regular') : 'regular';
+    s35Input.disabled = !s35CanChoose;
 
     const isUnisex = norm(perfume.category) === 'unisex';
     els.presentationField.hidden = !isUnisex;
@@ -1105,24 +1113,33 @@
 
     if (!state.order?.order_id || !state.selectedPerfume?.id) throw new Error('No fue posible identificar el pedido o perfume.');
     if (isUnisex && !selectedPresentation) throw new Error('Este perfume es unisex. Selecciona Caballero o Dama.');
+    const s35CanChoose = state.s35.enabled && state.s35.orderId === state.order?.order_id
+      && state.profile?.role === 'distributor';
+    const s35Destination = s35CanChoose ? $('#s35EditorDestination').value : 'regular';
+    if (s35Destination !== 'regular' && samples > 1) {
+      throw new Error('En Fayuca se permite solo una muestra asociada a este perfume.');
+    }
 
     if (state.editorMode === 'edit' && state.editingItem?.item_id) {
-      await rpc('portal_update_order_item', {
+      await rpc(s35CanChoose ? 's35_update_order_item_with_destination' : 'portal_update_order_item', {
         p_item_id: state.editingItem.item_id,
         p_quantity: quantity,
         p_sample_quantity: samples,
         p_customer_note: note || null,
-        p_presentation: selectedPresentation
+        p_presentation: selectedPresentation,
+        ...(s35CanChoose ? { p_destination: s35Destination } : {})
       });
       toast('Cambios guardados.');
     } else {
-      await rpc('portal_add_order_item', {
+      await rpc(s35CanChoose && s35Destination !== 'regular'
+        ? 's35_add_order_item_with_destination' : 'portal_add_order_item', {
         p_order_id: state.order.order_id,
         p_perfume_id: state.selectedPerfume.id,
         p_quantity: quantity,
         p_sample_quantity: samples,
         p_customer_note: note || null,
-        p_presentation: selectedPresentation
+        p_presentation: selectedPresentation,
+        ...(s35CanChoose && s35Destination !== 'regular' ? { p_destination: s35Destination } : {})
       });
       toast('Perfume agregado al pedido.');
       if(state.profile?.role==='admin'){
