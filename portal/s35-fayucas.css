@@ -1,0 +1,8 @@
+/* PRIVÉ S35 — Fayuca destinations, available only when server permissions allow. */
+.s35-destination-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-top:12px;padding:12px 14px;border:1px solid var(--border,rgba(160,170,186,.24));border-radius:14px;background:var(--card,rgba(130,140,160,.065))}
+.s35-destination-field>span{font-size:12px;font-weight:700;letter-spacing:.015em}
+.s35-destination-field>select{min-width:165px;max-width:100%;font:inherit;font-size:13px;padding:9px 12px;border:1px solid rgba(140,150,170,.35);border-radius:10px;color:inherit;background:var(--surface,#1a2637);cursor:pointer}
+.s35-destination-field>select:focus-visible{outline:3px solid #86b6e7;outline-offset:2px}
+.s35-destination-field>select:disabled{opacity:.6;cursor:wait}
+.s35-destination-note{margin:12px 0 0;font-size:12px;font-weight:650;opacity:.8}
+@media(max-width:480px){.s35-destination-field{align-items:stretch;flex-direction:column}.s35-destination-field>select{width:100%;min-height:42px}}
