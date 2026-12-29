@@ -440,3 +440,28 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 6. **Siguiente paso exacto:** continuar desde S35 con la sincronización del catálogo demo solo cuando sea necesaria, después actualizar reportes PDF/Excel y preparar la revisión final previa a producción.
 
 **Confirmación del usuario:** “Al parecer todo bien” · **Site S35 aprobado manualmente en iPhone:** sí.
+
+## Protocolo permanente de coordinación Codex ↔ Claude — obligatorio
+
+Este archivo es la fuente de continuidad del proyecto PRIVÉ. Codex y Claude deben leerlo completo antes de modificar código, reportes, migraciones, Sites o ramas.
+
+### Reglas para ambos agentes
+
+1. **Fuente de verdad:** el código de trabajo actual es la rama `claude/project-thread-qo09xa`, salvo que este archivo indique explícitamente otra rama, commit o Site. No usar S33 como fuente de código; `s33` solo aparece en el dominio antiguo del Site y en datos demo heredados.
+2. **Estado real frente a demo:** distinguir siempre entre código S35, datos demo estáticos, Site privado de pruebas y producción/Supabase. Que un perfume nuevo no aparezca en la demo no significa que el código esté desactualizado.
+3. **Antes de modificar:** leer este archivo completo, comprobar la rama y el commit actual, revisar el estado del repositorio y confirmar si el cambio es local, para el Site demo o para producción.
+4. **Después de cada tarea:** antes de responder, actualizar este mismo archivo con los seis apartados obligatorios: qué se hizo, qué falta, qué se decidió, qué pruebas pasaron, errores/bloqueadores y siguiente paso exacto. Incluir fecha/hora, rama, commit, archivos relevantes y URLs.
+5. **Sincronización obligatoria:** actualizar la copia del archivo en la rama donde se trabajó y, cuando sea posible, la copia de Library. Si no se puede hacer `push`, no decir que quedó sincronizado: registrar el error exacto y el commit local. El siguiente agente debe corregir la sincronización antes de continuar.
+6. **No confiar en copias adjuntas viejas:** si el archivo recibido por el usuario no contiene los últimos registros, comparar contra la rama/Library y usar la versión más reciente por commit y fecha. No borrar registros anteriores importantes; agregar un registro correctivo.
+7. **Sites:** el Site vigente de pruebas S35 es `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site`. El Site `prive-s33-editorial-valero` es legado. Registrar siempre el `project_id`, commit del Site, deployment y si la publicación fue exitosa.
+8. **Producción:** no publicar, migrar Supabase, modificar `main`, cambiar hosting ni actualizar PDF/Excel de producción sin autorización explícita de Ángel. Las pruebas del Site usan datos locales y no validan RLS ni transacciones reales.
+9. **Decisiones del usuario:** no volver a preguntar decisiones ya registradas. Para la corrección de ventas quedan vigentes las reglas documentadas: solo administración anula, motivo obligatorio, sin límite de tiempo, la venta original permanece en historial, las piezas regresan a Fayuca, la consignación reduce $250 por pieza y se bloquea si los abonos superarían la venta corregida.
+10. **Entrega al usuario:** al cerrar una tarea, entregar el enlace del traspaso actualizado y mencionar claramente el commit/URL que debe usar el otro agente. Si el usuario confirma una prueba, registrarla literalmente como aprobación y no dejarla como pendiente.
+
+### Instrucción de cierre para Claude
+
+Claude: antes de trabajar, lee todo este archivo y confirma la rama/commit que estás usando. Al terminar cualquier tarea, actualiza este mismo `PRIVE_TRASPASO_ACTUAL_CLAUDE.md` en la rama de trabajo con el protocolo de seis apartados, realiza commit y deja el hash. Si el `push` o la actualización de Library falla, informa el fallo y no presentes el trabajo como sincronizado. Antes de pedirle a Ángel otra prueba, verifica que el Site y la URL indicados en el último registro correspondan a la versión que estás solicitando probar.
+
+### Instrucción de cierre para Codex
+
+Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude/project-thread-qo09xa`, parte de ese estado y no de una copia anterior del Site. Después de cada tarea sincroniza este archivo en la rama de Claude y Library cuando las herramientas lo permitan, registra commits y deployments, y comunica cualquier divergencia antes de continuar.
