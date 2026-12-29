@@ -56,6 +56,7 @@ DECLARE
  v_r public.s35_reservations%ROWTYPE;
  v_owner uuid;
  v_stock public.s35_inventory%ROWTYPE;
+ v_remaining integer;
 BEGIN
  IF v_user IS NULL THEN RAISE EXCEPTION 'Inicia sesión'; END IF;
  SELECT role::text INTO v_role FROM public.profiles WHERE id=v_user AND status='active';
@@ -70,17 +71,19 @@ BEGIN
  SELECT * INTO v_r FROM public.s35_reservations WHERE id=p_reservation_id FOR UPDATE;
  IF v_r.status='released' THEN RETURN false; END IF;
  IF v_r.status<>'active' THEN RAISE EXCEPTION 'El apartado ya fue entregado'; END IF;
+ v_remaining:=v_r.quantity-v_r.fulfilled_quantity;
+ IF v_remaining < 1 THEN RAISE EXCEPTION 'Este apartado no tiene unidades por liberar'; END IF;
  SELECT * INTO v_stock FROM public.s35_inventory
  WHERE fayuca_id IS NULL AND perfume_id=v_r.perfume_id FOR UPDATE;
- IF NOT FOUND OR v_stock.reserved<v_r.quantity THEN
+ IF NOT FOUND OR v_stock.reserved<v_remaining THEN
   RAISE EXCEPTION 'Inconsistencia de apartado central';
  END IF;
- UPDATE public.s35_inventory SET reserved=reserved-v_r.quantity,updated_at=now()
+ UPDATE public.s35_inventory SET reserved=reserved-v_remaining,updated_at=now()
  WHERE id=v_stock.id;
  UPDATE public.s35_reservations SET status='released',closed_at=now()
  WHERE id=v_r.id;
  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref)
- VALUES(v_r.fayuca_id,v_r.perfume_id,'reservation_release',-v_r.quantity,
+ VALUES(v_r.fayuca_id,v_r.perfume_id,'reservation_release',-v_remaining,
  v_user,v_r.id::text);
  RETURN true;
 END $$;
