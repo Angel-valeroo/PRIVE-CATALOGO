@@ -12,7 +12,7 @@ cp -R assets/distributors/. dist/assets/distributors/
 cp admin/index.html admin/admin.css admin/admin.js admin/app-shell.css admin/premium-pages.css admin/light-app.css dist/admin/
 mkdir -p dist/admin/vendor/webp
 cp -R admin/vendor/webp/. dist/admin/vendor/webp/
-cp portal/index.html portal/portal.css portal/portal.js portal/distributor.css dist/portal/
+cp portal/index.html portal/portal.css portal/portal.js portal/distributor.css portal/s35-fayucas.css dist/portal/
 # Immutable, explicit preview URL: bypass previously cached index and script paths.
 cp portal/portal.js dist/portal/portal-s31-v1-1.js
 cp portal/distributor.css dist/portal/distributor-s31-v1-1.css

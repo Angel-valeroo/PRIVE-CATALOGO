@@ -7,6 +7,7 @@ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE
  v_destination text;
  v_status text;
+ v_received integer;
 BEGIN
  SELECT ol.destination INTO v_destination
  FROM public.s35_order_lines ol WHERE ol.order_item_id=NEW.id;
@@ -22,6 +23,15 @@ BEGIN
     NEW.perfume_id IS DISTINCT FROM OLD.perfume_id OR
     NEW.order_id IS DISTINCT FROM OLD.order_id) THEN
     RAISE EXCEPTION 'No se puede modificar una partida Fayuca confirmada';
+  END IF;
+  -- Reabierto: no dejar el pedido por debajo de lo ya acreditado a la Fayuca.
+  SELECT coalesce(sum(r.quantity),0)::integer INTO v_received
+  FROM public.s35_receipts r WHERE r.order_item_id=NEW.id
+   AND NOT EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id);
+  IF v_received>0 AND (NEW.quantity<v_received
+    OR NEW.perfume_id IS DISTINCT FROM OLD.perfume_id
+    OR NEW.order_id IS DISTINCT FROM OLD.order_id) THEN
+   RAISE EXCEPTION 'S35: la Fayuca ya recibió % unidades de esta partida. Reversa primero la recepción',v_received;
   END IF;
  END IF;
  RETURN NEW;

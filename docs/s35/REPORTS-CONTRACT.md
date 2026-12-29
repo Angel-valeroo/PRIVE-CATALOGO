@@ -5,7 +5,7 @@
 - **Administrador:** detalle de pedido confirmado incluye el mismo destino por partida dentro de la celda de notas.
 - **Pedido habitual:** las partidas sin registro en `s35_order_lines` aparecen como "Pedido habitual".
 - Si el módulo S35 no está disponible, los detalles existentes siguen funcionando y no se muestran etiquetas inventadas.
-- No se creó un pedido nuevo, no se alteró el folio ni se tocaron los endpoints de PDF/Excel.
+- No se creó un pedido nuevo ni se alteró el folio.
 
 ## Contrato que debe cumplir la exportación definitiva
 1. La fuente de verdad es `orders` + `order_items`, con `s35_order_lines` opcional. No multiplicar cantidades con un JOIN sin llave única.
@@ -18,7 +18,14 @@
 8. Error/falta de tablas S35 no debe producir PDF marcado como final si el pedido contiene partidas Fayuca y no se puede identificar su destino; **fallar de forma explícita**.
 9. Validar con una orden mixta de 3 renglones y una muestra asociada: total 3 destinos, un folio, misma suma de unidades antes/después de exportación.
 
+## Implementado en rama (2026-12-29, NO desplegado)
+- `generate-user-order-pdf` y `generate-user-order-excel`: un pedido con Fayuca se separa en Pedido habitual, Fayuca · Resurtido y Fayuca · Stock extra, con subtotales por sección, un solo folio y los mismos totales. Dentro de cada sección se conserva el orden CP/DP/UP.
+- El destino se une por `order_item_id` (el identificador no se imprime). Sin partidas de Fayuca, o sin S35 instalado, el documento es igual al de `main`.
+- Si S35 existe pero el destino de alguna partida no puede comprobarse, no se genera documento y se devuelve error.
+- Los reportes de proveedor y de etiquetado **no se modificaron**: siguen consolidando cantidades sin indicar destino.
+- Prueba: `S35_MODULES=<carpeta con node_modules> node tests/s35-reports.mjs`.
+
 ## Pendiente
-- Implementar en funciones Edge de generación de PDF/Excel con copia de pruebas y sin cambiar versiones productivas.
+- Antes de desplegar, comparar el código de `main` con la versión activa de ambas funciones en Supabase.
 - Ensayar consultas y RLS en instancia aislada; verificar exportes reales con fechas de corte, restauración y cancelación.
 - Validar Safari iPhone y que el distribuidor no pueda leer pedidos de otra cuenta.

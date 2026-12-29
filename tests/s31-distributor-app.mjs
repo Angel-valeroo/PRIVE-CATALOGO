@@ -38,6 +38,8 @@ state.search='sauvage';vm.runInContext('s31RenderBrowse()',ctx);assert.equal(sta
 const item={id:'p',name:'SAUVAGE',designer:'DIOR',category:'Caballero',code:'SENSITIVE',image_url:'',availability_status:'available'};
 state.perfumes=[item];state.filtered=[item];state.orderItems=[{item_id:'i',perfume_id:'p',perfume_name:item.name,designer:item.designer,perfume_code:item.code,quantity:3,sample_quantity:2}];
 vm.runInContext(js.slice(js.indexOf('  function renderCatalog()'),js.indexOf('  function renderOrderUI()')),ctx);
+state.s35={enabled:false,destinations:new Map(),orderId:null};
+vm.runInContext(js.slice(js.indexOf('  function s35DestinationControl('),js.indexOf('  async function s35ChangeDestination(')),ctx);
 vm.runInContext(js.slice(js.indexOf('  function renderCartItems()'),js.indexOf('  function showLogin(')),ctx);
 vm.runInContext('renderCatalog();renderCartItems()',ctx);
 assert.doesNotMatch(els.catalogGrid.innerHTML+els.cartItems.innerHTML,/SENSITIVE/);

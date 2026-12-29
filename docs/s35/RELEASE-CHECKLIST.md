@@ -2,6 +2,13 @@
 
 **Estado:** desarrollo aislado, NO publicar ni ejecutar en producción. Rama: `s35-fayucas-integracion-segura`.
 
+## Actualización 2026-12-29: reportes y migración ensayada (prevalece sobre notas anteriores)
+- PDF y Excel individuales ya clasifican por destino en esta rama; ver `REPORTS-CONTRACT.md`. No desplegados.
+- `PRIVE-S35-MIGRACION-REVISADA.sql` reúne los 12 borradores en una transacción; `PRIVE-S35-ROLLBACK.sql` la revierte y se niega si ya hay registros. Ninguno se ejecutó en Supabase.
+- `bash tests/s35-migration-local.sh` ensaya ambos en un PostgreSQL 16 local desechable (producción usa 17), con roles, RLS y las funciones actuales de pedidos y entregas.
+- Defectos corregidos en los borradores: una recepción revertida impedía volver a recibir; el dueño no podía leer sus reversiones; en un pedido reabierto se podía cambiar el destino, el aroma o bajar la cantidad de unidades ya recibidas.
+- Falta: alta/activación de Fayucas y captura de stock central (no existe RPC), unir "marcar entregado" con la recepción S35, y usar el archivado S35 en admin: el actual se bloquea si el corte tiene unidades acreditadas a una Fayuca.
+
 ## Pruebas internas en ChatGPT (sin Netlify)
 - Las revisiones visuales e interacciones de prototipo se realizan dentro de ChatGPT; no utilizamos Netlify como entorno de pruebas.
 - `docs/s35/business-rules-simulation.test.cjs`: 12 escenarios deterministas ejecutados en un entorno JavaScript aislado y aprobados: apartados, entrega parcial, idempotencia, deudas, abonos, compra propia, resurtidos y muestras.

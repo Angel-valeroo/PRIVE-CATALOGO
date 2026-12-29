@@ -166,7 +166,7 @@ REVOKE ALL ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
  public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
  public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches FROM anon, authenticated;
 GRANT SELECT ON public.s35_fayucas, public.s35_inventory, public.s35_movements,
- public.s35_reservations, public.s35_order_lines, public.s35_receipts,
+ public.s35_reservations, public.s35_order_lines, public.s35_receipts, public.s35_receipt_reversals,
  public.s35_sales, public.s35_payments, public.s35_transfers, public.s35_transfer_batches TO authenticated;
 
 -- Permisos: admin activo puede visualizar; dueño solo su Fayuca.

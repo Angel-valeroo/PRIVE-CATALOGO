@@ -65,9 +65,11 @@ BEGIN
   RETURN v_receipt;
  END IF;
 
- SELECT coalesce(sum(quantity),0)::integer INTO v_already
- FROM public.s35_receipts WHERE fayuca_id=p_fayuca_id
-   AND delivery_source_key=v_delivery_key;
+ -- Solo recepciones vigentes: una revertida permite volver a recibir.
+ SELECT coalesce(sum(r.quantity),0)::integer INTO v_already
+ FROM public.s35_receipts r WHERE r.fayuca_id=p_fayuca_id
+   AND r.delivery_source_key=v_delivery_key
+   AND NOT EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id);
  IF v_already+p_quantity>v_units THEN
   RAISE EXCEPTION 'Recepción supera las unidades entregadas';
  END IF;

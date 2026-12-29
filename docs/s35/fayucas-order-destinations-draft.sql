@@ -38,6 +38,14 @@ BEGIN
   RAISE EXCEPTION 'Partida sin perfume padre válido';
  END IF;
 
+ -- En un pedido reabierto, lo ya recibido por la Fayuca conserva su origen.
+ IF EXISTS (SELECT 1 FROM public.s35_receipts r WHERE r.order_item_id=p_order_item_id
+    AND NOT EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=r.id))
+  AND p_destination IS DISTINCT FROM (SELECT ol.destination FROM public.s35_order_lines ol
+    WHERE ol.order_item_id=p_order_item_id) THEN
+  RAISE EXCEPTION 'S35: partida ya recibida en la Fayuca. Reversa primero la recepción';
+ END IF;
+
  IF p_destination='regular' THEN
   DELETE FROM public.s35_order_lines WHERE order_item_id=p_order_item_id;
   RETURN 'regular';

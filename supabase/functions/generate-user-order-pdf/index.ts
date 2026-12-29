@@ -22,6 +22,7 @@ function presentationLabel(value: string | null | undefined) {
 
 // Mantiene todos los campos del pedido individual después de ordenar.
 type IndividualReportRow = {
+  item_id?: string | null;
   perfume_code?: string | null;
   category?: string | null;
   perfume_name?: string | null;
@@ -74,6 +75,58 @@ function countPerfumeGenders(rows: Array<{perfume_code?: string | null; category
   }
   return {caballero,dama,unassigned};
 }
+
+// ── S35 · destino por partida (bloque idéntico en PDF y Excel individuales) ──
+// Un solo pedido y folio; solo se separa la presentación de sus renglones.
+type S35Destination = "regular" | "fayuca_restock" | "fayuca_extra";
+type S35Section<T> = { destination: S35Destination; label: string; rows: T[]; perfumes: number; samples: number };
+const S35_LABELS: Record<S35Destination, string> = {
+  regular: "Pedido habitual",
+  fayuca_restock: "Fayuca · Resurtido",
+  fayuca_extra: "Fayuca · Stock extra",
+};
+
+// null = S35 no está instalado. Cualquier otra falla se propaga: no se emite un
+// documento final cuyo destino por partida no pudo comprobarse.
+async function s35LoadDestinations(supabase: any, orderId: string): Promise<Map<string, S35Destination> | null> {
+  const { data, error } = await supabase.rpc("s35_my_order_destinations", { p_order_id: orderId });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") {
+      const probe = await supabase.from("s35_order_lines").select("order_item_id").limit(1);
+      if (probe.error?.code === "PGRST205" || probe.error?.code === "42P01") return null;
+    }
+    throw new Error("S35: no se pudo comprobar el destino de las partidas; el documento no se generó");
+  }
+  const destinations = new Map<string, S35Destination>();
+  for (const row of data ?? []) {
+    if (!Object.hasOwn(S35_LABELS, row.destination) || destinations.has(row.order_item_id)) {
+      throw new Error("S35: destino de partida desconocido o repetido; el documento no se generó");
+    }
+    destinations.set(row.order_item_id, row.destination as S35Destination);
+  }
+  return destinations;
+}
+
+// null = sin partidas de Fayuca: el documento conserva el formato de siempre.
+// Las filas ya vienen en orden S22 y lo conservan dentro de cada sección.
+function s35Sections<T extends { item_id?: string | null; quantity?: number | string | null; sample_quantity?: number | string | null }>(
+  rows: T[], destinations: Map<string, S35Destination> | null,
+): S35Section<T>[] | null {
+  if (!destinations) return null;
+  const grouped: Record<S35Destination, T[]> = { regular: [], fayuca_restock: [], fayuca_extra: [] };
+  for (const row of rows) {
+    const destination = destinations.get(String(row.item_id ?? ""));
+    if (!destination) throw new Error("S35: hay una partida sin destino identificado; el documento no se generó");
+    grouped[destination].push(row);
+  }
+  if (!grouped.fayuca_restock.length && !grouped.fayuca_extra.length) return null;
+  return (Object.keys(S35_LABELS) as S35Destination[]).filter(d => grouped[d].length).map(destination => ({
+    destination, label: S35_LABELS[destination], rows: grouped[destination],
+    perfumes: grouped[destination].reduce((sum, row) => sum + Number(row.quantity || 0), 0),
+    samples: grouped[destination].reduce((sum, row) => sum + Number(row.sample_quantity || 0), 0),
+  }));
+}
+// ── fin S35 ──
 
 async function userClient(req: Request) {
   const authHeader = req.headers.get("Authorization");
@@ -142,6 +195,7 @@ Deno.serve(async (req) => {
     if (error) throw error;
     if (!rawRows?.length) return json({ error: "Pedido no encontrado, no confirmado o sin permiso" }, 404);
     const rows = sortRowsByPerfumeCode<IndividualReportRow>(rawRows as IndividualReportRow[]);
+    const sections = s35Sections(rows, await s35LoadDestinations(supabase, order_id));
 
     const first=rows[0];
     const pdf=await PDFDocument.create();
@@ -210,25 +264,40 @@ Deno.serve(async (req) => {
     };
 
     addPage(true);
-    for(const row of rows){
-      const vals=[
-        String(Number(row.quantity||0)),String(row.perfume_name||""),String(row.perfume_code||""),
-        presentationLabel(row.presentation)||"—",String(Number(row.sample_quantity||0)),String(row.customer_note||"")
-      ];
-      const wrapped=vals.map((v,i)=>wrapText(v,font,9,widths[i]-9));
-      const maxLines=Math.max(...wrapped.map(a=>a.length));
-      const rowH=Math.max(25,maxLines*11.2+8);
-      if(y-rowH<45) addPage(false);
-      let x=tableX;
-      for(let i=0;i<wrapped.length;i++){
-        page.drawRectangle({x,y:y-rowH,width:widths[i],height:rowH,color:white,borderColor:border,borderWidth:.5});
-        let ty=y-rowH/2+(wrapped[i].length*11.2)/2-8.2;
-        for(const line of wrapped[i]){
-          page.drawText(line,{x:(i===1||i===5) ? x+4.5 : centerX(line,x,widths[i],font,9),y:ty,size:9,font,color:dark});ty-=11.2;
+    const sectionBand=(section:{label:string;perfumes:number;samples:number},continued=false)=>{
+      const h=22;
+      const t=`${section.label}${continued?" (continuación)":""} · Perfumes: ${section.perfumes} · Muestras: ${section.samples}`;
+      page.drawRectangle({x:tableX,y:y-h,width:tableW,height:h,color:gold,borderColor:border,borderWidth:.5});
+      page.drawText(t,{x:centerX(t,tableX,tableW,bold,9.5),y:y-14.5,size:9.5,font:bold,color:dark});
+      y-=h;
+    };
+    for(const section of sections??[{label:"",rows,perfumes:0,samples:0}]){
+      for(const [index,row] of section.rows.entries()){
+        const vals=[
+          String(Number(row.quantity||0)),String(row.perfume_name||""),String(row.perfume_code||""),
+          presentationLabel(row.presentation)||"—",String(Number(row.sample_quantity||0)),String(row.customer_note||"")
+        ];
+        const wrapped=vals.map((v,i)=>wrapText(v,font,9,widths[i]-9));
+        const maxLines=Math.max(...wrapped.map(a=>a.length));
+        const rowH=Math.max(25,maxLines*11.2+8);
+        // La franja nunca queda sola al pie: se reserva junto con su primer renglón.
+        const opensSection=sections!==null&&index===0;
+        if(y-rowH-(opensSection?22:0)<45){
+          addPage(false);
+          if(sections&&!opensSection) sectionBand(section,true);
         }
-        x+=widths[i];
+        if(opensSection) sectionBand(section);
+        let x=tableX;
+        for(let i=0;i<wrapped.length;i++){
+          page.drawRectangle({x,y:y-rowH,width:widths[i],height:rowH,color:white,borderColor:border,borderWidth:.5});
+          let ty=y-rowH/2+(wrapped[i].length*11.2)/2-8.2;
+          for(const line of wrapped[i]){
+            page.drawText(line,{x:(i===1||i===5) ? x+4.5 : centerX(line,x,widths[i],font,9),y:ty,size:9,font,color:dark});ty-=11.2;
+          }
+          x+=widths[i];
+        }
+        y-=rowH;
       }
-      y-=rowH;
     }
 
     const totalPerfumes=rows.reduce((s:any,r:any)=>s+Number(r.quantity||0),0);
