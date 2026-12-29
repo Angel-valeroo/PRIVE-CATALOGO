@@ -408,7 +408,6 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 
 **Nuevo commit interno del Site:** `056f7fc72081a21ec8f2dbbcf3e9ea699071e25f` · **Deploy privado:** exitoso · **Producción:** no publicada.
 
-
 ## Corrección de sincronización y preparación de pruebas S35 — 2026-12-29 10:45
 
 1. **Qué se hizo:** se retomó el último traspaso entregado por Claude como fuente de verdad. Se confirmó que la rama de trabajo es `claude/project-thread-qo09xa` y que S35 contiene Mi Fayuca, abonos, devoluciones, entregas, historial y corrección/anulación de ventas. Se revisó el Site privado existente y se identificó que el intento anterior había mezclado archivos del portal real con la demo local, por lo que ocultaba o eliminaba de la navegación Mi Fayuca, Entregas y Mi cuenta. Se reconstruyó la navegación del portal demo con accesos directos a las pantallas S35 locales, conservando la capa de datos en `localStorage` sin Supabase.
@@ -420,14 +419,49 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 
 **Estado actual:** S35 como fuente de verdad · Site privado pendiente de publicar esta corrección · producción no publicada · Supabase no migrado · Netlify no usado.
 
-
 ## Site privado S35 nuevo publicado — 2026-12-29 10:55
 
-1. **Qué se hizo:** como el Site anterior estaba fijado a `main`, se creó un Site privado independiente para S35 y se cargó la demo local actualizada. El nuevo Site conserva Mi Fayuca, inventario/apartados, entregas, abonos, historial, tema claro/oscuro y anulación/corrección de ventas con datos locales.
-2. **Qué falta:** probar el nuevo enlace desde Safari en iPhone con la cuenta autorizada y reportar ajustes. Los PDF/Excel de producción todavía deben separar Fayuca antes del lanzamiento.
-3. **Qué se decidió:** este Site es el entorno oficial de pruebas S35. El Site antiguo queda sin tocar. No se usa Netlify, no se publica producción, no se modifica `main) del catálogo y no se migra Supabase.
-4. **Qué pruebas se realizaron:** el flujo oficial de Sites preparó y publicó el repositorio con `status: succeeded`. Pasaron los `node --check` de los scripts demo S35 y `git diff --check). El navegador remoto llegó al acceso de ChatGPT, pero no pudo entrar sin la sesión autorizada; Safari debe hacer la prueba final.
-5. **Qué errores o bloqueadores existen:** queda pendiente la validación manual en iPhone. La seguridad/RLS y transacciones reales de Supabase siguen pendientes.
-6. **Siguiente paso exacto:** abrir `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` y probar `/fayucas/?vista=admin`, `/fayucas/?vista=distribuidor&cuenta=s33-demo-user` e `/inventario/?vista=distribuidor&cuenta=s33-demo-user`.
+1. **Qué se hizo:** como el Site anterior estaba fijado a `main`, se creó un Site privado independiente para S35 y se cargó la demo local actualizada. El nuevo Site conserva Mi Fayuca, inventario/apartados, entregas, abonos, historial, tema claro/oscuro y anulación/corrección de ventas con datos locales. Se mantuvo la navegación explícita para que no desaparezcan Mi Fayuca, Entregas ni Mi cuenta.
+2. **Qué falta:** Ángel debe abrir el nuevo enlace desde Safari en su iPhone con la misma cuenta autorizada de ChatGPT y comprobar las rutas principales. Después debe reportar cualquier ajuste visual o funcional. Los PDF/Excel de producción todavía deben separar Fayuca antes del lanzamiento oficial.
+3. **Qué se decidió:** este nuevo Site es el entorno oficial de pruebas S35. El Site antiguo `prive-s33-editorial-valero` queda sin tocar. No se usa Netlify, no se publica producción, no se modifica `main` del repositorio del catálogo y no se migra Supabase.
+4. **Qué pruebas se realizaron:** el flujo oficial de Sites preparó y subió el repositorio del Site; la publicación terminó con `status: succeeded`. Pasaron los `node --check` de `dist/fayucas/fayucas.js`, `dist/inventario/inventory.js`, `dist/s33-preview-api.js` y `dist/portal/portal.js`, además de `git diff --check`. El navegador remoto llegó al acceso de ChatGPT, pero no pudo entrar al Site porque requiere la sesión autorizada; Safari del usuario debe hacer la prueba final.
+5. **Qué errores o bloqueadores existen:** el navegador de prueba no tiene la sesión del propietario, por lo que no se pudo validar visualmente después del login desde aquí. Esto no indica un error del Site. La validación pendiente es manual en iPhone. La seguridad/RLS y las transacciones reales de Supabase siguen pendientes de pruebas aisladas.
+6. **Siguiente paso exacto:** abrir en Safari: `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site`. Probar directamente: `/fayucas/?vista=admin`, `/fayucas/?vista=distribuidor&cuenta=s33-demo-user` y `/inventario/?vista=distribuidor&cuenta=s33-demo-user`. Revisar: Mi Fayuca, registrar venta, historial, anulación con motivo, abonos, entregas, apartados, Mi cuenta y modo oscuro.
 
-**Site S35:** `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` · **Proyecto:** `appgprj_6b33e4c456f88191a8ee25dba6184031` · **Commit del Site:** `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5` · **Deploy:** exitoso · **Producción:** no publicada.
+**Site S35:** `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` · **Proyecto:** `appgprj_6b33e4c456f88191a8ee25dba6184031` · **Commit del Site:** `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5` · **Deploy:** exitoso (`appgdep_6b33e5aa3ca48191ad03ee3f5c637fde`) · **Producción:** no publicada.
+
+## Validación final de Ángel en el Site S35 — 2026-12-29
+
+1. **Qué se hizo:** Ángel abrió y probó el nuevo Site privado S35 desde Safari/iPhone después de su publicación.
+2. **Qué falta:** sincronizar el catálogo de demostración si se desea que muestre perfumes agregados después de crear el Site. Antes de producción también faltan actualizar PDF/Excel para separar Fayuca y ejecutar la validación real de Supabase/RLS.
+3. **Qué se decidió:** Ángel confirmó que la versión S35 nueva está bien y queda aprobada para continuar. El catálogo que no muestra altas recientes es solo una copia demo estática; no es un error de la interfaz ni del código. Producción, `main`, Supabase y Netlify siguen sin cambios.
+4. **Qué pruebas se realizaron:** prueba manual aprobada por Ángel en iPhone/Safari sobre el Site S35 nuevo, incluyendo las pantallas y navegación entregadas para la revisión.
+5. **Qué errores o bloqueadores existen:** ninguno reportado en la prueba manual. La demo no refleja automáticamente altas nuevas de Supabase porque no está conectada en vivo.
+6. **Siguiente paso exacto:** continuar desde S35 con la sincronización del catálogo demo solo cuando sea necesaria, después actualizar reportes PDF/Excel y preparar la revisión final previa a producción.
+
+**Confirmación del usuario:** “Al parecer todo bien” · **Site S35 aprobado manualmente en iPhone:** sí.
+
+## Protocolo permanente de coordinación Codex ↔ Claude — obligatorio
+
+Este archivo es la fuente de continuidad del proyecto PRIVÉ. Codex y Claude deben leerlo completo antes de modificar código, reportes, migraciones, Sites o ramas.
+
+### Reglas para ambos agentes
+
+1. **Fuente de verdad:** el código de trabajo actual es la rama `claude/project-thread-qo09xa`, salvo que este archivo indique explícitamente otra rama, commit o Site. No usar S33 como fuente de código; `s33` solo aparece en el dominio antiguo del Site y en datos demo heredados.
+2. **Estado real frente a demo:** distinguir siempre entre código S35, datos demo estáticos, Site privado de pruebas y producción/Supabase. Que un perfume nuevo no aparezca en la demo no significa que el código esté desactualizado.
+3. **Antes de modificar:** leer este archivo completo, comprobar la rama y el commit actual, revisar el estado del repositorio y confirmar si el cambio es local, para el Site demo o para producción.
+4. **Después de cada tarea:** antes de responder, actualizar este mismo archivo con los seis apartados obligatorios: qué se hizo, qué falta, qué se decidió, qué pruebas pasaron, errores/bloqueadores y siguiente paso exacto. Incluir fecha/hora, rama, commit, archivos relevantes y URLs.
+5. **Sincronización obligatoria:** actualizar la copia del archivo en la rama donde se trabajó y, cuando sea posible, la copia de Library. Si no se puede hacer `push`, no decir que quedó sincronizado: registrar el error exacto y el commit local. El siguiente agente debe corregir la sincronización antes de continuar.
+6. **No confiar en copias adjuntas viejas:** si el archivo recibido por el usuario no contiene los últimos registros, comparar contra la rama/Library y usar la versión más reciente por commit y fecha. No borrar registros anteriores importantes; agregar un registro correctivo.
+7. **Sites:** el Site vigente de pruebas S35 es `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site`. El Site `prive-s33-editorial-valero` es legado. Registrar siempre el `project_id`, commit del Site, deployment y si la publicación fue exitosa.
+8. **Producción:** no publicar, migrar Supabase, modificar `main`, cambiar hosting ni actualizar PDF/Excel de producción sin autorización explícita de Ángel. Las pruebas del Site usan datos locales y no validan RLS ni transacciones reales.
+9. **Decisiones del usuario:** no volver a preguntar decisiones ya registradas. Para la corrección de ventas quedan vigentes las reglas documentadas: solo administración anula, motivo obligatorio, sin límite de tiempo, la venta original permanece en historial, las piezas regresan a Fayuca, la consignación reduce $250 por pieza y se bloquea si los abonos superarían la venta corregida.
+10. **Entrega al usuario:** al cerrar una tarea, entregar el enlace del traspaso actualizado y mencionar claramente el commit/URL que debe usar el otro agente. Si el usuario confirma una prueba, registrarla literalmente como aprobación y no dejarla como pendiente.
+
+### Instrucción de cierre para Claude
+
+Claude: antes de trabajar, lee todo este archivo y confirma la rama/commit que estás usando. Al terminar cualquier tarea, actualiza este mismo `PRIVE_TRASPASO_ACTUAL_CLAUDE.md` en la rama de trabajo con el protocolo de seis apartados, realiza commit y deja el hash. Si el `push` o la actualización de Library falla, informa el fallo y no presentes el trabajo como sincronizado. Antes de pedirle a Ángel otra prueba, verifica que el Site y la URL indicados en el último registro correspondan a la versión que estás solicitando probar.
+
+### Instrucción de cierre para Codex
+
+Codex: aplica exactamente el mismo protocolo. Si Claude dejó avances en `claude/project-thread-qo09xa`, parte de ese estado y no de una copia anterior del Site. Después de cada tarea sincroniza este archivo en la rama de Claude y Library cuando las herramientas lo permitan, registra commits y deployments, y comunica cualquier divergencia antes de continuar.
