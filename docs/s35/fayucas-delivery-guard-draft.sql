@@ -18,6 +18,9 @@ BEGIN
   FROM public.s35_receipts r
   WHERE r.delivery_source_key=OLD.assignment_key
     AND r.order_item_id=OLD.order_item_id;
+  IF v_received>0 AND TG_OP='UPDATE' AND (NEW.assignment_key IS DISTINCT FROM OLD.assignment_key OR NEW.order_item_id IS DISTINCT FROM OLD.order_item_id) THEN
+    RAISE EXCEPTION 'S35: la identidad de una entrega acreditada es inmutable';
+  END IF;
   IF v_received>v_new_units THEN
     RAISE EXCEPTION 'S35: entrega acreditada a Fayuca (% unidades). Reversa primero la recepción desde administración.',v_received
       USING ERRCODE='23514';
