@@ -1,0 +1,38 @@
+-- PRIVÉ S35: guardias de muestras y partidas (BORRADOR; staging).
+-- Conserva los métodos legacy hasta revisar regresiones: solamente aplica
+-- a partidas S35 marcadas para Fayuca, nunca modifica pedidos anteriores.
+BEGIN;
+CREATE OR REPLACE FUNCTION public.s35_guard_tagged_order_item()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE
+ v_destination text;
+ v_status text;
+BEGIN
+ SELECT ol.destination INTO v_destination
+ FROM public.s35_order_lines ol WHERE ol.order_item_id=NEW.id;
+ IF v_destination IN ('fayuca_restock','fayuca_extra') THEN
+  IF NEW.quantity IS NULL OR NEW.quantity<1
+    OR NEW.sample_quantity IS NULL OR NEW.sample_quantity NOT BETWEEN 0 AND 1 THEN
+   RAISE EXCEPTION 'Las muestras de Fayuca requieren perfume padre y máximo una muestra por partida';
+  END IF;
+  SELECT o.status::text INTO v_status FROM public.orders o WHERE o.id=NEW.order_id;
+  IF v_status NOT IN ('draft','reopened') AND
+   (NEW.quantity IS DISTINCT FROM OLD.quantity OR
+    NEW.sample_quantity IS DISTINCT FROM OLD.sample_quantity OR
+    NEW.perfume_id IS DISTINCT FROM OLD.perfume_id OR
+    NEW.order_id IS DISTINCT FROM OLD.order_id) THEN
+    RAISE EXCEPTION 'No se puede modificar una partida Fayuca confirmada';
+  END IF;
+ END IF;
+ RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS s35_guard_tagged_item ON public.order_items;
+CREATE TRIGGER s35_guard_tagged_item
+BEFORE UPDATE OF quantity,sample_quantity,perfume_id,order_id ON public.order_items
+FOR EACH ROW EXECUTE FUNCTION public.s35_guard_tagged_order_item();
+
+-- Eliminar un perfume elimina la vinculación de Fayuca por su FK ON DELETE CASCADE;
+-- las muestras se almacenan en order_items.sample_quantity, no como renglón independiente.
+REVOKE ALL ON FUNCTION public.s35_guard_tagged_order_item() FROM PUBLIC,anon,authenticated;
+COMMIT;
