@@ -2098,7 +2098,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderDetail(rows) {
+  function renderDetail(rows, s35Destinations = null) {
     const first = rows[0];
     state.selectedOrderDetail = first || null;
     const totalPerfumes = rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
@@ -2111,7 +2111,7 @@
       ['Perfumes', totalPerfumes],
       ['Muestras', totalSamples]
     ].map(([label, value]) => `<div class="summary-box"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
-    els.detailTableBody.innerHTML = rows.map(row => `<tr><td>${Number(row.quantity)||0}</td><td>${esc(row.perfume_name)}</td><td>${esc(row.perfume_code)}</td><td>${esc(row.presentation === 'dama' ? 'Dama' : (row.presentation === 'caballero' ? 'Caballero' : '—'))}</td><td>${Number(row.sample_quantity)||0}</td><td>${esc(row.customer_note || '—')}</td></tr>`).join('');
+    els.detailTableBody.innerHTML = rows.map(row => `<tr><td>${Number(row.quantity)||0}</td><td>${esc(row.perfume_name)}</td><td>${esc(row.perfume_code)}</td><td>${esc(row.presentation === 'dama' ? 'Dama' : (row.presentation === 'caballero' ? 'Caballero' : '—'))}</td><td>${Number(row.sample_quantity)||0}</td><td>${esc(row.customer_note || '—')}${s35Destinations ? `<div class="s35-admin-destination">${esc(s35Destinations.get(row.item_id) === 'fayuca_restock' ? '🏪 Fayuca · Resurtido' : s35Destinations.get(row.item_id) === 'fayuca_extra' ? '🏪 Fayuca · Stock extra' : 'Pedido habitual')}</div>` : ''}</td></tr>`).join('');
     const isCancelled = state.selectedHistoryOrder?.status === 'cancelled';
     els.detailDownloadActions.innerHTML = isCancelled ? `
       <div class="action-row detail-admin-actions">
@@ -2138,7 +2138,17 @@
     try {
       const rows = await rpc('get_admin_order_detail', { p_order_id: orderId });
       if (!rows.length) throw new Error('El pedido no tiene líneas disponibles.');
-      renderDetail(rows);
+      let s35Destinations = null;
+      try {
+        const tagged = await rpc('s35_my_order_destinations', { p_order_id: orderId });
+        if (Array.isArray(tagged)) {
+          s35Destinations = new Map(tagged.map(row => [row.order_item_id, row.destination]));
+        }
+      } catch (error) {
+        // Si S35 no está instalado, se conserva intacto el detalle administrativo previo.
+        console.warn('S35: clasificación de pedido no disponible.', error);
+      }
+      renderDetail(rows, s35Destinations);
     } catch (error) {
       toast(error.message, true);
       showPanelSection(origin === 'history' ? 'history' : 'orders');
