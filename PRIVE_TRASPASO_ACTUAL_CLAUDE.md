@@ -62,7 +62,7 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 ## Bloqueadores actuales
 
 1. Falta ensayar la migración en un proyecto Supabase de pruebas (producción usa PostgreSQL 17; el ensayo local usó 16). Hoy solo existe el proyecto oficial; crear otro requiere autorización de Angel.
-2. Faltan pruebas con sesiones reales de admin y dos distribuidores, y en Safari de iPhone.
+2. Faltan pruebas con sesiones reales de admin y dos distribuidores, y en Safari de iPhone. Angel aprobó en iPhone las vistas del Site S33, que no son las pantallas de esta rama (ver el registro más reciente).
 3. Sin función todavía: corregir una venta registrada por error, y conciliar el pago al devolver piezas de inventario propio (las reglas las decide Angel).
 4. El panel de Fayucas aún no tiene enlace en el menú de administración; se abre en `/admin/fayucas-s35.html`. Tampoco hay pantalla para mandar stock directo a una Fayuca sin pedido (`s35_admin_transfer_stock` existe).
 5. Confirmar hosting, dominio, respaldo y rollback antes de producción.
@@ -70,6 +70,68 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 ## Siguiente tarea recomendada
 
 Pedir a Angel autorización para crear un proyecto Supabase de pruebas, aparte de producción, y ensayar ahí la migración, la reversión y el flujo completo con sesiones reales y datos sintéticos.
+
+## Registro: 29 de diciembre de 2026, 10:20 (pruebas manuales de Angel y alcance del Site S33)
+
+### 1. Qué se hizo
+- Se incorporaron, sin cambiar su texto, los tres registros que Angel agregó al archivo (cierre de Codex, vista de distribuidor y panel administrativo). Están justo debajo de este.
+- Se buscó en el código qué pantallas corresponden a la ruta probada en el Site S33. Solo lectura; no se modificó código.
+
+### 2. Qué falta
+- Probar en iPhone las pantallas S35 de esta rama ("Mi Fayuca" y `admin/fayucas-s35.html`), cuando haya un Supabase aislado al cual conectarlas.
+- Validar en Supabase aislado, según pidió Angel: permisos/RLS, transacciones reales, abonos, devoluciones y reportes.
+
+### 3. Qué se decidió
+- **Angel aprobó las pruebas manuales de:** vista de distribuidor, panel administrativo de Fayucas y funcionamiento desde Safari en iPhone. La aprobación corresponde a lo que vio en el Site S33.
+- Crear el proyecto Supabase de pruebas sigue sin autorización.
+
+### 4. Qué pruebas se realizaron
+- La ruta `/inventario/`, el parámetro `vista=distribuidor` y la cuenta `s33-demo-user` no existen en el código de ninguna rama de GitHub ni en su historial. En esta rama, "Mi Fayuca" está dentro de `/portal/` y el panel en `/admin/fayucas-s35.html`; ambos exigen sesión de Supabase.
+- Las tablas S35 no están instaladas en el Supabase oficial: con él, "Mi Fayuca" no aparece y el panel muestra "Panel no disponible".
+- **Conclusión:** lo probado en S33 no es el código de esta rama, sino una versión aparte con cuenta de demostración.
+- **No verificado:** el contenido del Site S33. Es privado y no se puede abrir desde aquí; no se sabe de qué versión salió ni si alguien copió partes de S35.
+
+### 5. Qué errores o bloqueadores existen
+- La aprobación en S33 no cubre todavía las pantallas de esta rama en iPhone. Sincronizar S33 con la rama no basta: sin las tablas S35, esas pantallas no muestran datos.
+- El código fuente de S33 no está en GitHub.
+
+### 6. Cuál es el siguiente paso exacto
+- Con autorización de Angel, crear el Supabase aislado, instalar ahí la migración y validar RLS, transacciones, abonos, devoluciones y reportes con datos sintéticos. Después, repetir en iPhone la prueba de las pantallas de esta rama conectadas a ese proyecto.
+
+**Publicación:** no publicado, no desplegado y no migrado.
+
+## Registro de validación administrativa — 2026-12-29
+
+1. **Qué se hizo:** Ángel probó también el panel administrativo de Fayucas en el Site privado S33 desde Safari del iPhone.
+2. **Qué falta:** ejecutar pruebas con una base Supabase aislada, validar RLS con distintos roles y conectar/validar los flujos reales de abonos, devoluciones, entregas y reportes antes de producción.
+3. **Qué se decidió:** se considera aprobada la revisión manual del panel administrativo en el entorno de pruebas. Se mantiene la decisión de no usar Netlify, no publicar producción y no migrar Supabase.
+4. **Pruebas realizadas:** el usuario informó que probó el panel y que todo aparenta funcionar correctamente.
+5. **Errores o bloqueadores:** no se reportaron errores en la prueba manual. La aprobación visual no sustituye la validación de seguridad, base de datos y transacciones reales.
+6. **Siguiente paso exacto:** revisar el alcance restante de S35 y preparar las pruebas finales antes de autorizar cualquier migración o publicación.
+
+**Resultado de pruebas manuales:** vista de distribuidor y panel administrativo aprobados por el usuario · **Producción:** no publicada.
+
+## Registro de validación — 2026-12-29
+
+1. **Qué se hizo:** Ángel probó desde Safari en iPhone la ruta de distribuidor del Site privado S33: `/inventario/?vista=distribuidor&cuenta=s33-demo-user`.
+2. **Qué falta:** probar por separado el panel administrativo, los flujos reales con Supabase aislado y las operaciones de abonos/devoluciones cuando estén conectadas a datos reales.
+3. **Qué se decidió:** se considera aprobada la revisión visual y funcional de la vista de distribuidor probada en el iPhone. Se mantiene el entorno aislado, sin Netlify, sin producción y sin migración.
+4. **Pruebas realizadas:** el usuario informó que probó la vista desde Safari y que todo aparenta funcionar correctamente.
+5. **Errores o bloqueadores:** no se reportaron errores durante esta prueba. La validación no sustituye las pruebas de RLS, SQL ni de datos reales.
+6. **Siguiente paso exacto:** continuar con la prueba del panel administrativo de Fayucas y registrar cualquier ajuste encontrado antes de considerar el lanzamiento.
+
+**Resultado de Safari iPhone:** aprobado por el usuario · **Publicación de producción:** no realizada.
+
+## Registro de cierre — 2026-12-29 10:xx (Codex)
+
+1. **Qué se hizo:** se localizó y verificó el Site privado S33 usado anteriormente para las pruebas desde Safari: `https://prive-s33-editorial-valero.selectmeringue8.chatgpt.site`. Se confirmó la ruta de inventario de distribuidor con la cuenta demo: `/inventario/?vista=distribuidor&cuenta=s33-demo-user`.
+2. **Qué falta:** probar en el iPhone la interfaz y las operaciones de Fayuca, incluyendo apartados, ventas, abonos, devoluciones y tema claro/oscuro. La actualización del Site con el último commit de la rama queda pendiente de sincronización si la versión visible no contiene los cambios más recientes.
+3. **Qué se decidió:** continuar las pruebas mediante el Site S33 de ChatGPT, sin Netlify, sin publicar producción y sin ejecutar migraciones en Supabase.
+4. **Pruebas realizadas:** el Site respondió y redirigió al acceso privado de ChatGPT; esto confirma que el enlace existe y está protegido. El navegador de ChatGPT no pudo mostrarlo sin autenticación; Safari debe usar la misma cuenta autorizada.
+5. **Errores o bloqueadores:** el Site es privado y requiere sesión de ChatGPT. El intento de exponer localhost por LocalTunnel falló con HTTP 502; no se usó Netlify ni otro túnel.
+6. **Siguiente paso exacto:** abrir en Safari: `https://prive-s33-editorial-valero.selectmeringue8.chatgpt.site/inventario/?vista=distribuidor&cuenta=s33-demo-user`. Si la versión visible no incluye lo último de S35, sincronizar el checkout S33 con `claude/project-thread-qo09xa` y volver a publicar únicamente el Site privado.
+
+**Rama local:** `claude/project-thread-qo09xa` · **Producción:** no publicado · **Supabase:** no migrado.
 
 ## Registro: 29 de diciembre de 2026, 09:44 (commits de Codex, "Mi Fayuca", abonos y devoluciones)
 
