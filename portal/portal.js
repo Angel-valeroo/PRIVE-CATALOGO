@@ -1254,12 +1254,33 @@
     if (state.profile?.role === 'admin' && els.cartSheet.hidden) { els.appView.hidden = false; setAdminCartTab(false); }
   }
 
+  // S35: clasificación confirmada consultada por ID; no incluye claves privadas.
+  async function s35ConfirmedDestinations(orderId) {
+    if (state.profile?.role !== 'distributor') return null;
+    try {
+      const response = await authedRequest(
+        '/rest/v1/s35_fayucas?select=id&distributor_id=eq.' +
+        encodeURIComponent(state.profile.id) + '&enabled=eq.true&limit=1'
+      );
+      if (!response.ok) return null;
+      const fayucas = await response.json();
+      if (!Array.isArray(fayucas) || fayucas.length !== 1) return null;
+      const rows = await rpc('s35_my_order_destinations', { p_order_id: orderId });
+      if (!Array.isArray(rows)) return null;
+      return new Map(rows.map(row => [row.order_item_id, row.destination]));
+    } catch (error) {
+      console.warn('S35: destinos confirmados temporalmente no disponibles.', error);
+      return null;
+    }
+  }
+
   async function openHistoryDetail(orderId) {
     state.historyDetailOrderId = orderId;
     setLoading(true, 'Cargando pedido…');
     try {
       const rows = await rpc('get_confirmed_order_report', { p_order_id: orderId });
       if (!Array.isArray(rows) || !rows.length) throw new Error('No se encontró el detalle de este pedido.');
+      const s35Destinations = await s35ConfirmedDestinations(orderId);
       const first = rows[0];
       const totalPerfumes = rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
       const totalSamples = rows.reduce((sum, row) => sum + Number(row.sample_quantity || 0), 0);
@@ -1277,6 +1298,7 @@
             ${state.profile?.role === 'admin' && row.perfume_code ? `<span class="history-code">Clave: <strong>${esc(row.perfume_code)}</strong></span>` : ''}
             ${row.presentation ? `<span>Presentación: <strong>${esc(presentationLabel(row.presentation))}</strong></span>` : ''}
             ${row.customer_note ? `<span>Cliente: <strong>${esc(row.customer_note)}</strong></span>` : ''}
+            ${s35Destinations ? `<span class="s35-destination-note">🏪 ${esc(s35Destinations.get(row.item_id) === 'fayuca_restock' ? 'Fayuca · Resurtido' : s35Destinations.get(row.item_id) === 'fayuca_extra' ? 'Fayuca · Stock extra' : 'Pedido habitual')}</span>` : ''}
           </div>
           <div class="history-line-totals">
             <span><b>${Number(row.quantity || 0)}</b> perfumes</span>
