@@ -170,7 +170,7 @@ Todo en local, sin datos reales:
 
 Codex, con la autorización de Angel para publicar:
 
-1. Revisar la rama `claude/project-thread-qo09xa` contra `main`. **No hay migración ni función que instalar.**
+1. Revisar la rama `claude/project-thread-qo09xa` contra `main` (trabajo en el commit `4d764fc`; el siguiente solo une `main` y anota esto). **No hay migración ni función que instalar.**
 2. Publicar en `main` los archivos del sitio que cambian. Se obtienen con:
    `git diff --name-only origin/main origin/claude/project-thread-qo09xa -- . ':!docs' ':!tests' ':!tools' ':!supabase' ':!PRIVE_TRASPASO_ACTUAL_CLAUDE.md'`
    Incluye las carpetas nuevas `fayucas/`, `inventario/`, `assets/advisor-day/`, `assets/advisor-night/`, `assets/s33-entry/` y `assets/s33-night/`. Deben subir juntos.
