@@ -65,6 +65,41 @@ Construir S35 “Fayucas” para PRIVÉ: puntos de venta habilitados para distri
 
 Crear en el portal la pantalla "Mi Fayuca" del distribuidor (existencias, apartar y registrar venta) y en administración el registro de abonos, usando las funciones que ya existen y con pruebas locales.
 
+## Registro: 29 de diciembre de 2026, 09:25 (herramientas en la PC de Angel)
+
+Tarea ajena al código de PRIVÉ: no cambia el catálogo, S35 ni la "Siguiente tarea recomendada".
+
+### 1. Qué se hizo
+- **RTK 1.4.0**, conectado solo a Claude Code: resume la salida de los comandos para gastar menos tokens. Se instaló con `winget install rtk-ai.rtk` y `rtk init -g --agent claude`.
+- **codebase-memory-mcp 0.13.0**, conectado a Claude Code y a Codex: índice local del código para consultar funciones y dependencias. Se instaló con su `install.ps1 --skip-config` y luego `install --skip-binary --clients=claude,codex`.
+- Cambios en la PC: `.claude/settings.json`, `.claude/CLAUDE.md`, `.claude/RTK.md`, `.claude.json`, `.codex/config.toml`, `.codex/AGENTS.md`, más una skill y tres agentes para cada programa.
+- Respaldos: `.claude/backups/settings.json.antes-de-rtk` y `.claude/backups/antes-de-codebase-memory/`.
+
+### 2. Qué falta
+- Cerrar por completo y volver a abrir Claude y Codex.
+- En Codex, escribir `/hooks` y aprobar los de codebase-memory-mcp.
+- Indexar PRIVÉ: no hay ningún proyecto indexado y la indexación automática está apagada.
+
+### 3. Qué se decidió
+- Decisiones de Angel: RTK solo en Claude Code; codebase-memory-mcp en Claude Code y Codex.
+- Criterios de Claude: telemetría de RTK desactivada; no se configuró VS Code, que el instalador también detectó.
+
+### 4. Qué pruebas se realizaron
+- RTK: el gancho convierte `git status` en `rtk git status` y `rtk gain` muestra el panel de ahorro.
+- codebase-memory-mcp: `claude mcp list` lo muestra conectado y `codex mcp list` lo muestra habilitado. Indexó una copia temporal de la rama de trabajo (1,286 archivos); ese índice de prueba se borró.
+- **No ejecutadas:** ambas herramientas dentro de sesiones ya reiniciadas de Claude y Codex.
+
+### 5. Qué errores o bloqueadores existen
+- RTK solo cubre comandos de Bash, no los de PowerShell. Si una salida resumida resulta inservible, repetir con `rtk bypass <comando>`.
+- El índice no pudo analizar bien varios SQL, entre ellos borradores de `docs/s35/`; leer esos archivos directamente.
+- La PC no tiene sesión de GitHub para `git push`; este registro se preparó ahí y se subió a la rama desde el hilo de S35.
+
+### 6. Cuál es el siguiente paso exacto
+- Herramientas: reiniciar Claude y Codex, aprobar `/hooks` en Codex y pedir "indexa este proyecto" dentro de la carpeta de PRIVÉ.
+- PRIVÉ: sigue vigente la "Siguiente tarea recomendada" ("Mi Fayuca" y abonos).
+
+**Publicación:** no publicado, no desplegado y no migrado.
+
 ## Registro: 29 de diciembre de 2026, 09:20 (hora del centro de México)
 
 ### 1. Qué se hizo
