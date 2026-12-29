@@ -36,6 +36,7 @@
     usersFilter: 'all',
     deliveryCycles: [],
     deliveryItems: [],
+    s35Delivery: null,
     selectedDeliveryCycle: null,
     selectedDeliveryRecipient: null,
     deliveryType: 'perfumes',
@@ -301,7 +302,7 @@
         clearStored(SESSION_KEY);
         window.location.replace('../portal/');
       }
-      throw new Error(message);
+      throw Object.assign(new Error(message), { code: data?.code });
     }
     return data;
   }
@@ -1639,6 +1640,11 @@
     });
   }
 
+  // S35: identifica las unidades cuya entrega mueve inventario de una Fayuca.
+  function s35DeliveryLine(row) {
+    return Number(row.quantity || 0) > 0 ? state.s35Delivery?.get(row.order_item_id) || null : null;
+  }
+
   function renderDeliveries() {
     const pending = state.deliveryItems.filter(r => !r.delivered);
     const delivered = state.deliveryItems.filter(r => r.delivered);
@@ -1705,6 +1711,7 @@
               <div class="delivery-allocation-title"><strong>${esc(deliveryVisibleName(row))}</strong><span>${amount} ${state.deliveryType === 'samples' ? `muestra${amount===1?'':'s'}` : `perfume${amount===1?'':'s'}`}</span></div>
               ${row.delivery_kind === 'direct_client' ? '<p class="delivery-note"><span>Cliente directo</span>Entrega personal</p>' : ''}
               ${row.delivery_kind === 'admin_note_review' ? `<p class="delivery-note delivery-note-warning"><span>Revisar captura</span>La nota no coincide con la cantidad de perfumes: ${esc(row.customer_note || '')}</p>` : ''}
+              ${s35DeliveryLine(row) ? `<p class="delivery-note"><span>🏪 ${esc(s35DeliveryLine(row).fayuca_name)}</span>${s35DeliveryLine(row).destination === 'fayuca_extra' ? 'Stock extra' : 'Resurtido'} · ${s35DeliveryLine(row).ownership_mode === 'owned' ? 'inventario propio' : 'consignación'}</p>` : ''}
               <small class="delivery-row-meta"><span class="delivery-row-status">${row.delivered ? 'Entregado' : 'Pendiente'}</span>${row.folio ? ` · ${esc(row.folio)}` : ''}${row.delivered_at ? ` · ${esc(formatDateTime(row.delivered_at))}` : ''}</small>
             </div>
           </div>`;
@@ -1747,13 +1754,50 @@
     } finally { setLoading(false); }
   }
 
+  // null = S35 no está instalado: el seguimiento de entregas funciona como siempre.
+  // Otra falla se propaga para no marcar una entrega de Fayuca sin su inventario.
+  async function s35LoadDeliveryLines(cycleId) {
+    try {
+      const rows = await rpc('s35_admin_delivery_lines', { p_cycle_id: cycleId });
+      return new Map(rows.map(row => [row.order_item_id, row]));
+    } catch (error) {
+      if (error.code === 'PGRST202') return null;
+      throw error;
+    }
+  }
+
+  // Devuelve false si se canceló al pedir la referencia de pago.
+  async function saveDeliveryUnits(rows, delivered) {
+    const args = {
+      p_delivery_keys: rows.map(row => row.delivery_key),
+      p_order_item_ids: rows.map(row => row.order_item_id),
+      p_units: rows.map(row => Number(row.quantity || 0) + Number(row.sample_quantity || 0)),
+      p_delivered: delivered
+    };
+    if (!state.s35Delivery) {
+      await rpc('admin_set_delivery_units_v28', args);
+      return true;
+    }
+    let reference = null;
+    const owned = delivered ? rows.filter(row => s35DeliveryLine(row)?.ownership_mode === 'owned') : [];
+    if (owned.length) {
+      const units = deliveryUnits(owned, 'perfumes');
+      reference = window.prompt(`Inventario propio: ${units} perfume${units === 1 ? '' : 's'} a $200 = $${(units * 200).toLocaleString('es-MX')}. Escribe la referencia del pago ya liquidado:`)?.trim();
+      if (!reference) return false;
+    }
+    await rpc('s35_admin_set_delivery_units', { ...args, p_paid_reference: reference });
+    return true;
+  }
+
   async function openDeliveryCycle(cycleId, { scrollToWorkspace = true } = {}) {
     const cycle = state.deliveryCycles.find(c => c.cycle_id === cycleId);
     if (!cycle) return;
     state.selectedDeliveryCycle = cycle;
     setLoading(true, 'Cargando pendientes…');
     try {
+      const s35Lines = await s35LoadDeliveryLines(cycleId);
       state.deliveryItems = await rpc('admin_get_delivery_items_v28', { p_cycle_id: cycleId });
+      state.s35Delivery = s35Lines;
       state.deliverySelection.clear();
       state.selectedDeliveryRecipient = null;
       state.deliveryType = 'perfumes';
@@ -1790,12 +1834,14 @@
   }
 
   async function refreshDeliveryTracking(cycleId) {
-    const [items, cycles] = await Promise.all([
+    const [items, cycles, s35Lines] = await Promise.all([
       rpc('admin_get_delivery_items_v28', { p_cycle_id: cycleId }),
-      rpc('admin_get_delivery_cycles_v28')
+      rpc('admin_get_delivery_cycles_v28'),
+      s35LoadDeliveryLines(cycleId)
     ]);
     if (state.selectedDeliveryCycle?.cycle_id !== cycleId) return;
     state.deliveryItems = Array.isArray(items) ? items : [];
+    state.s35Delivery = s35Lines;
     state.deliveryCycles = Array.isArray(cycles) ? cycles : [];
     state.selectedDeliveryCycle = state.deliveryCycles.find(c => c.cycle_id === cycleId) || state.selectedDeliveryCycle;
     state.deliverySelection.clear();
@@ -1809,10 +1855,7 @@
     if (!row || !cycleId) return;
     setLoading(true, delivered ? 'Marcando entregado…' : 'Regresando a pendientes…');
     try {
-      await rpc('admin_set_delivery_units_v28', {
-        p_delivery_keys: [deliveryKey], p_order_item_ids: [orderItemId],
-        p_units: [Number(row.quantity || 0) + Number(row.sample_quantity || 0)], p_delivered: delivered
-      });
+      if (!(await saveDeliveryUnits([row], delivered))) return;
       await refreshDeliveryTracking(cycleId);
       toast(delivered ? 'Entrega marcada.' : 'Volvió a pendientes.');
     } finally { setLoading(false); }
@@ -1830,12 +1873,7 @@
     renderDeliverySelectionBar();
     setLoading(true, `Marcando ${unitText}…`);
     try {
-      await rpc('admin_set_delivery_units_v28', {
-        p_delivery_keys: rows.map(row => row.delivery_key),
-        p_order_item_ids: rows.map(row => row.order_item_id),
-        p_units: rows.map(row => Number(row.quantity || 0) + Number(row.sample_quantity || 0)),
-        p_delivered: true
-      });
+      if (!(await saveDeliveryUnits(rows, true))) return;
       await refreshDeliveryTracking(cycleId);
       toast(`Entrega registrada: ${unitText}.`);
     } finally {
@@ -1851,7 +1889,7 @@
     if (!window.confirm('¿Archivar este ciclo de entregas? Los pedidos originales seguirán intactos en Historial.')) return;
     setLoading(true, 'Archivando entregas…');
     try {
-      await rpc('admin_archive_delivery_cycle_v28', { p_cycle_id: cycleId });
+      await rpc(state.s35Delivery ? 's35_admin_archive_delivery_cycle' : 'admin_archive_delivery_cycle_v28', { p_cycle_id: cycleId });
       state.selectedDeliveryCycle = null;
       state.selectedDeliveryRecipient = null;
       state.deliverySelection.clear();
@@ -2098,7 +2136,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderDetail(rows) {
+  function renderDetail(rows, s35Destinations = null) {
     const first = rows[0];
     state.selectedOrderDetail = first || null;
     const totalPerfumes = rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
@@ -2111,7 +2149,7 @@
       ['Perfumes', totalPerfumes],
       ['Muestras', totalSamples]
     ].map(([label, value]) => `<div class="summary-box"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
-    els.detailTableBody.innerHTML = rows.map(row => `<tr><td>${Number(row.quantity)||0}</td><td>${esc(row.perfume_name)}</td><td>${esc(row.perfume_code)}</td><td>${esc(row.presentation === 'dama' ? 'Dama' : (row.presentation === 'caballero' ? 'Caballero' : '—'))}</td><td>${Number(row.sample_quantity)||0}</td><td>${esc(row.customer_note || '—')}</td></tr>`).join('');
+    els.detailTableBody.innerHTML = rows.map(row => `<tr><td>${Number(row.quantity)||0}</td><td>${esc(row.perfume_name)}</td><td>${esc(row.perfume_code)}</td><td>${esc(row.presentation === 'dama' ? 'Dama' : (row.presentation === 'caballero' ? 'Caballero' : '—'))}</td><td>${Number(row.sample_quantity)||0}</td><td>${esc(row.customer_note || '—')}${s35Destinations ? `<div class="s35-admin-destination">${esc(s35Destinations.get(row.item_id) === 'fayuca_restock' ? '🏪 Fayuca · Resurtido' : s35Destinations.get(row.item_id) === 'fayuca_extra' ? '🏪 Fayuca · Stock extra' : 'Pedido habitual')}</div>` : ''}</td></tr>`).join('');
     const isCancelled = state.selectedHistoryOrder?.status === 'cancelled';
     els.detailDownloadActions.innerHTML = isCancelled ? `
       <div class="action-row detail-admin-actions">
@@ -2138,7 +2176,17 @@
     try {
       const rows = await rpc('get_admin_order_detail', { p_order_id: orderId });
       if (!rows.length) throw new Error('El pedido no tiene líneas disponibles.');
-      renderDetail(rows);
+      let s35Destinations = null;
+      try {
+        const tagged = await rpc('s35_my_order_destinations', { p_order_id: orderId });
+        if (Array.isArray(tagged)) {
+          s35Destinations = new Map(tagged.map(row => [row.order_item_id, row.destination]));
+        }
+      } catch (error) {
+        // Si S35 no está instalado, se conserva intacto el detalle administrativo previo.
+        console.warn('S35: clasificación de pedido no disponible.', error);
+      }
+      renderDetail(rows, s35Destinations);
     } catch (error) {
       toast(error.message, true);
       showPanelSection(origin === 'history' ? 'history' : 'orders');

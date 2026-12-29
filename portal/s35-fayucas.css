@@ -1,0 +1,33 @@
+/* PRIVÉ S35 — Fayuca destinations, available only when server permissions allow. */
+.s35-destination-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-top:12px;padding:12px 14px;border:1px solid var(--border,rgba(160,170,186,.24));border-radius:14px;background:var(--card,rgba(130,140,160,.065))}
+.s35-destination-field>span{font-size:12px;font-weight:700;letter-spacing:.015em}
+.s35-destination-field>select{min-width:165px;max-width:100%;font:inherit;font-size:13px;padding:9px 12px;border:1px solid rgba(140,150,170,.35);border-radius:10px;color:inherit;background:var(--surface,#1a2637);cursor:pointer}
+.s35-destination-field>select:focus-visible{outline:3px solid #86b6e7;outline-offset:2px}
+.s35-destination-field>select:disabled{opacity:.6;cursor:wait}
+.s35-destination-note{margin:12px 0 0;font-size:12px;font-weight:650;opacity:.8}
+@media(max-width:480px){.s35-destination-field{align-items:stretch;flex-direction:column}.s35-destination-field>select{width:100%;min-height:42px}}
+
+.s35-editor-destination{display:flex;flex-direction:column;gap:8px;padding:13px 14px;margin:12px 0;background:var(--card,rgba(140,150,170,.065));border:1px solid rgba(130,145,160,.25);border-radius:14px}
+.s35-editor-destination[hidden]{display:none!important}
+.s35-editor-destination>span{font-weight:700;font-size:13px}
+.s35-editor-destination>select{display:block;max-width:100%;width:100%;font:inherit;min-height:43px;padding:10px 12px;color:inherit;background:var(--surface,#182435);border:1px solid rgba(130,145,160,.45);border-radius:11px}
+.s35-editor-destination>select:focus-visible{outline:3px solid #8ac2f4;outline-offset:2px}
+.s35-editor-destination>small{font-size:11px;line-height:1.5;opacity:.8}
+
+/* Mi Fayuca */
+.s35-fayuca>p[role=status]{margin:0;font-size:14px;color:#344c5b}
+.s35-fayuca>p.is-error{color:#b42332;font-weight:650}
+#s35FayucaBody{display:grid;gap:15px;min-width:0}
+.s35-row{display:flex;align-items:center;gap:9px;margin:0;padding:11px 0;border-top:1px solid #d9e1e6}
+.s35-row>div{flex:1;min-width:0;display:grid;gap:2px}
+.s35-row strong{font-size:15px;color:#17212a;overflow-wrap:anywhere}
+.s35-row small,.s35-row>span{font-size:13px;color:#344c5b}
+.s35-row>span{text-align:right}
+.s35-row input,#s35CentralSearch{font:inherit;font-size:16px;min-height:44px;border:1px solid #8fa3b0;border-radius:11px;background:#fff;color:#17212a;padding:8px}
+.s35-row input{width:62px;text-align:center}
+#s35CentralSearch{width:100%}
+.s35-row button,.s35-secondary{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 13px;border:1px solid #16658c;border-radius:11px;background:#fff;color:#16658c}
+.s35-row button[type=submit]{background:#16658c;color:#fff}
+.s35-row button:disabled{opacity:.6}
+.s35-row :is(input,button):focus-visible,.s35-secondary:focus-visible,#s35CentralSearch:focus-visible{outline:3px solid #86b6e7;outline-offset:2px}
+.s31-metrics strong.s35-money{font-size:clamp(16px,4.6vw,25px)}

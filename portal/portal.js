@@ -25,7 +25,8 @@
     editingItem: null,
     history: [],
     historyDetailOrderId: null,
-    lastConfirmedOrderId: null
+    lastConfirmedOrderId: null,
+    s35: { hasFayuca: false, summary: null, requests: {}, enabled: false, destinations: new Map(), orderId: null }
   };
 
   const $ = selector => document.querySelector(selector);
@@ -308,6 +309,7 @@
         state.orderItems = Array.isArray(itemRows) ? itemRows : [];
       }
 
+      await s35LoadOrderDestinations();
       renderOrderUI();
       renderCatalog();
     } finally {
@@ -506,6 +508,168 @@
     if(state.profile?.role==='distributor')s31RenderAccount();
   }
 
+
+  // S35 · integración progresiva. Deshabilitada automáticamente si la BD
+  // no tiene las tablas/RPC S35 o si este distribuidor no posee Fayuca.
+  async function s35LoadOrderDestinations() {
+    state.s35.enabled = false;
+    state.s35.destinations = new Map();
+    state.s35.orderId = null;
+    if (state.profile?.role !== 'distributor') return;
+    try {
+      const response = await authedRequest(
+        '/rest/v1/s35_fayucas?select=id,enabled&distributor_id=eq.' +
+        encodeURIComponent(state.profile.id) + '&limit=1'
+      );
+      if (!response.ok) return; // Sin migración: funciona el carrito tradicional.
+      const fayucas = await response.json();
+      if (!Array.isArray(fayucas) || fayucas.length !== 1) return;
+      s35ShowFayucaMenu(true); // Suspendida también puede consultar su adeudo.
+      if (!fayucas[0].enabled || !state.order?.order_id) return;
+      const rows = await rpc('s35_my_order_destinations', { p_order_id: state.order.order_id });
+      if (!Array.isArray(rows)) return;
+      state.s35.destinations = new Map(rows.map(row => [row.order_item_id, row.destination]));
+      state.s35.enabled = true;
+      state.s35.orderId = state.order.order_id;
+    } catch (error) {
+      console.warn('S35: opciones de Fayuca no disponibles; pedido normal preservado.', error);
+    }
+  }
+
+  // S35 · "Mi Fayuca": existencias, apartados y ventas del distribuidor.
+  const s35Money = value => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', trailingZeroDisplay: 'stripIfInteger' }).format(Number(value || 0));
+  const s35Pieces = n => `${n} ${Number(n) === 1 ? 'pieza' : 'piezas'}`;
+  function s35ShowFayucaMenu(visible) {
+    state.s35.hasFayuca = visible;
+    for (const id of ['s35AccountFayuca', 's35MenuFayuca']) $('#' + id).hidden = !visible;
+  }
+  async function s35LoadFayuca(done = '') {
+    const profileId = state.profile?.id;
+    const status = $('#s35FayucaStatus');
+    status.textContent = 'Cargando tu Fayuca…'; status.classList.remove('is-error');
+    try {
+      const summary = await rpc('s35_my_fayuca_summary');
+      if (state.profile?.id !== profileId) return;
+      if (!summary) throw new Error('Tu cuenta no tiene una Fayuca asignada.');
+      state.s35.summary = summary;
+      state.s35.requests = {}; // Lo que se ve ya incluye cualquier operación sin respuesta.
+      s35RenderFayuca();
+      status.textContent = done || (summary.enabled ? 'Datos actualizados.' : 'Tu Fayuca está suspendida: puedes consultar tu información, pero no vender ni apartar.');
+    } catch (error) {
+      if (state.profile?.id !== profileId) return;
+      status.classList.add('is-error');
+      status.textContent = `${done ? done + ' ' : ''}No se pudo cargar tu Fayuca: ${error.message}`;
+      if (!state.s35.summary) $('#s35FayucaBody').innerHTML='';
+    }
+  }
+  function s35Row(row, action, verb) {
+    const available = Number(row.available);
+    return `<form class="s35-row" data-s35-action="${action}" data-s35-perfume="${esc(row.perfume_id)}">
+      <div><strong>${esc(row.name)}</strong><small>${esc(row.designer || '')}</small><small>${s35Pieces(available)}</small></div>
+      <input type="number" inputmode="numeric" min="1" max="${Math.min(available, 999)}" step="1" value="1" required aria-label="Piezas de ${esc(row.name)}">
+      <button type="submit" aria-label="${verb} ${esc(row.name)}">${verb}</button></form>`;
+  }
+  function s35RenderCentral() {
+    const s = state.s35.summary, words = searchTokens($('#s35CentralSearch').value);
+    const list = s.central.filter(row => words.every(word => norm(`${row.name} ${row.designer || ''}`).includes(word)));
+    $('#s35CentralList').innerHTML = list.slice(0, 20).map(row => s35Row(row, 'reserve', 'Apartar')).join('')
+      + (list.length > 20 ? `<p>Hay ${list.length - 20} más. Escribe el nombre para encontrarlos.</p>` : '')
+      || `<p>${s.central.length ? 'Sin coincidencias.' : 'No hay piezas disponibles en este momento.'}</p>`;
+  }
+  function s35RenderFayuca() {
+    const s = state.s35.summary, consignment = s.mode === 'consignment';
+    const search = $('#s35CentralSearch')?.value || '';
+    const total = s.stock.reduce((sum, row) => sum + Number(row.available), 0);
+    const kinds = { fayuca_receipt: 'Recibiste', fayuca_sale: 'Vendiste', sale_reversal: 'Venta anulada', fayuca_return: 'Devolviste', receipt_reversal: 'Entrega corregida', inventory_correction: 'Corrección', payment: 'Abono' };
+    const date = value => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+    $('#s35FayucaName').textContent = s.name;
+    $('#s35FayucaBody').innerHTML = `
+      <div class="s31-account-card"><h2>${consignment ? 'Consignación' : 'Inventario propio'}</h2>
+        <div class="s31-metrics"><div><strong>${total}${s.capacity ? '/' + Number(s.capacity) : ''}</strong><span>Piezas</span></div><div><strong>${Number(s.sold)}</strong><span>Vendidas</span></div>
+        <div>${consignment ? `<strong class="s35-money">${s35Money(s.debt)}</strong><span>Adeudo</span>` : `<strong>${s.reservations.reduce((sum, r) => sum + Number(r.pending), 0)}</strong><span>Apartadas</span>`}</div></div>
+        ${consignment ? `<p>Vendido ${s35Money(s.charged)} · Abonado ${s35Money(s.paid)}</p>` : ''}</div>
+      <div class="s31-account-card"><h2>Mis existencias</h2>${s.enabled && s.stock.length ? `<p>${consignment ? 'Registra cada venta cuando ocurra. Suma $250 por pieza a tu adeudo.' : 'Registra cada venta para mantener tus existencias al día.'} Si registras una por error, pide a PRIVÉ que la anule.</p>` : ''}
+        ${s.stock.map(row => s.enabled ? s35Row(row, 'sale', 'Vender') : `<div class="s35-row"><div><strong>${esc(row.name)}</strong><small>${esc(row.designer || '')}</small></div><span>${s35Pieces(row.available)}</span></div>`).join('') || '<p>Aún no tienes piezas en tu Fayuca.</p>'}</div>
+      <div class="s31-account-card"><h2>Mis apartados</h2>${s.reservations.map(r => `<div class="s35-row"><div><strong>${esc(r.name)}</strong><small>${esc(r.designer || '')}</small><small>${s35Pieces(r.pending)} por recibir</small></div><button type="button" data-s35-release="${esc(r.id)}" aria-label="Liberar ${esc(r.name)}">Liberar</button></div>`).join('') || '<p>No tienes piezas apartadas.</p>'}</div>
+      ${s.enabled ? `<div class="s31-account-card"><h2>Disponible en almacén PRIVÉ</h2><p>Apartar reserva las piezas para tu próxima entrega.${consignment ? ' No genera adeudo.' : ''}</p>
+        <input id="s35CentralSearch" type="search" autocomplete="off" placeholder="Buscar perfume o diseñador" aria-label="Buscar en almacén"><div id="s35CentralList"></div></div>` : ''}
+      <div class="s31-account-card"><h2>Movimientos recientes</h2>${s.recent.map(m => `<div class="s35-row"><div><strong>${kinds[m.kind] || 'Movimiento'}${m.name ? ' · ' + esc(m.name) : ''}</strong><small>${esc(date(m.created_at))}</small></div><span>${m.kind === 'payment' ? s35Money(m.amount) : s35Pieces(Math.abs(m.quantity)) + (Number(m.amount) ? ' · ' + s35Money(m.amount) : '')}</span></div>`).join('') || '<p>Aún no hay movimientos.</p>'}</div>`;
+    if (s.enabled) { $('#s35CentralSearch').value = search; s35RenderCentral(); }
+  }
+  async function s35Operate(same, button, work, done) {
+    if (button.disabled) return;
+    // Si se pierde la respuesta, reintentar usa la misma clave: no se registra dos veces.
+    const key = state.s35.requests[same] ||= crypto.randomUUID();
+    const status = $('#s35FayucaStatus');
+    button.disabled = true;
+    try {
+      await work(key);
+    } catch (error) {
+      const lost = error instanceof TypeError;
+      if (!lost) delete state.s35.requests[same];
+      status.classList.add('is-error');
+      status.textContent = lost ? 'Sin respuesta del servidor. Inténtalo de nuevo: no se registrará dos veces.' : error.message;
+      toast(status.textContent, true); button.disabled = false; return;
+    }
+    toast(done); await s35LoadFayuca(done); button.disabled = false;
+  }
+  function s35SubmitOperation(event) {
+    const form = event.target.closest('[data-s35-action]'); if (!form) return;
+    event.preventDefault();
+    const s = state.s35.summary, sale = form.dataset.s35Action === 'sale', id = form.dataset.s35Perfume;
+    const row = (sale ? s.stock : s.central).find(item => item.perfume_id === id), quantity = Number(form.querySelector('input').value);
+    if (!row || !Number.isInteger(quantity) || quantity < 1) return;
+    if (sale && !window.confirm(`¿Registrar la venta de ${s35Pieces(quantity)} de ${row.name}?${s.mode === 'consignment' ? ` Se sumarán ${s35Money(quantity * 250)} a tu adeudo.` : ''}`)) return;
+    s35Operate(JSON.stringify([form.dataset.s35Action, id, quantity]), form.querySelector('button'),
+      key => rpc(sale ? 's35_register_sale' : 's35_reserve_central', { p_fayuca_id: s.id, p_perfume_id: id, p_quantity: quantity, p_request_id: key }),
+      sale ? 'Venta registrada.' : 'Piezas apartadas.');
+  }
+  function s35ReleaseReservation(event) {
+    const button = event.target.closest('[data-s35-release]'); if (!button) return;
+    if (!window.confirm('¿Liberar este apartado? Las piezas quedarán disponibles para otras Fayucas.')) return;
+    s35Operate('release:' + button.dataset.s35Release, button, () => rpc('s35_release_central_reservation', { p_reservation_id: button.dataset.s35Release }), 'Apartado liberado.');
+  }
+
+  function s35DestinationControl(item, editable) {
+    if (!state.s35.enabled || state.s35.orderId !== state.order?.order_id) return '';
+    const destination = state.s35.destinations.get(item.item_id) || 'regular';
+    const label = destination === 'fayuca_restock' ? 'Resurtido Fayuca'
+      : destination === 'fayuca_extra' ? 'Stock extra Fayuca' : 'Pedido habitual';
+    if (!editable) return `<div class="s35-destination-note">🏪 Destino: ${esc(label)}</div>`;
+    return `<label class="s35-destination-field">
+      <span>Destino de este perfume</span>
+      <select data-s35-destination="${esc(item.item_id)}" aria-label="Destino de ${esc(item.perfume_name)}">
+        <option value="regular" ${destination === 'regular' ? 'selected' : ''}>Pedido habitual</option>
+        <option value="fayuca_restock" ${destination === 'fayuca_restock' ? 'selected' : ''}>Fayuca · Resurtido</option>
+        <option value="fayuca_extra" ${destination === 'fayuca_extra' ? 'selected' : ''}>Fayuca · Stock extra</option>
+      </select>
+    </label>`;
+  }
+
+  async function s35ChangeDestination(itemId, destination, select) {
+    if (!state.s35.enabled || !orderIsEditable()) return;
+    const item = state.orderItems.find(row => row.item_id === itemId);
+    if (!item || !['regular','fayuca_restock','fayuca_extra'].includes(destination)) return;
+    const old = state.s35.destinations.get(itemId) || 'regular';
+    select.disabled = true;
+    try {
+      if (destination !== 'regular' && Number(item.sample_quantity || 0) > 1) {
+        throw new Error('Para Fayuca se permite máximo una muestra por perfume. Edita la partida antes de asignarla.');
+      }
+      await rpc('s35_set_order_destination', {
+        p_order_item_id: itemId, p_destination: destination
+      });
+      state.s35.destinations.set(itemId, destination);
+      toast('Destino del perfume actualizado.');
+      renderCartItems();
+    } catch (error) {
+      select.value = old;
+      toast(error.message || 'No se pudo cambiar el destino.', true);
+    } finally {
+      select.disabled = false;
+    }
+  }
+
   function renderCartItems() {
     const editable = orderIsEditable();
     els.cartItems.innerHTML = state.orderItems.map(item => {
@@ -522,6 +686,7 @@
           <div class="p29-cart-description"><small>${esc(item.designer || '')}</small><h3>${esc(item.perfume_name || '')}</h3>
           ${adminCode ? `<span class="cart-code">Clave: <strong>${esc(adminCode)}</strong></span>` : ''}${presentation}${note}</div></div>
         <div class="p29-cart-units"><span><b>${Number(item.quantity || 0)}</b> perfumes</span><span><b>${Number(item.sample_quantity || 0)}</b> muestras</span></div>
+        ${s35DestinationControl(item, editable)}
         ${editable ? `<div class="p29-line-actions"><button type="button" data-edit-item="${esc(item.item_id)}">✎ Editar</button><button type="button" data-duplicate-item="${esc(item.item_id)}">＋ Otra línea</button><button class="is-danger" type="button" data-delete-item="${esc(item.item_id)}">Eliminar</button></div>` : ''}
       </article>`;
       return `
@@ -819,7 +984,8 @@
     document.querySelectorAll('[data-s31-admin-only]').forEach(el=>el.hidden=enabled);
     $('#s31DrawerRole').textContent=enabled?'Distribuidor':'Administrador · Distribuidor';
     $('#adminMenuHome span').textContent=enabled?'Inicio':'Inicio · agregar perfumes';
-    $('#s31AccountPage').hidden=true;$('#s31StatsPage').hidden=true;
+    $('#s31AccountPage').hidden=true;$('#s31StatsPage').hidden=true;$('#s35FayucaPage').hidden=true;
+    s35ShowFayucaMenu(false);state.s35.summary=null;state.s35.requests={};$('#s35FayucaBody').innerHTML='';
     if(!enabled){state.s31Page=null;return;}
     // Legacy class is purely visual. Authorization still checks profile.role.
     document.body.classList.add('s29-admin-order');
@@ -836,8 +1002,8 @@
   }
   function s31SetTab(view) {
     const tabs={home:'adminOrderHome',catalog:'s30CatalogTab',cart:'adminOrderCart',history:'s31HistoryTab',account:'s31AccountTab'};
-    const active=tabs[view==='stats'?'account':view];
-    const titles={home:'PRIVÉ',catalog:'Catálogo',cart:'Mi pedido',history:'Mis pedidos',account:'Mi cuenta',stats:'Estadísticas'};
+    const active=tabs[['stats','fayuca'].includes(view)?'account':view];
+    const titles={home:'PRIVÉ',catalog:'Catálogo',cart:'Mi pedido',history:'Mis pedidos',account:'Mi cuenta',stats:'Estadísticas',fayuca:'Mi Fayuca'};
     $('#s30OrderBrand').textContent=titles[view]||'PRIVÉ';
     for(const id of Object.values(tabs)){
       const tab=$('#'+id);tab.classList.toggle('is-active',id===active);
@@ -852,13 +1018,13 @@
     if(!els.appView.hidden){state.s31Page=catalogPage?'catalog':'home';s31SetTab(state.s31Page);}
   }
   function s31Navigate(view,category='all') {
-    if(state.profile?.role!=='distributor'||!['home','catalog','cart','history','account','stats'].includes(view))return;
+    if(state.profile?.role!=='distributor'||!['home','catalog','cart','history','account','stats','fayuca'].includes(view)||(view==='fayuca'&&!state.s35.hasFayuca))return;
     closeAdminTransientPages();
     if($('#adminOrderMenu').open)$('#adminOrderMenu').close();
     els.appView.hidden=!['home','catalog'].includes(view);
     els.cartSheet.hidden=view!=='cart';els.historySheet.hidden=view!=='history';
     els.cartBackdrop.hidden=true;els.historyBackdrop.hidden=true;
-    $('#s31AccountPage').hidden=view!=='account';$('#s31StatsPage').hidden=view!=='stats';
+    $('#s31AccountPage').hidden=view!=='account';$('#s31StatsPage').hidden=view!=='stats';$('#s35FayucaPage').hidden=view!=='fayuca';
     document.body.classList.remove('sheet-open','modal-open');
     state.s31Page=view;
     if(view==='home'||view==='catalog'){
@@ -868,6 +1034,7 @@
     }
     if(view==='account')s31RenderAccount();
     if(view==='stats')s31LoadStats();
+    if(view==='fayuca')s35LoadFayuca();
     s31SetTab(view);window.scrollTo({top:0,behavior:'auto'});
   }
   function s31RenderAccount() {
@@ -967,6 +1134,14 @@
     els.itemQuantity.value = Math.max(1, Number(quantity || 1));
     els.itemSamples.value = Math.max(0, Number(samples || 0));
     els.itemNote.value = note || '';
+    // El campo solo aparece si el servidor confirmó el permiso Fayuca.
+    const s35Field = $('#s35EditorDestinationField');
+    const s35Input = $('#s35EditorDestination');
+    const s35CanChoose = state.s35.enabled && state.s35.orderId === state.order?.order_id;
+    s35Field.hidden = !s35CanChoose;
+    s35Input.value = s35CanChoose && item
+      ? (state.s35.destinations.get(item.item_id) || 'regular') : 'regular';
+    s35Input.disabled = !s35CanChoose;
 
     const isUnisex = norm(perfume.category) === 'unisex';
     els.presentationField.hidden = !isUnisex;
@@ -1036,24 +1211,33 @@
 
     if (!state.order?.order_id || !state.selectedPerfume?.id) throw new Error('No fue posible identificar el pedido o perfume.');
     if (isUnisex && !selectedPresentation) throw new Error('Este perfume es unisex. Selecciona Caballero o Dama.');
+    const s35CanChoose = state.s35.enabled && state.s35.orderId === state.order?.order_id
+      && state.profile?.role === 'distributor';
+    const s35Destination = s35CanChoose ? $('#s35EditorDestination').value : 'regular';
+    if (s35Destination !== 'regular' && samples > 1) {
+      throw new Error('En Fayuca se permite solo una muestra asociada a este perfume.');
+    }
 
     if (state.editorMode === 'edit' && state.editingItem?.item_id) {
-      await rpc('portal_update_order_item', {
+      await rpc(s35CanChoose ? 's35_update_order_item_with_destination' : 'portal_update_order_item', {
         p_item_id: state.editingItem.item_id,
         p_quantity: quantity,
         p_sample_quantity: samples,
         p_customer_note: note || null,
-        p_presentation: selectedPresentation
+        p_presentation: selectedPresentation,
+        ...(s35CanChoose ? { p_destination: s35Destination } : {})
       });
       toast('Cambios guardados.');
     } else {
-      await rpc('portal_add_order_item', {
+      await rpc(s35CanChoose && s35Destination !== 'regular'
+        ? 's35_add_order_item_with_destination' : 'portal_add_order_item', {
         p_order_id: state.order.order_id,
         p_perfume_id: state.selectedPerfume.id,
         p_quantity: quantity,
         p_sample_quantity: samples,
         p_customer_note: note || null,
-        p_presentation: selectedPresentation
+        p_presentation: selectedPresentation,
+        ...(s35CanChoose && s35Destination !== 'regular' ? { p_destination: s35Destination } : {})
       });
       toast('Perfume agregado al pedido.');
       if(state.profile?.role==='admin'){
@@ -1168,12 +1352,33 @@
     if (state.profile?.role === 'admin' && els.cartSheet.hidden) { els.appView.hidden = false; setAdminCartTab(false); }
   }
 
+  // S35: clasificación confirmada consultada por ID; no incluye claves privadas.
+  async function s35ConfirmedDestinations(orderId) {
+    if (state.profile?.role !== 'distributor') return null;
+    try {
+      const response = await authedRequest(
+        '/rest/v1/s35_fayucas?select=id&distributor_id=eq.' +
+        encodeURIComponent(state.profile.id) + '&enabled=eq.true&limit=1'
+      );
+      if (!response.ok) return null;
+      const fayucas = await response.json();
+      if (!Array.isArray(fayucas) || fayucas.length !== 1) return null;
+      const rows = await rpc('s35_my_order_destinations', { p_order_id: orderId });
+      if (!Array.isArray(rows)) return null;
+      return new Map(rows.map(row => [row.order_item_id, row.destination]));
+    } catch (error) {
+      console.warn('S35: destinos confirmados temporalmente no disponibles.', error);
+      return null;
+    }
+  }
+
   async function openHistoryDetail(orderId) {
     state.historyDetailOrderId = orderId;
     setLoading(true, 'Cargando pedido…');
     try {
       const rows = await rpc('get_confirmed_order_report', { p_order_id: orderId });
       if (!Array.isArray(rows) || !rows.length) throw new Error('No se encontró el detalle de este pedido.');
+      const s35Destinations = await s35ConfirmedDestinations(orderId);
       const first = rows[0];
       const totalPerfumes = rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
       const totalSamples = rows.reduce((sum, row) => sum + Number(row.sample_quantity || 0), 0);
@@ -1191,6 +1396,7 @@
             ${state.profile?.role === 'admin' && row.perfume_code ? `<span class="history-code">Clave: <strong>${esc(row.perfume_code)}</strong></span>` : ''}
             ${row.presentation ? `<span>Presentación: <strong>${esc(presentationLabel(row.presentation))}</strong></span>` : ''}
             ${row.customer_note ? `<span>Cliente: <strong>${esc(row.customer_note)}</strong></span>` : ''}
+            ${s35Destinations ? `<span class="s35-destination-note">🏪 ${esc(s35Destinations.get(row.item_id) === 'fayuca_restock' ? 'Fayuca · Resurtido' : s35Destinations.get(row.item_id) === 'fayuca_extra' ? 'Fayuca · Stock extra' : 'Pedido habitual')}</span>` : ''}
           </div>
           <div class="history-line-totals">
             <span><b>${Number(row.quantity || 0)}</b> perfumes</span>
@@ -1334,8 +1540,14 @@
     ['s31HistoryTab',openHistory],['s31AccountHistory',openHistory],['s31StatsHistory',openHistory],
     ['s31MenuCatalog',()=>s31Navigate('catalog')],['s31MenuAccount',()=>s31Navigate('account')],
     ['s31MenuStats',()=>s31Navigate('stats')],['s31AccountStats',()=>s31Navigate('stats')],
-    ['s31StatsBack',()=>s31Navigate('account')],['s31AccountCart',openCart],['s31AccountLogout',()=>els.logoutBtn.click()]
+    ['s31StatsBack',()=>s31Navigate('account')],
+    ['s35AccountFayuca',()=>s31Navigate('fayuca')],['s35MenuFayuca',()=>s31Navigate('fayuca')],['s35FayucaBack',()=>s31Navigate('account')],['s35FayucaReload',()=>s35LoadFayuca()],
+    ['s31AccountCart',openCart],['s31AccountLogout',()=>els.logoutBtn.click()]
   ])$('#'+id).addEventListener('click',()=>{if(state.profile?.role==='distributor')action();});
+
+  $('#s35FayucaBody').addEventListener('submit', s35SubmitOperation);
+  $('#s35FayucaBody').addEventListener('click', s35ReleaseReservation);
+  $('#s35FayucaBody').addEventListener('input', event => { if (event.target.id === 's35CentralSearch') s35RenderCentral(); });
 
   els.historyBtn.addEventListener('click', openHistory);
   els.closeHistoryBtn.addEventListener('click', closeHistory);
@@ -1395,6 +1607,12 @@
   els.floatingOrderBtn.addEventListener('click', openCart);
   els.closeCartBtn.addEventListener('click', closeCart);
   els.cartBackdrop.addEventListener('click', closeCart);
+
+  els.cartItems.addEventListener('change', event => {
+    const select = event.target.closest('[data-s35-destination]');
+    if (!select) return;
+    void s35ChangeDestination(select.dataset.s35Destination, select.value, select);
+  });
 
   els.cartItems.addEventListener('click', event => {
     const editBtn = event.target.closest('[data-edit-item]');

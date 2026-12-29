@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="prive-build" content="S35-preview">
+<title>PRIVÉ · Fayucas S35</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--surface:#fff;--surface2:#ecf2f9;--ink:#10233c;--muted:#60748e;--edge:#dce6f1;--accent:#1c5c99;--green:#16785c;--amber:#9f641b;--shadow:0 12px 35px #152f4f14}
+body.dark{color-scheme:dark;--bg:#071321;--surface:#122237;--surface2:#1a3049;--ink:#edf4ff;--muted:#adc0d4;--edge:#29435d;--accent:#81bcf9;--green:#73dfb0;--amber:#f5c17c;--shadow:0 15px 35px #0004}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--edge);border-radius:13px;background:var(--surface);padding:10px 14px;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.shell{max-width:1080px;margin:auto;padding:18px 16px 80px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font:600 29px Georgia,serif;letter-spacing:.16em}.over{font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:800}.hero{background:var(--surface);border:1px solid var(--edge);border-radius:23px;padding:23px;margin-top:18px;box-shadow:var(--shadow)}h1{font:600 clamp(25px,4vw,36px) Georgia,serif;margin:0 0 8px}h2{font-size:19px;margin:25px 0 10px}p{color:var(--muted)}.status{background:var(--surface2);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:14px 0}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.kpi,.shop{background:var(--surface);border:1px solid var(--edge);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.kpi b{font-size:clamp(21px,3vw,29px);display:block}.kpi small,.small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.toolbar input{flex:1;min-width:170px;border:1px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);padding:11px}.shop h3{margin:0}.kind{font-size:12px;color:var(--accent)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.stat{background:var(--surface2);border-radius:12px;padding:10px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}.disabled{opacity:.7;cursor:not-allowed}.empty{border:1px dashed var(--edge);border-radius:15px;padding:24px;color:var(--muted)}.controls{display:flex;gap:8px;align-items:center}.danger{color:#b04b50}.form{background:var(--surface);border:1px solid var(--edge);border-radius:18px;padding:17px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.form label{display:grid;gap:5px;font-size:13px;color:var(--muted)}.form input,.form select{font:inherit;font-size:16px;width:100%;min-width:0;border:1px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px}.form .wide{grid-column:1/-1}.form button[type=submit]{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}.form p{margin:0}button:disabled{opacity:.6;cursor:not-allowed}a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:680px){.shell{padding:14px 12px 80px}.kpis{grid-template-columns:repeat(2,1fr)}.grid,.form{grid-template-columns:1fr}.hero{padding:19px}}
+</style></head>
+<body><main class="shell"><header class="top"><div><div class="brand">PRIVÉ</div><div class="over">PANEL DE FAYUCAS · S35</div></div><div class="controls"><button id="reload" type="button">Actualizar</button><button id="theme" type="button" aria-label="Cambiar tema">🌙</button></div></header>
+<div class="status" id="status" role="status" aria-live="polite">Verificando sesión de administración…</div>
+<section id="dashboard" hidden>
+<div class="hero"><small class="over">ADMINISTRACIÓN · PUNTOS DE VENTA</small><h1>Todas tus Fayucas,<br>en un solo lugar.</h1><p>Inventarios, ventas y adeudos calculados exclusivamente desde Supabase, sin cifras de demostración.</p></div>
+<section class="kpis" aria-label="Resumen">
+<article class="kpi"><small>🏪 Fayucas activas</small><b id="active">0</b></article>
+<article class="kpi"><small>💰 Por cobrar</small><b id="debt">$0</b></article>
+<article class="kpi"><small>📦 En Fayucas</small><b id="stock">0</b></article>
+<article class="kpi"><small>📈 Vendidos esta semana</small><b id="sales">0</b></article>
+</section><h2>Mis puntos de venta</h2><div class="toolbar"><input id="search" type="search" placeholder="Buscar Fayuca o distribuidor"><button type="button" data-filter="all">Todas</button><button type="button" data-filter="debt">Con adeudo</button><button type="button" data-filter="reorder">Por resurtir</button></div>
+<section id="shops" class="grid" aria-live="polite"></section>
+<h2 id="shopFormTitle">Dar de alta o editar una Fayuca</h2>
+<form id="shopForm" class="form">
+<label class="wide">Distribuidor<select id="shopOwner" required></select></label>
+<label>Nombre del punto de venta<input id="shopName" required minlength="2" maxlength="100" autocomplete="off"></label>
+<label>Modalidad<select id="shopMode"><option value="consignment">Consignación</option><option value="owned">Inventario propio</option></select></label>
+<label>Capacidad en piezas (opcional)<input id="shopCapacity" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>Estado<select id="shopEnabled"><option value="true">Activa</option><option value="false">Suspendida</option></select></label>
+<p class="small wide">Con movimientos registrados, la modalidad ya no puede cambiar. Una Fayuca suspendida no vende ni recibe, pero sí puede abonar.</p>
+<button class="wide" type="submit">Guardar Fayuca</button></form>
+<h2 id="payTitle">Registrar un abono</h2>
+<form id="payForm" class="form">
+<label class="wide">Fayuca en consignación<select id="payShop" required></select></label>
+<p id="payNow" class="status wide" aria-live="polite">Elige una Fayuca.</p>
+<label>Cantidad recibida en pesos<input id="payAmount" type="number" required min="0.01" step="0.01" inputmode="decimal"></label>
+<label>Referencia (opcional)<input id="payReference" maxlength="200" autocomplete="off" placeholder="Transferencia, efectivo…"></label>
+<button class="wide" type="submit">Guardar abono</button></form>
+<h2 id="returnTitle">Devolver piezas no vendidas</h2>
+<form id="returnForm" class="form">
+<label>Fayuca en consignación<select id="returnShop" required></select></label>
+<label>Perfume<select id="returnPerfume" required></select></label>
+<label>Piezas que regresan<input id="returnQuantity" type="number" required min="1" step="1" inputmode="numeric"></label>
+<label>Nota (opcional)<input id="returnNote" maxlength="500" autocomplete="off"></label>
+<p class="small wide">Regístrala cuando ya tengas las piezas: pasan de la Fayuca al stock central. No cambia el adeudo.</p>
+<button class="wide" type="submit">Guardar devolución</button></form>
+<h2 id="cancelTitle">Anular una venta registrada por error</h2>
+<form id="cancelForm" class="form">
+<label>Fayuca<select id="cancelShop" required></select></label>
+<label>Venta<select id="cancelSale" required></select></label>
+<label class="wide">Motivo<input id="cancelReason" required minlength="3" maxlength="500" autocomplete="off" placeholder="Ejemplo: se registraron 3 piezas y eran 2"></label>
+<p class="small wide">Se anula la venta completa: las piezas vuelven a la Fayuca y su cargo se descuenta del adeudo. Si solo estaba mal la cantidad o el perfume, registra después la venta correcta. El historial se conserva.</p>
+<button class="wide" type="submit">Anular venta</button></form>
+<h2>Stock central</h2>
+<form id="stockForm" class="form">
+<label>Buscar perfume<input id="stockSearch" type="search" autocomplete="off" placeholder="Nombre o diseñador"></label>
+<label>Perfume<select id="stockPerfume" required></select></label>
+<p id="stockNow" class="status wide" aria-live="polite">Elige un perfume.</p>
+<label>Qué vas a registrar<select id="stockMode"><option value="receipt">Entrada: piezas que llegaron</option><option value="count">Conteo: total físico que hay</option></select></label>
+<label><span id="stockQuantityLabel">Piezas que llegaron</span><input id="stockQuantity" type="number" required min="1" max="9999" step="1" inputmode="numeric"></label>
+<label class="wide">Nota (opcional)<input id="stockNote" maxlength="500" autocomplete="off"></label>
+<button class="wide" type="submit">Guardar stock</button></form>
+</section>
+<p class="small"><a href="/admin/">Volver a administración</a></p>
+</main><script>
+(() => {'use strict';
+const URL='https://uqjrotqqquorsagwiara.supabase.co';
+const KEY='sb_publishable_KV6_5XskGXe8mCg-6vfkiA_vNMKDZNP';
+const SESSION_KEY='prive-portal-session-v1';
+const el=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',trailingZeroDisplay:'stripIfInteger'}).format(n);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+let shops=[],perfumes=[],central=new Map(),owners=[],filter='all',ready=false,shelves=[],sold=[];
+const requests={};
+const msg=(t,error=false)=>{el('status').textContent=t;el('status').classList.toggle('danger',error)};
+function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}}
+async function get(path,token){
+ const r=await fetch(URL+path,{headers:{apikey:KEY,Authorization:'Bearer '+token}});
+ if(!r.ok){let body={};try{body=await r.json()}catch{};throw new Error(body.message||('Error '+r.status))}
+ return r.json();
+}
+async function post(name,args){
+ const s=session();if(!s?.access_token)throw Error('Inicia sesión desde el panel administrativo.');
+ const r=await fetch(URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ const body=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error(body?.message||('Error '+r.status));
+ return body;
+}
+const label=p=>p.name+(p.designer?' · '+p.designer:'');
+function fillShop(){
+ const s=shops.find(v=>v.distributor_id===el('shopOwner').value);
+ el('shopName').value=s?.display_name||'';el('shopMode').value=s?.ownership_mode||'consignment';
+ el('shopCapacity').value=s?.capacity||'';el('shopEnabled').value=String(s?.enabled??true);
+}
+function fillPerfumes(){
+ const q=el('stockSearch').value.trim().toLocaleLowerCase('es-MX'),old=el('stockPerfume').value;
+ const list=perfumes.filter(p=>label(p).toLocaleLowerCase('es-MX').includes(q));
+ el('stockPerfume').innerHTML='<option value="">'+(list.length?'Elige un perfume ('+list.length+')':'Sin coincidencias')+'</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(label(p))}</option>`).join('');
+ el('stockPerfume').value=list.some(p=>p.id===old)?old:list.length===1?list[0].id:'';
+ showStock();
+}
+function showStock(){
+ const id=el('stockPerfume').value,c=central.get(id)||{on_hand:0,reserved:0},count=el('stockMode').value==='count';
+ el('stockNow').textContent=id?`Físico: ${c.on_hand} · Apartado: ${c.reserved} · Disponible: ${c.on_hand-c.reserved}`:'Elige un perfume.';
+ el('stockQuantityLabel').textContent=count?'Total físico contado':'Piezas que llegaron';el('stockQuantity').min=count?0:1;
+}
+// Reintentar la misma captura tras un corte de red conserva su clave: nunca se registra dos veces.
+async function once(slot,values,work){
+ const same=JSON.stringify(values);
+ if(requests[slot]?.same!==same)requests[slot]={same,key:crypto.randomUUID(),expected:central.get(values[0])?.on_hand??0};
+ try{await work(requests[slot])}catch(error){if(!(error instanceof TypeError))delete requests[slot];throw error}
+ delete requests[slot];
+}
+function options(select,list,empty){
+ const old=select.value;
+ select.innerHTML='<option value="">'+esc(empty)+'</option>'+list.map(([id,text])=>`<option value="${esc(id)}">${esc(text)}</option>`).join('');
+ select.value=list.some(([id])=>id===old)?old:'';
+}
+function fillOperations(){
+ const list=shops.filter(s=>s.ownership_mode==='consignment').map(s=>[s.id,s.display_name+' · '+s.owner]);
+ for(const id of ['payShop','returnShop'])options(el(id),list,list.length?'Elige una Fayuca':'No hay Fayucas en consignación');
+ options(el('cancelShop'),shops.map(s=>[s.id,s.display_name+' · '+s.owner]),shops.length?'Elige una Fayuca':'No hay Fayucas');
+ showPay();fillReturn();fillCancel();
+}
+function showPay(){
+ const s=shops.find(v=>v.id===el('payShop').value);
+ el('payNow').textContent=s?(s.debt>0?'Adeudo actual: '+fmt(s.debt):'Sin adeudo pendiente.'):'Elige una Fayuca.';
+}
+function fillCancel(){
+ const names=new Map(perfumes.map(p=>[p.id,label(p)])),shop=el('cancelShop').value;
+ const date=v=>new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(v));
+ const list=sold.filter(v=>v.fayuca_id===shop).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+  .map(v=>[v.id,date(v.created_at)+' · '+v.quantity+' pza. · '+(names.get(v.perfume_id)||'Perfume')+(Number(v.unit_cost_mxn)?' · '+fmt(v.quantity*Number(v.unit_cost_mxn)):'')]);
+ options(el('cancelSale'),list,!shop?'Elige primero la Fayuca':list.length?'Elige una venta':'Sin ventas por anular');
+}
+function fillReturn(){
+ const names=new Map(perfumes.map(p=>[p.id,label(p)]));
+ const list=shelves.filter(v=>v.fayuca_id===el('returnShop').value&&v.on_hand>v.reserved)
+  .map(v=>[v.perfume_id,(names.get(v.perfume_id)||'Perfume')+' · '+(v.on_hand-v.reserved)+' pza.']).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+ options(el('returnPerfume'),list,!el('returnShop').value?'Elige primero la Fayuca':list.length?'Elige un perfume':'Sin piezas por devolver');
+}
+async function save(form,work,done){
+ const button=form.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;msg('Guardando…');
+ try{await work()}catch(error){msg('No se guardó: '+error.message,true);el('status').scrollIntoView({block:'center'});button.disabled=false;return}
+ await load();button.disabled=false;if(ready)msg(done);el('status').scrollIntoView({block:'center'});
+}
+function render(){
+ const q=el('search').value.trim().toLocaleLowerCase('es-MX');
+ const list=shops.filter(s=>(s.display_name+' '+s.owner).toLocaleLowerCase('es-MX').includes(q)
+ && (filter==='all'||(filter==='debt'?s.debt>0:s.capacity>0&&s.stock<s.capacity)));
+ el('shops').innerHTML=list.length?list.map(s=>`<article class="shop"><h3>${esc(s.display_name)}</h3><div class="small">${esc(s.owner)}</div><div class="kind">${s.ownership_mode==='owned'?'Inventario propio':'Consignación'} · ${s.enabled?'Activa':'Suspendida'}</div><div class="stats"><div class="stat"><b>${s.stock}${s.capacity?'/'+s.capacity:''}</b><small>Existencias</small></div><div class="stat"><b>${s.sold}</b><small>Ventas semana</small></div><div class="stat"><b>${fmt(s.debt)}</b><small>Adeudo</small></div></div><p><button type="button" data-edit="${esc(s.distributor_id)}">Editar</button>${s.debt>0?` <button type="button" data-pay="${esc(s.id)}">Registrar abono</button>`:''}</p></article>`).join(''):'<div class="empty">No hay Fayucas que coincidan con estos filtros.</div>';
+}
+async function load(){
+ ready=false;el('dashboard').hidden=true;el('reload').disabled=true;msg('Verificando sesión de administración…');
+ try{
+ const s=session();if(!s?.access_token)throw Error('Inicia sesión desde el panel administrativo.');
+ const token=s.access_token;
+ const user=await get('/auth/v1/user',token);
+ const profile=await get('/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=id,role,status',token);
+ if(profile.length!==1||profile[0].role!=='admin'||profile[0].status!=='active')throw Error('Acceso exclusivo para administración activa.');
+ const [fayucas,inventory,allSales,payments,profiles,catalog,reversals]=await Promise.all([
+ get('/rest/v1/s35_fayucas?select=id,distributor_id,display_name,ownership_mode,enabled,capacity',token),
+ get('/rest/v1/s35_inventory?select=fayuca_id,perfume_id,on_hand,reserved',token),
+ get('/rest/v1/s35_sales?select=id,fayuca_id,perfume_id,quantity,unit_cost_mxn,created_at',token),
+ get('/rest/v1/s35_payments?select=fayuca_id,amount_mxn',token),
+ get('/rest/v1/profiles?select=id,full_name,alias,role,status',token),
+ get('/rest/v1/perfumes?select=id,name,designer&order=name',token),
+ get('/rest/v1/s35_sale_reversals?select=sale_id',token)
+ ]);
+ if([fayucas,inventory,allSales,payments,profiles,catalog,reversals].some(rows=>rows.length>=1000)) throw Error('Hay demasiados registros para este resumen sin paginación. No se calcularán totales incompletos.');
+ const cancelled=new Set(reversals.map(v=>v.sale_id)),sales=allSales.filter(v=>!cancelled.has(v.id));
+ const names=new Map(profiles.map(p=>[p.id,p.alias||p.full_name||'Distribuidor']));
+ const week=Date.now()-7*86400000;
+ const all=fayucas.map(f=>{
+ const fs=sales.filter(v=>v.fayuca_id===f.id);
+ const stock=inventory.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+v.on_hand,0);
+ const debt=f.ownership_mode==='consignment'?Math.max(0,fs.reduce((a,v)=>a+v.quantity*Number(v.unit_cost_mxn),0)-payments.filter(v=>v.fayuca_id===f.id).reduce((a,v)=>a+Number(v.amount_mxn),0)):0;
+ return {...f,owner:names.get(f.distributor_id)||'Distribuidor',stock,debt,sold:fs.filter(v=>new Date(v.created_at).getTime()>=week).reduce((a,v)=>a+v.quantity,0)};
+ });
+ shops=all;perfumes=catalog;shelves=inventory;sold=sales;
+ central=new Map(inventory.filter(v=>v.fayuca_id===null).map(v=>[v.perfume_id,v]));
+ owners=profiles.filter(p=>(p.role==='distributor'&&p.status==='active')||all.some(f=>f.distributor_id===p.id));
+ const owner=el('shopOwner').value;
+ el('shopOwner').innerHTML='<option value="">Elige un distribuidor</option>'+owners.map(p=>`<option value="${esc(p.id)}">${esc(names.get(p.id))}${all.some(f=>f.distributor_id===p.id)?' · ya tiene Fayuca':''}</option>`).join('');
+ el('shopOwner').value=owners.some(p=>p.id===owner)?owner:'';fillShop();fillPerfumes();fillOperations();
+ el('active').textContent=all.filter(v=>v.enabled).length;
+ el('debt').textContent=fmt(all.reduce((a,v)=>a+v.debt,0));
+ el('stock').textContent=all.reduce((a,v)=>a+v.stock,0);
+ el('sales').textContent=all.reduce((a,v)=>a+v.sold,0);
+ ready=true;el('dashboard').hidden=false;msg('Datos reales actualizados.');
+ render();
+ }catch(error){msg('Panel no disponible: '+error.message+' No se muestran datos de demostración.',true)}
+ finally{el('reload').disabled=false}
+}
+// Al actualizar a mano ya se ve lo que sí quedó guardado: una captura igual es nueva.
+el('reload').addEventListener('click',()=>{for(const slot in requests)delete requests[slot];load()});
+el('search').addEventListener('input',render);
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));
+el('shops').addEventListener('click',e=>{const pay=e.target.closest('[data-pay]');if(pay){el('payShop').value=pay.dataset.pay;showPay();el('payTitle').scrollIntoView({behavior:'smooth'});return}const b=e.target.closest('[data-edit]');if(!b)return;el('shopOwner').value=b.dataset.edit;fillShop();el('shopFormTitle').scrollIntoView({behavior:'smooth'})});
+el('shopOwner').addEventListener('change',fillShop);
+el('shopForm').addEventListener('submit',e=>{e.preventDefault();save(e.target,()=>post('s35_admin_save_fayuca',{
+ p_distributor_id:el('shopOwner').value,p_display_name:el('shopName').value,p_ownership_mode:el('shopMode').value,
+ p_enabled:el('shopEnabled').value==='true',p_capacity:el('shopCapacity').value?Number(el('shopCapacity').value):null}),'Fayuca guardada.')});
+el('stockSearch').addEventListener('input',fillPerfumes);
+el('stockPerfume').addEventListener('change',showStock);el('stockMode').addEventListener('change',showStock);
+el('stockForm').addEventListener('submit',e=>{e.preventDefault();
+ const id=el('stockPerfume').value,mode=el('stockMode').value,quantity=Number(el('stockQuantity').value);
+ save(e.target,()=>once('stock',[id,mode,quantity],async r=>{
+  await post('s35_admin_record_central_stock',{p_perfume_id:id,p_mode:mode,p_quantity:quantity,p_request_id:r.key,
+   p_expected_on_hand:mode==='count'?r.expected:null,p_note:el('stockNote').value||null});
+  el('stockQuantity').value='';el('stockNote').value='';
+ }),'Stock central guardado.')});
+el('payShop').addEventListener('change',showPay);el('returnShop').addEventListener('change',fillReturn);
+el('payForm').addEventListener('submit',e=>{e.preventDefault();
+ const id=el('payShop').value,amount=Number(el('payAmount').value),name=shops.find(s=>s.id===id)?.display_name;
+ if(!confirm(`¿Registrar un abono de ${fmt(amount)} de ${name}?`))return;
+ save(e.target,()=>once('pay',[id,amount],async r=>{
+  await post('s35_register_payment',{p_fayuca_id:id,p_amount_mxn:amount,p_request_id:r.key,p_reference:el('payReference').value||null});
+  el('payAmount').value='';el('payReference').value='';
+ }),'Abono guardado.')});
+el('returnForm').addEventListener('submit',e=>{e.preventDefault();
+ const shop=el('returnShop').value,id=el('returnPerfume').value,quantity=Number(el('returnQuantity').value);
+ save(e.target,()=>once('return',[id,shop,quantity],async r=>{
+  await post('s35_admin_return_stock',{p_fayuca_id:shop,p_perfume_id:id,p_quantity:quantity,p_request_id:r.key,p_note:el('returnNote').value||null});
+  el('returnQuantity').value='';el('returnNote').value='';
+ }),'Devolución guardada: las piezas ya están en el stock central.')});
+el('cancelShop').addEventListener('change',fillCancel);
+el('cancelForm').addEventListener('submit',e=>{e.preventDefault();
+ const sale=el('cancelSale'),id=sale.value;
+ if(!confirm(`¿Anular esta venta?\n${sale.selectedOptions[0].textContent}`))return;
+ // El servidor anula cada venta una sola vez: reintentar no duplica.
+ save(e.target,async()=>{await post('s35_admin_cancel_sale',{p_sale_id:id,p_reason:el('cancelReason').value});el('cancelReason').value=''},
+  'Venta anulada: las piezas volvieron a la Fayuca.')});
+el('theme').addEventListener('click',()=>{let dark=document.body.classList.toggle('dark');el('theme').textContent=dark?'☀️':'🌙'});
+load();
+})();
+</script></body></html>
