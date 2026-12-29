@@ -14,3 +14,5 @@
 .prive-operational :is(.form-error,.danger-note){font-size:14px;line-height:1.4;color:var(--op-danger)}
 .prive-operational .toast{font-size:15px;line-height:1.4;border-radius:15px}
 .prive-operational .empty-state{font-size:15px;line-height:1.5;color:var(--op-secondary)}
+/* El aviso flotante no debe recibir toques: tapaba "Revisar y confirmar pedido" y otros botones inferiores. */
+.prive-operational .toast{pointer-events:none}

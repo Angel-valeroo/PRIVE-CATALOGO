@@ -336,3 +336,9 @@ body.s29-admin-order,body.s29-admin{--muted:#394752;--op-secondary:#394752;--s30
 .s29-admin-order .s30-rail-category[data-category="Caballero"]{background:#dceefa;color:#215d80}
 .s29-admin-order .s30-rail-category[data-category="Dama"]{background:#fce5ef;color:#a13664}
 .s29-admin-order .s30-rail-category[data-category="Unisex"]{background:#dff1e6;color:#2b6c47}
+/* S35: textos que heredaban el tema oscuro original y casi no se leían de día. */
+.s29-admin :is(.source-import-heading strong,.image-paste-label,.image-paste-zone strong){color:#192128}
+.s29-admin :is(.image-paste-label small,.image-upload-fallback span,.image-paste-zone span,.p29-rail>p){color:#53616d}
+.s29-admin #deliveriesSection :is(.delivery-metric-block.is-zero,#deliverySummary .summary-box.is-zero){--metric-color:#53616d;--metric-border:#dce1e5}
+.s29-admin #deliveriesSection .delivery-metric-block.is-zero .delivery-metric-unit>span{color:#53616d}
+.s29-admin .delivery-note span{color:#995509}

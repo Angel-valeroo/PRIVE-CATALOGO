@@ -32,7 +32,7 @@
           <span class="prive-trust-alert-icon" aria-hidden="true">!</span>
           <span>AVISO DE SEGURIDAD PARA TU COMPRA</span>
         </div>
-        <p class="prive-trust-overline">RESPALDO OFICIAL PRIVÉ</p>
+        <div class="s33-shield" aria-hidden="true"><span>✓</span></div><p class="prive-trust-overline">RESPALDO OFICIAL PRIVÉ</p>
         <h2 id="priveTrustTitle">Compra con confianza</h2>
         <p class="prive-trust-lead">Para proteger tu compra y conservar el respaldo de nuestra garantía, adquiere tus fragancias únicamente con distribuidores autorizados de PRIVÉ.</p>
         <p class="prive-trust-warning"><strong>Importante:</strong> que una persona comparta este catálogo oficial no significa que forme parte de nuestra red. PRIVÉ no puede verificar la procedencia, calidad o desempeño de productos vendidos por terceros no autorizados.</p>

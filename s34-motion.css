@@ -1,0 +1,33 @@
+/* PRIVÉ design system: shared motion, no theme-specific duplications. */
+:root{
+  --prive-ease-out:cubic-bezier(.23,1,.32,1);
+  --prive-ease-in-out:cubic-bezier(.77,0,.175,1);
+  --prive-press:140ms;
+  --prive-view:220ms;
+  --prive-panel:250ms;
+}
+@media(prefers-reduced-motion:no-preference){
+  /* Feedback belongs to the pressed control, not every element in its parent. */
+  html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab,.s33-theme-switch,.s33-theme-choice button,.s32-categories button,#advisorNext,#advisorBack,#advisorSkip,#s32Menu){
+    transition:transform var(--prive-press) var(--prive-ease-out),background-color var(--prive-press) ease,color var(--prive-press) ease;
+  }
+  html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab,.s33-theme-switch,.s33-theme-choice button,.s32-categories button,#advisorNext,#advisorBack,#advisorSkip,#s32Menu):active:not(:disabled){transform:scale(.97)}
+  /* The step is the only element entering; no extra delay on its options. */
+  html[data-s33-theme] .s32-public #advisorDialog .advisor-step.is-active{animation:s34StepEnter var(--prive-view) var(--prive-ease-out) both!important}
+  html[data-s33-theme] .s32-public #advisorDialog #advisorProgressBar{transition:width var(--prive-view) var(--prive-ease-out)!important}
+  html[data-s33-theme] #s32Drawer[open]{animation:s34DrawerEnter var(--prive-panel) var(--prive-ease-out) both}
+  html[data-s33-theme] #s32Drawer[open]::backdrop{animation:s34BackdropEnter var(--prive-panel) var(--prive-ease-out) both}
+  html[data-s33-theme] #perfumeDialog[open] .detail-copy{animation:s34StepEnter var(--prive-panel) var(--prive-ease-out) both}
+  html[data-s33-theme] .s32-public :is(.prive-banner-track:not(:empty),.top-sales-card,.s32-rail-card,.new-card,.top-card,.advisor-result-card){animation-duration:220ms;animation-timing-function:var(--prive-ease-out)}
+  html[data-s33-theme] .s33-bottle-slot.s33-turn-out{animation:s33BottleTurnOut 300ms var(--prive-ease-in-out) both}
+  html[data-s33-theme] .s33-bottle-slot.s33-turn-in{animation:s33BottleTurnIn 320ms var(--prive-ease-out) both}
+  html[data-s33-theme] .s33-bottle-slot:is(.s33-turn-out,.s33-turn-in) img{animation-play-state:paused!important}
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual)[data-s34-paused] img{animation-play-state:paused!important}
+}
+@keyframes s34StepEnter{from{opacity:.72;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes s34DrawerEnter{from{translate:-100% 0}to{translate:0 0}}
+@keyframes s34BackdropEnter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  html[data-s33-theme] #s32Drawer,html[data-s33-theme] #s32Drawer::backdrop,html[data-s33-theme] #perfumeDialog .detail-copy{animation:none!important}
+  html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab,.s33-theme-switch,.s33-theme-choice button,.s32-categories button,#advisorNext,#advisorBack,#advisorSkip,#s32Menu){transition:none!important}
+}

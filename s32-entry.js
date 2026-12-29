@@ -135,7 +135,7 @@
     document.querySelectorAll('link[data-s32-catalog-theme]').forEach(link => {
       link.media = legacyScreen ? 'not all' : 'all';
     });
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', legacyScreen ? '#07090d' : '#faf7f2');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.s33Theme === 'dark' ? '#0c1725' : '#f4f8fb');
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', legacyScreen ? 'dark light' : 'light');
   };
 
@@ -269,7 +269,7 @@
   const createGate = () => {
     const existing = document.getElementById('priveAccessGate');
     if (existing) {
-      window.setTimeout(() => startBottleRotation(existing), 30);
+      /* S33: the entry uses four optimized local bottle photos. */
       return existing;
     }
 
@@ -321,7 +321,7 @@
 
         <p class="prive-entry-note">Las claves internas de los perfumes permanecen privadas y no se muestran en el catálogo público.</p>
       </div>`;
-    window.setTimeout(() => startBottleRotation(gate), 30);
+    window.setTimeout(() => void gate, 30);
     return gate;
   };
 

@@ -1,0 +1,12 @@
+/* S33 draft: bound the order page to its content, not an elastic document. */
+html:has(body.s29-admin-order #cartSheet:not([hidden])),body.s29-admin-order:has(#cartSheet:not([hidden])){overscroll-behavior-y:none;scroll-behavior:auto}
+body.s29-admin-order:has(#cartSheet:not([hidden])) .portal-shell{box-sizing:border-box;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body.s29-admin-order:has(#cartSheet:not([hidden]))::before{display:none}
+.s29-admin-order #cartSheet:not([hidden]){margin-bottom:0!important}
+.s29-admin-order #cartSheet .cart-confirm-btn{margin-bottom:0}
+/* Override the legacy dark-theme typography only on the light operational screens. */
+.s29-admin-order :is(#cartDiscountMessage,#orderDiscountMessage,.order-progress-head span,.cart-note,.cart-presentation,.cart-code,.history-detail-item span,.cart-empty span,.cart-totals-card small,.confirm-check span,.item-editor-form label small,.note-field small,.closed-order-message span){color:#394752!important}
+.s29-admin-order :is(.cart-note,.cart-presentation,.cart-code) strong,.s29-admin-order .history-detail-item :is(b,strong),.s29-admin-order :is(.confirm-summary strong,.cart-empty strong,.confirm-discount-notice strong){color:#17212a!important}
+.s29-admin-order :is(.order-progress-head strong,.cart-totals-card strong,.p29-cart-units b){color:#16658c!important}
+.s29-admin-order .cart-note.is-empty{color:#53616d!important}
+.s29-admin-order .closed-order-message strong{color:#a62d38!important}

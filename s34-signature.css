@@ -1,0 +1,163 @@
+/* PRIVÉ / Signature: light and night share the same geometry and choreography. */
+:root{
+ --sig-ink:#163443;--sig-muted:#456474;--sig-surface:#ffffff;--sig-line:#cbdde4;
+ --sig-accent:#086b87;--sig-active:#d9edf3;--sig-gold:#b37a22;--sig-glow:#92cdda;
+ --sig-spring:cubic-bezier(.18,.89,.32,1.22);--sig-settle:cubic-bezier(.19,1,.22,1);
+}
+html[data-s33-theme=dark]{
+ --sig-ink:#e5f4fc;--sig-muted:#9cb6c9;--sig-surface:#132638;--sig-line:#35536b;
+ --sig-accent:#7bd4ee;--sig-active:#254b60;--sig-gold:#ffce69;--sig-glow:#4386a6;
+}
+/* Navigation is a crafted, moving rail, not four unrelated buttons. */
+html[data-s33-theme] :is(.s32-dock,.s29-dock){
+ isolation:isolate;gap:4px!important;padding-top:8px!important;
+ background:var(--sig-surface)!important;border-top:1px solid var(--sig-line)!important;
+ box-shadow:0 -8px 26px color-mix(in srgb,var(--sig-ink) 8%,transparent)!important;
+}
+html[data-s33-theme] :is(.s32-dock,.s29-dock) .sig-indicator{
+ position:absolute;pointer-events:none;z-index:0;left:0;top:var(--sig-y,8px);
+ width:var(--sig-w,0px);height:var(--sig-h,52px);translate:var(--sig-x,0px) 0;
+ border-radius:18px 18px 13px 13px;background:var(--sig-active);
+ border:1px solid color-mix(in srgb,var(--sig-accent) 21%,transparent);
+ box-sizing:border-box;opacity:var(--sig-show,0);
+}
+.sig-indicator::before{content:"";position:absolute;width:18px;height:3px;border-radius:8px;background:var(--sig-accent);bottom:4px;left:50%;translate:-50% 0}
+html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab){
+ position:relative;z-index:1;background:transparent!important;box-shadow:none!important;
+ border:0!important;border-radius:15px!important;min-height:54px!important;
+ color:var(--sig-muted)!important;gap:4px!important;padding-bottom:6px!important;
+}
+html[data-s33-theme] :is(.s32-dock a[aria-current=page],.s29-dock .s29-tab.is-active,.s29-dock .s29-tab[aria-current=page]){background:transparent!important;color:var(--sig-accent)!important}
+html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab)::after{display:none!important}
+html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab) svg.sig-icon{width:27px!important;height:27px!important;overflow:visible!important;animation:none!important;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+html[data-s33-theme] :is(.s32-dock a,.s29-dock .s29-tab) svg.sig-icon :is(path,rect,circle){fill:none!important;stroke:currentColor!important;filter:none!important}
+html[data-s33-theme] :is(.s32-dock a[aria-current=page],.s29-dock .s29-tab.is-active,.s29-dock .s29-tab[aria-current=page]) svg.sig-icon .sig-fill{fill:color-mix(in srgb,currentColor 28%,transparent)!important}
+html[data-s33-theme] .s32-dock a[aria-current=page][data-s32-nav=advisor] svg.sig-icon{color:var(--sig-gold)!important}
+html[data-s33-theme] .s32-dock a[aria-current=page][data-s32-nav=advisor] svg.sig-icon .sig-fill{fill:#ffd66c!important;stroke:var(--sig-gold)!important}
+html[data-s33-theme] .s32-dock a[aria-current=page][data-s32-nav=new] svg.sig-icon{color:#d96829!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page][data-s32-nav=new] svg.sig-icon{color:#ff9b57!important}
+html[data-s33-theme] .s32-dock a[aria-current=page][data-s32-nav=new] svg.sig-icon .sig-fill{fill:#ffac59!important}
+/* Brand header and conjoined sun/moon toggle. */
+html[data-s33-theme] .s32-header{grid-template-columns:52px minmax(0,1fr) 52px!important;gap:6px!important}
+html[data-s33-theme] .s32-brand{font-size:clamp(34px,9vw,46px)!important;letter-spacing:.115em!important;font-weight:850!important;line-height:1.05}
+html[data-s33-theme] #s32Menu{width:44px!important;height:44px!important;border:1px solid var(--sig-line)!important;background:transparent!important;border-radius:50%!important}
+html[data-s33-theme] #s32Menu svg{width:24px;height:24px}
+html[data-s33-theme] .s33-theme-switch{width:52px!important;height:32px!important;background:var(--sig-active)!important;border-color:var(--sig-line)!important}
+html[data-s33-theme] .s33-theme-switch::before{width:24px;height:24px;top:3px;left:3px;box-shadow:0 2px 7px #12364f25}
+html[data-s33-theme] .s33-theme-switch[aria-checked=true]::before{transform:translateX(20px);background:#335974}
+html[data-s33-theme] .s33-theme-switch span{width:23px;height:24px}
+html[data-s33-theme] .s33-theme-switch svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html[data-s33-theme] .s33-theme-switch .s33-sun{color:#926211}
+html[data-s33-theme=dark] .s33-theme-switch .s33-sun{color:#e1b65d}
+/* Three embossed medallions, distinct from the generic icon tiles. */
+html[data-s33-theme] .s32-public .s32-categories{gap:9px!important}
+html[data-s33-theme] .s32-public .s32-categories button{
+ --medal:#176d89;--medal-bg:#d5ebf1;--medal-line:#b9dce7;
+ border:1px solid var(--medal-line)!important;position:relative;overflow:hidden;
+ background:linear-gradient(150deg,var(--sig-surface) 3%,var(--medal-bg) 170%)!important;
+ border-radius:20px!important;gap:6px!important;min-height:88px;padding:12px 4px!important;color:var(--medal)!important;
+}
+html[data-s33-theme] .s32-public .s32-categories button:nth-child(2){--medal:#a04469;--medal-bg:#f1dce4;--medal-line:#e6c8d5}
+html[data-s33-theme] .s32-public .s32-categories button:nth-child(3){--medal:#23775b;--medal-bg:#d8eee2;--medal-line:#bedfce}
+html[data-s33-theme=dark] .s32-public .s32-categories button{--medal:#90d9f2;--medal-bg:#21465c;--medal-line:#42647a}
+html[data-s33-theme=dark] .s32-public .s32-categories button:nth-child(2){--medal:#f2a7c7;--medal-bg:#4c2b43;--medal-line:#75506c}
+html[data-s33-theme=dark] .s32-public .s32-categories button:nth-child(3){--medal:#8ce0b8;--medal-bg:#254b40;--medal-line:#49765f}
+html[data-s33-theme] .s32-public .s32-categories button::before{content:"";position:absolute;top:10px;width:44px;height:44px;border-radius:50%;background:var(--medal-bg);border:1px solid var(--medal-line);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--sig-surface) 52%,transparent)}
+html[data-s33-theme] .s32-public .s32-categories button svg{position:relative;width:41px!important;height:41px!important;padding:6px;box-sizing:border-box}
+html[data-s33-theme] .s32-public .s32-categories strong{color:var(--sig-ink)!important;z-index:1}
+html[data-s33-theme] .s32-public .prive-banner-slide{border-radius:24px!important}
+html[data-s33-theme] .s32-public .prive-banner-viewport{border-radius:24px!important}
+html[data-s33-theme] .s32-public .prive-banner-cta{border-radius:100px!important;box-shadow:0 4px 14px #052a4220}
+html[data-s33-theme] .s32-public .prive-banner-dot{transition:width .28s var(--sig-settle),background-color .28s ease!important}
+html[data-s33-theme] .s32-public .prive-banner-dot.is-active{width:30px!important;border-radius:20px!important}
+html[data-s33-theme] .s32-public :is(.top-sales-card,.s32-rail-card,.new-card,.top-card){border-radius:20px!important;overflow:hidden}
+html[data-s33-theme] .s32-public :is(.top-sales-image,.s32-rail-image,.image-stage,.new-image,.top-image){isolation:isolate}
+html[data-s33-theme] .s32-public :is(.top-sales-image,.s32-rail-image,.new-image,.top-image)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(120deg,transparent 40%,#ffffff32 48%,transparent 57%);opacity:0}
+html[data-s33-theme] .s32-public :is(.top-sales-card,.s32-rail-card,.new-card,.top-card):focus-visible{outline:2px solid var(--sig-accent);outline-offset:3px}
+html[data-s33-theme] .s32-public #advisorDialog .advisor-option.is-selected::after{background:var(--sig-accent)!important;color:var(--sig-surface)!important;box-shadow:0 2px 9px #0e3b5c28}
+html[data-s33-theme] .s32-public #advisorDialog .advisor-option{border-radius:19px!important}
+html[data-s33-theme] .s32-public #advisorDialog #advisorNext{border-radius:18px!important}
+html[data-s33-theme] #s32Drawer>a{display:flex!important;align-items:center;gap:13px!important;border-radius:14px!important}
+#s32Drawer>a svg.sig-icon{width:23px;height:23px;flex:none;stroke:var(--sig-accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-s33-theme] :is(#closeDialog,#advisorClose,#s32CloseMenu){border-radius:50%!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-s33-theme] :is(.s32-dock,.s29-dock) .sig-indicator.sig-ready{transition:translate 320ms var(--sig-spring),width 250ms var(--sig-settle),height 250ms var(--sig-settle),opacity 140ms ease}
+ html[data-s33-theme] .s33-theme-switch::before{transition:transform 350ms var(--sig-spring),background-color .2s ease}
+ html[data-s33-theme] .s33-theme-switch svg{transition:rotate .42s var(--sig-settle),scale .3s var(--sig-spring)}
+ .s33-theme-switch[aria-checked=true] .s33-moon svg{rotate:-12deg;scale:1.08}
+ .s33-theme-switch[aria-checked=false] .s33-sun svg{rotate:35deg;scale:1.08}
+ html[data-s33-theme] .s32-public .s32-categories button{transition:scale 150ms var(--sig-settle),box-shadow 200ms ease}
+ html[data-s33-theme] .s32-public .s32-categories button:active{scale:.94}
+ html[data-s33-theme] .s32-public .prive-banner-track{transition:transform 580ms var(--sig-settle)!important}
+ html[data-s33-theme] .s32-public .prive-banner-slide.is-active .s32-banner-variant:not([hidden]):not(.is-turning) .prive-banner-product img{animation:sigBottleReveal 800ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public .prive-banner-slide.is-active .s32-banner-variant:not([hidden]):not(.is-turning) .prive-banner-copy{animation:sigCopyReveal 600ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public #perfumeDialog[open] .detail-layout{animation:sigSheet 390ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public #perfumeDialog[open] #detailImage{animation:sigBottleReveal 850ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public #perfumeDialog[open] .detail-brand-mark{animation:sigMark 680ms var(--sig-settle) both}
+ html[data-s33-theme] .s32-public #advisorDialog[open] .advisor-head{animation:sigSheet 360ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public #advisorDialog .advisor-step.is-active{animation:sigChapter 400ms var(--sig-settle) both!important}
+ html[data-s33-theme] .s32-public #advisorDialog .advisor-option.is-selected::after{animation:sigCheck 380ms var(--sig-spring) both}
+ html[data-s33-theme] .s32-public #advisorDialog .advisor-option:active{scale:.97}
+ html[data-s33-theme] #s32Drawer[open]>a{animation:sigDrawerItem 310ms var(--sig-settle) both;animation-delay:calc(var(--sig-order,0)*23ms)}
+ html[data-s33-theme] :is(.top-sales-card,.s32-rail-card,.new-card,.top-card,.advisor-result-card){transition:scale 180ms var(--sig-settle),box-shadow 240ms ease}
+ html[data-s33-theme] :is(.top-sales-card,.s32-rail-card,.new-card,.top-card,.advisor-result-card):active{scale:.97}
+ @media(hover:hover){html[data-s33-theme] :is(.top-sales-card,.s32-rail-card,.new-card,.top-card):hover{box-shadow:0 12px 24px color-mix(in srgb,var(--sig-ink) 14%,transparent)!important}
+ html[data-s33-theme] :is(.top-sales-card,.s32-rail-card,.new-card,.top-card):hover :is(.top-sales-image,.s32-rail-image,.new-image,.top-image)::after{animation:sigSheen 650ms var(--sig-settle)}}
+}
+@keyframes sigBottleReveal{from{opacity:.5;translate:0 17px;scale:.86;rotate:-5deg}to{opacity:1;translate:0 0;scale:1;rotate:0deg}}
+@keyframes sigCopyReveal{from{opacity:.48;translate:-13px 0}to{opacity:1;translate:0 0}}
+@keyframes sigSheet{from{opacity:.68;translate:0 22px}to{opacity:1;translate:0 0}}
+@keyframes sigMark{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+@keyframes sigChapter{from{opacity:.35;translate:var(--sig-direction,22px) 0}to{opacity:1;translate:0 0}}
+@keyframes sigCheck{from{scale:.55}to{scale:1}}
+@keyframes sigDrawerItem{from{opacity:.45;translate:-12px 0}to{opacity:1;translate:0 0}}
+@keyframes sigSheen{from{opacity:0;translate:-60% 0}30%{opacity:1}to{opacity:0;translate:60% 0}}
+/* Optical display stages: photographic bottles stay untouched; lighting is CSS. */
+html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual){
+ position:relative;isolation:isolate;border-radius:24px!important;
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--sig-glow) 48%,transparent),transparent 66%),linear-gradient(160deg,var(--sig-surface),var(--sig-active))!important;
+ border-color:var(--sig-line)!important;
+}
+html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual)::before{
+ content:"";position:absolute;inset:9px;pointer-events:none;z-index:-1;border-radius:17px;border:1px solid color-mix(in srgb,var(--sig-glow) 32%,transparent);
+ background:linear-gradient(90deg,transparent 24.8%,color-mix(in srgb,var(--sig-line) 48%,transparent) 25%,transparent 25.2%,transparent 49.8%,color-mix(in srgb,var(--sig-line) 48%,transparent) 50%,transparent 50.2%,transparent 74.8%,color-mix(in srgb,var(--sig-line) 48%,transparent) 75%,transparent 75.2%);
+}
+html[data-s33-theme] .s33-bottle-slot{z-index:1}
+html[data-s33-theme] #priveAccessGate .prive-entry-option{border-radius:22px!important}
+html[data-s33-theme] #priveAccessGate .prive-entry-option-icon{border-radius:50%!important}
+html[data-s33-theme] #priveAccessGate .prive-entry-option--client{border-color:var(--sig-line)!important}
+html[data-s33-theme] .s32-public #perfumeDialog .detail-bottle-stage{isolation:isolate}
+html[data-s33-theme] .s32-public #perfumeDialog .detail-bottle-stage::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 39%,#d9f1ff28 47%,#ffffff43 50%,transparent 58%);opacity:0;display:block;
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-s33-theme] #priveAccessGate .prive-gate-logo,html[data-s33-theme] .s33-login-brand{animation:sigWordmark 870ms var(--sig-settle) both!important}
+ html[data-s33-theme] #priveAccessGate .prive-entry-option{animation:sigEntranceCard 570ms var(--sig-settle) both!important}
+ html[data-s33-theme] #priveAccessGate .prive-entry-option--client{animation-delay:85ms!important}
+ html[data-s33-theme] .s32-public #perfumeDialog[open] .detail-bottle-stage::after{animation:sigOpticalSweep 1.1s 150ms var(--sig-settle) both}
+}
+@keyframes sigWordmark{from{opacity:.3;translate:0 8px;letter-spacing:.23em;filter:blur(5px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes sigEntranceCard{from{opacity:.35;translate:0 13px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+@keyframes sigOpticalSweep{0%{opacity:0;translate:-55% 0}25%{opacity:.7}100%{opacity:0;translate:55% 0}}
+/* The swipe highlight must not paint outside the photographic stage. */
+html[data-s33-theme] .s32-public #perfumeDialog .detail-bottle-stage{overflow:hidden}
+/* Distributor edition: the same category medallions, within its own layout. */
+html[data-s33-theme] .s30-categories>button{
+ --medal:#176d89;--medal-bg:#d5ebf1;--medal-line:#b9dce7;
+ background:linear-gradient(150deg,var(--sig-surface),var(--medal-bg) 170%)!important;
+ border:1px solid var(--medal-line)!important;border-radius:20px!important;color:var(--medal)!important;
+}
+html[data-s33-theme] .s30-categories>button:nth-child(2){--medal:#a04469;--medal-bg:#f1dce4;--medal-line:#e6c8d5}
+html[data-s33-theme] .s30-categories>button:nth-child(3){--medal:#23775b;--medal-bg:#d8eee2;--medal-line:#bedfce}
+html[data-s33-theme=dark] .s30-categories>button{--medal:#90d9f2;--medal-bg:#21465c;--medal-line:#42647a}
+html[data-s33-theme=dark] .s30-categories>button:nth-child(2){--medal:#f2a7c7;--medal-bg:#4c2b43;--medal-line:#75506c}
+html[data-s33-theme=dark] .s30-categories>button:nth-child(3){--medal:#8ce0b8;--medal-bg:#254b40;--medal-line:#49765f}
+html[data-s33-theme] .s30-categories .s30-category-icon{background:var(--medal-bg)!important;color:var(--medal)!important;border:1px solid var(--medal-line)!important;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--sig-surface) 52%,transparent)}
+html[data-s33-theme] .s30-categories .s30-category-icon svg{width:32px!important;height:32px!important}
+html[data-s33-theme] .s30-categories strong{color:var(--sig-ink)!important}
+@media(prefers-reduced-motion:no-preference){
+ html[data-s33-theme] .s30-categories>button{transition:scale 150ms var(--sig-settle)}
+ html[data-s33-theme] .s30-categories>button:active{scale:.95}
+ html[data-s33-theme] .s30-campaign-rail .p29-editorial:not([hidden]) img{transition:scale 380ms var(--sig-settle)}
+ html[data-s33-theme] .s30-campaign-rail .p29-editorial:active img{scale:.94}
+}

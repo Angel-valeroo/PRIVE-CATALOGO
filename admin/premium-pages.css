@@ -97,7 +97,7 @@
 .s29-admin-order .cart-totals-card{background:linear-gradient(120deg,#483522,#292019);border:1px solid #9a7245;border-radius:18px;padding:17px;margin:12px 0}
 .s29-admin-order .cart-totals-card strong{font-size:32px;color:#ffdf9d}
 .p29-continue{display:block;width:100%;padding:14px;border:1px solid #987648;background:#2b251e;border-radius:14px;color:#f6d697;font-weight:800;margin:12px 0;cursor:pointer}
-.s29-admin-order .cart-confirm-btn{position:static!important;display:block;width:100%;min-height:55px;border-radius:14px;background:linear-gradient(135deg,#f9dda3,#cba45f);font-size:16px;font-weight:850;color:#20170e}
+.s29-admin-order .cart-confirm-btn{position:relative!important;inset:auto!important;display:block;width:100%;min-height:55px;border-radius:14px;background:linear-gradient(135deg,#f9dda3,#cba45f);font-size:16px;font-weight:850;color:#20170e}
 .s29-admin-order .portal-history-card{border-radius:18px;border:1px solid #6a513a;background:linear-gradient(145deg,#34291f,#1e1a18);padding:16px}
 .s29-admin-order .history-card-top h3{font-size:22px!important;color:#f8e6c7}
 .s29-admin-order .history-card-totals{background:#151210;border-radius:12px;padding:12px}

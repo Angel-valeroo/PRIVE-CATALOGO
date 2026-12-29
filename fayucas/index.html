@@ -1,0 +1,11 @@
+<!doctype html><html lang="es-MX" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f4f8fb"><title>PRIVÉ · Fayucas</title><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/inventario/inventory.css?v=35.4"><link rel="stylesheet" href="/fayucas/fayucas.css?v=35.4"><script src="/fayucas/s35-comun.js?v=35.4"></script></head>
+<body><header><div class="header-inner"><a href="/portal/" id="back" class="back" aria-label="Volver">‹</a><a href="/portal/" class="brand">PRIVÉ</a><button id="theme" type="button" class="small" aria-label="Cambiar modo día o noche">☀ Día</button></div></header>
+<main><div id="status" aria-live="polite"><div class="empty">Cargando…</div></div><div id="app" hidden>
+<div class="role-line"><span class="role" id="role"></span></div><h1 id="title">Fayucas</h1><p id="description"></p>
+<section id="admin" hidden><nav class="actions quick-tools" aria-label="Herramientas administrativas"><button type="button" id="newFayuca" class="primary">＋ Nueva fayuca</button><a class="button secondary" href="/inventario/">🧴 Stock PRIVÉ</a></nav>
+<button type="button" id="sendAny" class="primary full">📦 Enviar stock a una Fayuca</button><a class="button secondary gap-top" href="/admin/?apartado=deliveries">🚚 Pedidos y entregas</a><div id="summary" class="stats"></div>
+<label for="accountSearch" class="sr">Buscar Fayuca o distribuidor</label><input id="accountSearch" type="search" placeholder="Buscar Fayuca o distribuidor" autocomplete="off">
+<div class="list-head"><h2>Distribuidores</h2><span id="accountCount"></span></div><div class="rows" id="accounts"></div></section>
+<section id="seller" hidden><div id="sellerContent"></div></section>
+</div></main><div id="toast" role="status" aria-live="polite"></div>
+<script src="/image-resilience.js?v=27.0"></script><script src="/fayucas/s35-almacen.js?v=35.4"></script><script src="/fayucas/fayucas.js?v=35.4"></script></body></html>

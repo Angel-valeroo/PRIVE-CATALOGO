@@ -1108,8 +1108,9 @@ function renderAdvisorOptions() {
         intensity: {Sutil:"Suave y discreto",Equilibrado:"Presencia moderada",Intenso:"Con carácter"},
         climate: {Calor:"Días cálidos",Templado:"Temperatura agradable",Frío:"Días fríos"}
       }[field]?.[value] || "";
-      const photo = `/assets/advisor-v14/${field}-${values.indexOf(value)+1}.webp`;
-      button.innerHTML = `<span class="journey-option-art journey-photo" aria-hidden="true"><img src="${photo}" alt="" loading="lazy" decoding="async"></span><span class="journey-option-text"><strong>${value}</strong>${detail ? `<small>${detail}</small>` : ""}</span>`;
+      const artName = `${field}-${values.indexOf(value)+1}`;
+      const photo = window.priveThemeArt?.(artName) || `/assets/advisor-v14/${artName}.webp`;
+      button.innerHTML = `<span class="journey-option-art journey-photo" aria-hidden="true"><img src="${photo}" data-s33-art="${artName}" alt="" loading="lazy" decoding="async"></span><span class="journey-option-text"><strong>${value}</strong>${detail ? `<small>${detail}</small>` : ""}</span>`;
 
       button.addEventListener("click", () => {
         const selecting = state.advisor.answers[field] !== value;

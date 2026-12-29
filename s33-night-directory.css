@@ -1,0 +1,238 @@
+/* Dark palette generated from the page cascade; day styles untouched. */
+html[data-s33-theme=dark]{--bg:#07090d;--panel:#111319;--text:#f6f2e9;--muted:#e3edf5;--gold:#d8c79f;--gold-soft:#e9e2d1;--line:#78623138}
+html[data-s33-theme=dark]{background:var(--bg)}
+html[data-s33-theme=dark] body{background:radial-gradient(circle at 50% 0,#352e1e14,transparent 34%),var(--bg);color:var(--text)}
+html[data-s33-theme=dark] .dist-brand{color:var(--text)}
+html[data-s33-theme=dark] .dist-back{color:var(--gold)}
+html[data-s33-theme=dark] .dist-kicker{color:var(--gold)}
+html[data-s33-theme=dark] .dist-lead{color:#d5d0c7}
+html[data-s33-theme=dark] .dist-alert{border:1px solid var(--line);background:#352e1e0b;color:var(--muted)}
+html[data-s33-theme=dark] .dist-alert strong{color:var(--text)}
+html[data-s33-theme=dark] .dist-card{background:linear-gradient(135deg,#352e1e57,#1a242c0e 30%,#352e1e1f 68%,#352e1e61);box-shadow:0 18px 45px #050d1740}
+html[data-s33-theme=dark] .dist-card::before{background:conic-gradient(from 0deg,transparent 0 24%,#352e1e14 32%,#352e1eb8 45%,#393014f2 50%,#352e1e33 58%,transparent 70% 100%)}
+html[data-s33-theme=dark] .dist-card-inner{background:linear-gradient(155deg,#1a242c0b,#1a242c03),rgba(17,19,25,.985);box-shadow:inset 0 1px #050d170a}
+html[data-s33-theme=dark] .dist-card--owner .dist-card-inner{background:radial-gradient(circle at 50% 0,#352e1e16,transparent 43%),
+    linear-gradient(155deg,#1a242c0d,#1a242c03),rgba(17,19,25,.985)}
+html[data-s33-theme=dark] .dist-photo-frame{background:linear-gradient(145deg,#392f15e6,#352e1e29 45%,#352e1ec7);box-shadow:0 10px 28px #050d1752}
+html[data-s33-theme=dark] .dist-photo{border:2px solid #334a5e}
+html[data-s33-theme=dark] .dist-photo--placeholder{background:#181b22;color:var(--gold)}
+html[data-s33-theme=dark] .dist-status{border:1px solid #78623142;background:#352e1e0e;color:var(--gold)}
+html[data-s33-theme=dark] .dist-status--owner{background:#352e1eeb;border-color:#786231f2;color:#e3edf5}
+html[data-s33-theme=dark] .dist-eyebrow{color:var(--gold)}
+html[data-s33-theme=dark] .dist-alias{color:#d8d2c9}
+html[data-s33-theme=dark] .dist-meta{color:var(--muted)}
+html[data-s33-theme=dark] .dist-contact{border:1px solid #36455412;background:#1a242c06;color:inherit}
+html[data-s33-theme=dark] .dist-contact span{color:#e3edf5}
+html[data-s33-theme=dark] .dist-contact strong{color:#ece6dc}
+html[data-s33-theme=dark] .dist-contact--instagram:hover{border-color:#7862314c;background:#352e1e0d}
+html[data-s33-theme=dark] .dist-id{border-top:1px solid #36455412;color:#d9d3ca}
+html[data-s33-theme=dark] .dist-empty{border:1px dashed var(--line);color:var(--muted)}
+html[data-s33-theme=dark] .dist-empty strong{color:var(--text)}
+html[data-s33-theme=dark] .dist-btn--primary{background:var(--gold);color:#e3edf5}
+html[data-s33-theme=dark] .dist-btn--secondary{border:1px solid #3645541f;color:var(--text);background:#1a242c0a}
+html[data-s33-theme=dark] .dist-note{border-top:1px solid #36455412;color:#e3edf5}
+html[data-s33-theme=dark] .dist-card-button{border:0;background:transparent;color:inherit}
+html[data-s33-theme=dark] .dist-card-button:focus-visible{outline:2px solid #655325e6}
+html[data-s33-theme=dark] .dist-card-footer{border-top:1px solid #36455412}
+html[data-s33-theme=dark] .dist-view-profile{color:var(--gold)}
+html[data-s33-theme=dark] .dist-network-count{border:1px solid #7862312e;color:#c9c2b7}
+html[data-s33-theme=dark] .dist-profile-modal{border:0;background:transparent;color:var(--text)}
+html[data-s33-theme=dark] .dist-profile-modal::backdrop{background:rgba(2,3,5,.78)}
+html[data-s33-theme=dark] .dist-profile-panel{border:1px solid #7862313b;background:radial-gradient(circle at 50% -8%,#352e1e21,transparent 32%),
+    linear-gradient(155deg,#1a242c0b,#1a242c03),
+    #0d0f14;box-shadow:0 24px 80px #050d1785}
+html[data-s33-theme=dark] .dist-profile-close{border:1px solid #3645541a;background:#1a242c0b;color:#f5efe5}
+html[data-s33-theme=dark] .dist-profile-photo-frame{background:#16181e;box-shadow:0 16px 36px #050d174c}
+html[data-s33-theme=dark] .dist-profile-photo-frame::before{background:conic-gradient(
+    from 0deg,
+    #352e1e1f,
+    #392f15fa,
+    #352e1e2e,
+    #7e6939e6,
+    #352e1e1f
+  )}
+html[data-s33-theme=dark] .dist-profile-photo-frame::after{background:#111319}
+html[data-s33-theme=dark] .dist-profile-photo{border:2px solid #334a5e}
+html[data-s33-theme=dark] .dist-profile-badge{border:1px solid #78623159;background:#352e1ee6;color:#e3edf5}
+html[data-s33-theme=dark] .dist-profile-role{color:var(--gold)}
+html[data-s33-theme=dark] .dist-profile-alias{color:#d8d2c9}
+html[data-s33-theme=dark] .dist-profile-city{color:var(--muted)}
+html[data-s33-theme=dark] .dist-founder-quote{border-top:1px solid #78623126;border-bottom:1px solid #78623126;color:#f0e8d8}
+html[data-s33-theme=dark] .dist-profile-kicker{color:var(--gold)}
+html[data-s33-theme=dark] .dist-founder-message>p:last-child{color:#d4cec4}
+html[data-s33-theme=dark] .dist-founder-stat{border:1px solid #78623129;background:#352e1e0a}
+html[data-s33-theme=dark] .dist-founder-stat span{color:#e3edf5}
+html[data-s33-theme=dark] .dist-founder-stat strong{color:var(--gold)}
+html[data-s33-theme=dark] .dist-profile-contact-row,html[data-s33-theme=dark] .dist-profile-instagram{border:1px solid #36455413;background:#1a242c06;color:inherit}
+html[data-s33-theme=dark] .dist-profile-contact-row span,html[data-s33-theme=dark] .dist-profile-instagram span{color:#e3edf5}
+html[data-s33-theme=dark] .dist-profile-contact-row strong,html[data-s33-theme=dark] .dist-profile-instagram strong{color:#eee7dd}
+html[data-s33-theme=dark] .dist-profile-instagram{border-color:#7862312e}
+html[data-s33-theme=dark] .dist-profile-instagram:hover{background:#352e1e0f;border-color:#78623157}
+html[data-s33-theme=dark] .dist-profile-network{border-top:1px solid #36455414}
+html[data-s33-theme=dark] .dist-network-member{border:1px solid #36455412;background:#1a242c05}
+html[data-s33-theme=dark] .dist-network-member strong{color:#eee7dd}
+html[data-s33-theme=dark] .dist-network-member span{color:#e3edf5}
+html[data-s33-theme=dark] .dist-profile-badge--verified{background:#352e1e14;border-color:#78623147;color:#efe6d4}
+html[data-s33-theme=dark] .dist-verified-check{background:var(--gold);color:#e3edf5;box-shadow:0 0 0 2px #050d171f}
+html[data-s33-theme=dark],html[data-s33-theme=dark] body{background:#07090d}
+html[data-s33-theme=dark]{--s32-paper:#1a242c;--s32-ink:#e3edf5;--s32-blue:#6dc3e9;--s32-muted:#e3edf5;--s32-line:#364754;--s32-stage:#1b262d;--prive-gold:#6dc3e9;--advisor-line:#364754;--advisor-bg:#1a242c}
+html[data-s33-theme=dark]:has(body.s32-public),html[data-s33-theme=dark]:has(body.s32-subpage),html[data-s33-theme=dark] body.s32-public,html[data-s33-theme=dark] body.s32-subpage{background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public button:focus,html[data-s33-theme=dark] .s32-public a:focus,html[data-s33-theme=dark] .s32-subpage a:focus{outline:none}
+html[data-s33-theme=dark] .s32-public button:focus-visible,html[data-s33-theme=dark] .s32-public a:focus-visible,html[data-s33-theme=dark] .s32-subpage a:focus-visible{outline:2px solid #15688d!important}
+html[data-s33-theme=dark] .s32-public :is(.hero,.hero-inner,main){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-header button{background:#1b242d;border:1px solid #364a54}
+html[data-s33-theme=dark] .s32-public .search-box{border:1px solid #364854!important;box-shadow:none!important;background:#1b262d!important}
+html[data-s33-theme=dark] .s32-public .search-svg{stroke:#91aec5!important;fill:none!important}
+html[data-s33-theme=dark] .s32-public .category-filter,html[data-s33-theme=dark] .s32-subpage :is(.top-tabs,.new-tabs) button{border:1px solid #364854!important;background:#1b242d!important;color:#94acc2!important}
+html[data-s33-theme=dark] .s32-public .category-filter.is-active,html[data-s33-theme=dark] .s32-subpage :is(.top-tabs,.new-tabs) button.is-active{color:white!important;background:#15688d!important;border-color:#15688d!important}
+html[data-s33-theme=dark] .s32-public .section-heading{border:0!important}
+html[data-s33-theme=dark] .s32-public .toolbar{border:1px solid #354655!important;background:#1b272d!important}
+html[data-s33-theme=dark] .s32-public .toolbar-label{color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .toolbar select{background:#1a242c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23344b59' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 9px center/16px no-repeat!important;border:1px solid #354955!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #resetFilters{border:0!important;background:none!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .perfume-card,html[data-s33-theme=dark] .s32-rail>:is(.top-sales-card,.s32-rail-card),html[data-s33-theme=dark] .s32-subpage :is(.top-card,.new-card){border:1px solid #364754!important;background:#1a242c!important;box-shadow:0 2px 8px #050d1708!important}
+html[data-s33-theme=dark] .s32-public .card-copy,html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy),html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-public .designer,html[data-s33-theme=dark] .s32-rail :is(.top-sales-copy,.s32-rail-copy) small,html[data-s33-theme=dark] .s32-subpage :is(.top-copy,.new-copy) small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .details-link{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-categories button{border:1px solid #2f4a5b!important;background:#162932;color:#6dc3e9}
+html[data-s33-theme=dark] .s32-categories button:nth-child(2){background:#331623;color:#d693b0;border-color:#602a44!important}
+html[data-s33-theme=dark] .s32-categories button:nth-child(3){background:#1b2e23;color:#7dd8af;border-color:#31593d!important}
+html[data-s33-theme=dark] .s32-categories strong{color:#e3edf5}
+html[data-s33-theme=dark] .s32-rail .s32-rail-card:only-child .s32-rail-image{background:linear-gradient(135deg,#152834,#1b262e)!important}
+html[data-s33-theme=dark] .s32-advisor-banner span{background:#1a242cee}
+html[data-s33-theme=dark] .s32-dock{background:#1a242cf7!important;border-color:#364754!important}
+html[data-s33-theme=dark] .s32-dock a[aria-current=page]{background:#162a33;color:#6dc3e9}
+html[data-s33-theme=dark] .s32-drawer{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-drawer>a{background:#1b262d;border:0}
+html[data-s33-theme=dark] .s32-public :is(.dialog-close,.dialog-back){background:#1b272d!important;border:1px solid #364754!important;outline:none!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-head{border:0!important;background:linear-gradient(120deg,#162a34,#18282f)!important}
+html[data-s33-theme=dark] .s32-public .advisor-head>p:not(.detail-eyebrow):not(.advisor-progress-text){color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .advisor-progress{background:#1d2930!important}
+html[data-s33-theme=dark] .s32-public .advisor-progress-text{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .advisor-option{background:#1b262d!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-public .advisor-option span{background:#192931!important}
+html[data-s33-theme=dark] .s32-public .advisor-option span svg{stroke:currentColor;fill:none}
+html[data-s33-theme=dark] .s32-public .advisor-option.is-selected{border:2px solid #15688d!important;background:#152a35!important;box-shadow:0 0 0 2px #050d1718!important}
+html[data-s33-theme=dark] .s32-public .advisor-options--category [data-value=Dama] span{background:#331624!important;color:#d693b0!important}
+html[data-s33-theme=dark] .s32-public .advisor-options--category [data-value=Unisex] span{background:#1c2f25!important;color:#7dd8af!important}
+html[data-s33-theme=dark] .s32-public .advisor-actions button{outline:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .advisor-secondary{background:#1b262d!important;color:#90b0c5!important;border:1px solid #364754!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card,html[data-s33-theme=dark] .s32-public .related-card{background:#1a242c!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-public .advisor-result-card :is(h4,h3),html[data-s33-theme=dark] .s32-public .related-card strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .detail-media{border:1px solid #364754!important;background:#1b262d!important}
+html[data-s33-theme=dark] .s32-public .detail-section,html[data-s33-theme=dark] .s32-public .related-section{border-top:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .notes-grid>div{background:#1b262d!important;border:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .notes-grid>div span{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public :is(.profile-chip,.family-link){background:#192830!important;border:1px solid #2b4c5f!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public .pending-data{background:#172732!important}
+html[data-s33-theme=dark] .s32-public #priveAccessGate{--gate-bg:#1a272e;--gate-text:#e3edf5;--gate-muted:#e3edf5;--gate-gold:#6dc3e9;--gate-line:#364754;background:#1a272e!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-shell{background:#1a242c!important;border:1px solid #364754!important;box-shadow:0 8px 32px #050d1712!important}
+html[data-s33-theme=dark] .s32-public .prive-gate-logo{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-slogan,html[data-s33-theme=dark] .s32-public .prive-entry-note{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-copy h1{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option{background:#1b262d!important;border:1px solid #364754!important;box-shadow:none!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-copy strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-copy span{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-entry-option-icon{background:#162934!important;color:#6dc3e9!important;border:0!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-card{--prive-trust-text:#e3edf5;--prive-trust-muted:#e3edf5;--prive-trust-gold:#6dc3e9;--prive-trust-line:#364754;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-warning{background:#172631!important;color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-warning strong{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .prive-trust-secondary{background:#1b262d!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] body.s32-directory{--bg:#1a242c;--panel:#1b252d;--text:#e3edf5;--muted:#e3edf5;--gold:#6dc3e9;--gold-soft:#6dc3e9;--line:#364754;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark]:has(.s32-directory){background:#1a242c!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-brand,.dist-hero h1,.dist-card h2,.dist-empty strong,.dist-profile-panel h2){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-lead,html[data-s33-theme=dark] .s32-directory .dist-note,html[data-s33-theme=dark] .s32-directory .dist-meta,html[data-s33-theme=dark] .s32-directory .dist-alias{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-alert{background:#172631!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-directory .dist-card{background:#1c272f!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-directory .dist-card-inner{background:#1a242c!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo-frame{background:#192830!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo{border:2px solid #364554!important}
+html[data-s33-theme=dark] .s32-directory .dist-photo--placeholder{background:#162b34!important;color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-directory .dist-status{background:#1b2f24!important;color:#73e3b1!important;border:0!important}
+html[data-s33-theme=dark] .s32-directory .dist-contact,html[data-s33-theme=dark] .s32-directory .dist-btn--secondary{background:#1b252d!important;color:#6dc3e9!important;border:1px solid #364754!important}
+html[data-s33-theme=dark] .s32-directory .dist-contact :is(strong,span),html[data-s33-theme=dark] .s32-directory .dist-id{color:#94b0c2!important}
+html[data-s33-theme=dark] .s32-directory .dist-btn--primary{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-directory :is(.dist-profile-modal,.dist-profile-panel){background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-directory .dist-profile-panel :is(p,h2,h3,small,span,strong){color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--profiles .s32-profile-photo{background-image:url('/assets/s32-aroma-grid.webp')!important;border:0!important}
+html[data-s33-theme=dark] .s32-public #advisorDialog .advisor-options--profiles .advisor-option.is-selected{box-shadow:0 0 0 2px #050d17!important;border-color:#15688d!important}
+html[data-s33-theme=dark] .s32-public .advisor-results-heading h3{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-results-heading #advisorResultsIntro{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .s32-result-stage{background:#1b262d}
+html[data-s33-theme=dark] .s32-public .s32-result-stage .advisor-rank{background:#15688d!important;color:white!important}
+html[data-s33-theme=dark] .s32-public .s32-result-no-photo{color:#e3edf5}
+html[data-s33-theme=dark] .s32-public .s32-result-copy .advisor-score{background:#1b2f24!important;color:#75e1b0!important}
+html[data-s33-theme=dark] .s32-public .s32-result-copy p{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why{border-top:1px solid #364854!important}
+html[data-s33-theme=dark] .s32-public .advisor-why>span{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why ul{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public .advisor-why li::before{color:#75e1b0!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-media{background:radial-gradient(ellipse at 50% 34%,#1a242c 0%,#1a252e 60%,#1c262e 100%)!important;border-color:#364754!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-bottle-stage::before{background:radial-gradient(ellipse,#3b4d5b25,transparent 70%)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFallback{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailMonogram{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-bottle-ready::after{background:linear-gradient(110deg,transparent 32%,#1a242c70 49%,transparent 66%)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog :is(.detail-copy,.detail-glass-panel,.detail-section,.related-section){box-shadow:none!important;background:#1a242c!important;color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-glass-panel{border:0!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailName{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailDesigner{border:0!important;color:#94b0c2!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-description{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid>div{border-left:4px solid #2e627a!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup{border-left-color:#713752!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup{border-left-color:#69a583!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid p{color:#90b0c5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .related-card{box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-related-stage{background:#1b262d}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .related-card>small,html[data-s33-theme=dark] .s32-public #perfumeDialog .related-reason{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-related-fallback{color:#e3edf5}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #viewDesigner{color:#6dc3e9!important;border-color:#364754!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark{color:#88b3ce30!important;text-shadow:none!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark{color:#88b3ce5e!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily.s32-family-card{border:1px solid #2b4c5f!important;background:linear-gradient(115deg,#182b32,#162832)!important;box-shadow:0 3px 12px #050d170a!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-photo{background:radial-gradient(ellipse at 30% 20%,#1a2d31,#203136)}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily:not([data-aroma="neutral"]) .s32-family-photo{background-image:url('/assets/s32-aroma-grid.webp')}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-copy strong{color:#80b7d6!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-copy small{color:#8cb2ca!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-family-chevron{color:#6dc3e9!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid>div{--note-accent:#84d2bf;--note-border:#2f5b54;background:linear-gradient(130deg,var(--note-tint),#1a242c)!important;border:1px solid var(--note-border)!important;color:#e3edf5!important;box-shadow:0 3px 12px #050d1708!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #topNotesGroup{--note-accent:#81d4c8;--note-border:#2f5a4d}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup{--note-accent:#e3edf5;--note-border:#573159}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup{--note-accent:#caa88c;--note-border:#624728}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid .s32-note-symbol{background:var(--note-accent)!important;color:#fff!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid header strong{color:var(--note-accent)!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .notes-grid header small{color:#e3edf5!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-list li{background:#1a242c;border:1px solid var(--note-border);color:#93afc3}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark span{color:#8eb6ca}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-symbol i{border:1px solid #364554}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #topNotesGroup .s32-note-symbol i:nth-child(1),html[data-s33-theme=dark] .s32-public #perfumeDialog #heartNotesGroup .s32-note-symbol i:nth-child(2),html[data-s33-theme=dark] .s32-public #perfumeDialog #baseNotesGroup .s32-note-symbol i:nth-child(3){background:#1a242c}
+html[data-s33-theme=dark] .s32-public #perfumeDialog #detailFamily .s32-family-photo{background:#1c272e!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-note-list li>span:last-child{color:#8eb0c7!important}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .detail-brand-mark .s32-mark-main{color:#e3edf5;background:linear-gradient(112deg,#4b606d 0%,#202d35 25%,#123535 34%,#202d35 42%,#425968 54%,#202d35 74%,#4b606d 100%);-webkit-text-fill-color:transparent}
+html[data-s33-theme=dark] .s32-public #perfumeDialog .s32-bottle-ready::after{background:linear-gradient(110deg,transparent 39%,#1a242c82 48%,#1a242cb0 50%,transparent 59%)!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-copy .prive-banner-eyebrow:not(:empty){color:#82b7d4!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide--rose .prive-banner-eyebrow:not(:empty){color:#ce889e!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-nav{background:#1b282d!important;border:1px solid #314a58!important;color:#6dc6e9!important;box-shadow:none!important}
+html[data-s33-theme=dark] .s32-public .s32-rail .top-sales-rank{border:0!important;color:#fff!important;background:#146585!important;box-shadow:0 2px 6px #050d1730!important}
+html[data-s33-theme=dark] .s32-public .s32-rail .top-sales-card--rank-1 .top-sales-rank{background:#145d7b!important}
+html[data-s33-theme=dark] .s32-public .prive-banner-slide.s32-themed-banner{background-image:url('/assets/s32-campaign-scenarios-night.webp')!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=men]{background-color:#172734!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=women]{background-color:#341620!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=unisex]{background-color:#1c2f26!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=favorites]{background-color:#151c35!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=sweet]{background-color:#382814!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=winter]{background-color:#172934!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner::before{background:linear-gradient(90deg,#1a242cce 0%,#1a242c9e 34%,#1a242c15 75%,transparent 100%)!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner .prive-banner-copy h3{text-shadow:0 1px 4px #050d1785}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=women] .prive-banner-eyebrow{color:#d086a3!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=sweet] .prive-banner-eyebrow{color:#dda279!important}
+html[data-s33-theme=dark] .s32-public .s32-themed-banner[data-theme=unisex] .prive-banner-eyebrow{color:#84d2b5!important}
+html[data-s33-theme=dark] .s32-public .s32-banner-variant-next{color:#71c0e4!important;background:#1a242ced!important;border:1px solid #364554!important;box-shadow:0 2px 6px #050d1717}
+html[data-s33-theme=dark] .s32-public .s32-banner-particles i{background:hsl(var(--hue),85%,48%)}
+html[data-s33-theme=dark] .s32-public [data-theme=winter] .s32-banner-particles i{background:#1a242c;box-shadow:0 0 3px #050d17}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame i,html[data-s33-theme=dark] .s32-public .s32-hot-flame b,html[data-s33-theme=dark] .s32-public .s32-hot-flame u{border:0}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame i{background:linear-gradient(0deg,#3f3b16 2%,#a24e16 43%,#9b2e15 78%,#a23516 100%);box-shadow:0 0 .22em #050d1752}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame b{background:linear-gradient(0deg,#393414 3%,#a27216 42%,#a24516 100%)}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame u{background:linear-gradient(0deg,#363313 12%,#3f3816 69%,#a26d16)}
+html[data-s33-theme=dark] .s32-public .s32-hot-flame::after{background:#a25816}

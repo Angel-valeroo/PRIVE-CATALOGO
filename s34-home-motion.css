@@ -1,0 +1,92 @@
+/* S34 · Home Motion V2 — editorial choreography.
+   Resting geometry, color, type, product art and controls are unchanged. */
+:root {
+  --hm-settle: cubic-bezier(.19,1,.22,1);
+  --hm-press: cubic-bezier(.23,1,.32,1);
+  --hm-light: rgba(255,255,255,.30);
+}
+html[data-s33-theme=dark] { --hm-light: rgba(147,220,250,.26); }
+@keyframes hmWordmark {
+  0% { opacity:.12; translate:0 19px; scale:.84; clip-path:inset(0 0 65% 0); }
+  57% { opacity:1; translate:0 -2px; scale:1.025; clip-path:inset(0); }
+  100% { opacity:1; translate:0 0; scale:1; clip-path:inset(0); }
+}
+@keyframes hmPhotoArrival {
+  0% { opacity:.15; translate:0 22px; scale:.78; rotate:-5deg; }
+  62% { opacity:1; translate:0 -3px; scale:1.035; rotate:0deg; }
+  100% { opacity:1; translate:0 0; scale:1; rotate:0deg; }
+}
+@keyframes hmCardArrival {
+  0% { opacity:.30; translate:0 24px; scale:.955; }
+  100% { opacity:1; translate:0 0; scale:1; }
+}
+@keyframes hmShowcaseLight {
+  0% { opacity:0; transform:translateX(-110%) skewX(-16deg); }
+  24% { opacity:.82; }
+  75% { opacity:.38; }
+  100% { opacity:0; transform:translateX(110%) skewX(-16deg); }
+}
+@keyframes hmCampaignBottle {
+  0% { opacity:.20; translate:28px 14px; scale:.76; rotate:-7deg; }
+  62% { opacity:1; translate:-2px -2px; scale:1.025; rotate:1deg; }
+  100% { opacity:1; translate:0 0; scale:1; rotate:0deg; }
+}
+@keyframes hmCampaignCopy {
+  0% { opacity:.20; translate:-22px 8px; }
+  100% { opacity:1; translate:0 0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  /* Access: logo, bottle display, then the two options. Existing photo rotation
+     is retained, and all controls respond immediately during their arrival. */
+  html[data-s33-theme] #priveAccessGate .prive-gate-logo,
+  html[data-s33-theme] .s33-login-brand {
+    animation:hmWordmark 820ms var(--hm-settle) both !important;
+  }
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual) .s33-bottle-slot.s34-slot-arrival {
+    animation:hmPhotoArrival 730ms var(--hm-settle) both;
+  }
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual) .s33-bottle-slot.s34-slot-arrival:nth-child(2) { animation-delay:65ms; }
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual) .s33-bottle-slot.s34-slot-arrival:nth-child(3) { animation-delay:130ms; }
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual) .s33-bottle-slot.s34-slot-arrival:nth-child(4) { animation-delay:195ms; }
+  html[data-s33-theme] #priveAccessGate .prive-entry-option {
+    animation:hmCardArrival 530ms 130ms var(--hm-settle) both !important;
+    transition:transform 145ms var(--hm-press), border-color 145ms ease, box-shadow 145ms ease;
+  }
+  html[data-s33-theme] #priveAccessGate .prive-entry-option--client { animation-delay:210ms !important; }
+  html[data-s33-theme] #priveAccessGate .prive-entry-option:active { transform:scale(.97); }
+  html[data-s33-theme] #priveAccessGate .prive-entry-arrow { transition:translate 145ms var(--hm-press); }
+  html[data-s33-theme] #priveAccessGate .prive-entry-option:active .prive-entry-arrow { translate:5px 0; }
+  /* A light pass across the existing real bottles, not a replacement image. */
+  html[data-s33-theme] :is(.s33-entry-photos,.s33-login-visual).hm-stage::after,
+  html[data-s33-theme] .s32-public .prive-banner-slide.is-active .s32-banner-variant:not([hidden]):not(.is-turning).hm-stage::after,
+  html[data-s33-theme] .s31-distributor .p29-editorial.hm-stage::after {
+    content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(112deg,transparent 36%,var(--hm-light) 50%,transparent 64%);
+    opacity:0; animation:hmShowcaseLight 950ms 140ms var(--hm-settle) both;
+  }
+  /* Never animate the fixed full-screen gate, trust container or navigation. */
+  html[data-s33-theme] #priveTrustNotice .prive-trust-card {
+    animation:hmCardArrival 480ms var(--hm-settle) both;
+  }
+  /* The campaign changes as two independent editorial layers. Preserve the
+     existing native carousel, swipe, variant selection, and turn-out timing. */
+  html[data-s33-theme] .s32-public .prive-banner-slide.is-active .s32-banner-variant:not([hidden]):not(.is-turning).hm-stage .prive-banner-product img,
+  html[data-s33-theme] .s31-distributor .p29-editorial.hm-stage img:not([hidden]) {
+    animation:hmCampaignBottle 820ms var(--hm-settle) both !important;
+  }
+  html[data-s33-theme] .s32-public .prive-banner-slide.is-active .s32-banner-variant:not([hidden]):not(.is-turning).hm-stage .prive-banner-copy,
+  html[data-s33-theme] .s31-distributor .p29-editorial.hm-stage .p29-editorial-copy {
+    animation:hmCampaignCopy 520ms var(--hm-settle) both !important;
+  }
+  html[data-s33-theme] :is(
+    .s32-public[data-s32-view="home"] #openAdvisor,
+    .s32-public[data-s32-view="home"] .prive-banner-cta,
+    .prive-portal #loginBtn, .s31-distributor #s30SeeCatalog
+  ) { transition:scale 145ms var(--hm-press),box-shadow 145ms ease; }
+  html[data-s33-theme] :is(
+    .s32-public[data-s32-view="home"] #openAdvisor,
+    .s32-public[data-s32-view="home"] .prive-banner-cta,
+    .prive-portal #loginBtn, .s31-distributor #s30SeeCatalog
+  ):active:not(:disabled) { scale:.96; }
+  html[data-s33-theme] .s31-distributor #discountProgress { transition:width 300ms var(--hm-press); }
+}
