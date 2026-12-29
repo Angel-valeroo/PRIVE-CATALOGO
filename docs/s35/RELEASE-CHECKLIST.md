@@ -8,6 +8,13 @@
 - `docs/s35/fayucas-samples-guard-draft.sql`: borrador de validación SQL de máximo una muestra dependiente por línea etiquetada Fayuca; no altera pedidos regulares.
 - **Límite de evidencia:** los escenarios son una simulación de las reglas y NO ejecutan procedimientos PostgreSQL; no acreditan integridad, seguridad, permisos, compatibilidad con entregas reales ni experiencia Safari.
 
+## Detalle de pedidos confirmados y contrato de exportación
+- Portal `portal/portal.js`: historial confirmado indica "Pedido habitual", "Fayuca · Resurtido" o "Fayuca · Stock extra" por `order_item_id` para distribuidores habilitados.
+- Administración `admin/admin.js`: detalle de pedidos muestra el destino por partida en la nota operativa; si S35 no existe, no afecta el detalle tradicional.
+- **Pruebas estáticas:** ambos archivos JavaScript pasaron validación de sintaxis. No se ejecutaron pruebas reales con sesiones o datos.
+- `docs/s35/REPORTS-CONTRACT.md`: define contrato de PDF/Excel para pedidos mixtos; no se han editado ni publicado las funciones actuales de generación.
+- Requisito: verificar que los informes de proveedor y los cortes conserven cantidades y claves privadas sin exposición previa a la confirmación.
+
 ## Formulario Agregar/Editar perfume integrado a S35
 - `portal/index.html`: selector de destino en el formulario del perfume, disponible únicamente con Fayuca habilitada.
 - `portal/portal.js`: al agregar o editar conserva el flujo legacy para pedidos habituales y usuarios sin Fayuca. Para partidas de Fayuca llama RPC S35 atómica.
@@ -109,6 +116,8 @@
 - [ ] Inventario propio: primera caja mínimo 30 piezas liquidadas a $200 c/u; resurtido posterior $200 sin mínimo y venta sin deuda.
 - [ ] Permisos de alta/baja, sustituciones, stock extra y resurtidos.
 - [ ] Corte lunes/viernes, reportes y claves privadas no sufren regresiones.
+- [ ] Etiquetas de pedido confirmado coinciden entre historial de distribuidor, detalle administrativo y los futuros PDF/Excel.
+- [ ] Implementación posterior de PDF/Excel con separación visual de destino, sin multiplicar cantidad ni afectar reportes históricos.
 - [ ] Panel móvil iPhone Safari, tema oscuro/claro, navegación y accesibilidad.
 - [ ] Comprobar el nuevo panel de lectura con cuenta admin, distribuidor y sesión expirada; validar datos, RLS, totales y estados de error.
 - [ ] Verificar hosting real de `www.perfumeriaprive.com`, deploy de prueba distinto del oficial, y rollback.
