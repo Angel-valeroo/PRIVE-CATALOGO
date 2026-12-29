@@ -62,6 +62,9 @@ BEGIN
      AND reservation_id IS NOT DISTINCT FROM p_reservation_id) THEN
    RAISE EXCEPTION 'Idempotencia: operación diferente con la misma clave';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.s35_receipt_reversals x WHERE x.receipt_id=v_receipt) THEN
+   RAISE EXCEPTION 'Recepción revertida: utiliza una clave de operación nueva para volver a recibir';
+  END IF;
   RETURN v_receipt;
  END IF;
 

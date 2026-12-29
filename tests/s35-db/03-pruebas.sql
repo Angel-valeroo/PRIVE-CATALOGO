@@ -57,10 +57,18 @@ insert into prueba.ids select 'pa',order_id from public.get_or_create_editable_o
 insert into prueba.ids select 'l1',public.portal_add_order_item(prueba.id('pa'),prueba.id('perf1'),2,2,null,null);
 insert into prueba.ids select 'l2',public.s35_add_order_item_with_destination(prueba.id('pa'),prueba.id('perf1'),5,1,null,null,'fayuca_restock');
 insert into prueba.ids select 'l3',public.s35_add_order_item_with_destination(prueba.id('pa'),prueba.id('perf3'),3,0,null,'dama','fayuca_extra');
+select prueba.falla('alta con destino vacío',format('select public.s35_add_order_item_with_destination(%L,%L,1,0,null,null,null)',prueba.id('pa'),prueba.id('perf2')),'Destino de pedido');
+select prueba.falla('edición con destino vacío',format('select public.s35_update_order_item_with_destination(%L,5,1,null,null,null)',prueba.id('l2')),'Destino de pedido');
 select prueba.falla('alta con 2 muestras de Fayuca',format('select public.s35_add_order_item_with_destination(%L,%L,1,2,null,null,''fayuca_extra'')',prueba.id('pa'),prueba.id('perf2')),'una muestra');
 select prueba.igual('alta rechazada no deja renglón',(select count(*)::text from public.order_items where order_id=prueba.id('pa')),'3');
 select prueba.falla('RPC antigua no sube a 2 muestras',format('select public.portal_update_order_item(%L,5,2,null,null)',prueba.id('l2')),'muestra');
 select prueba.falla('renglón con 2 muestras no pasa a Fayuca',format('select public.s35_set_order_destination(%L,''fayuca_extra'')',prueba.id('l1')),'muestra');
+-- De Fayuca a habitual con varias muestras, y de regreso, en un solo guardado.
+select public.s35_update_order_item_with_destination(prueba.id('l2'),5,3,null,null,'regular');
+select prueba.igual('pasa a habitual con 3 muestras',(select sample_quantity||'/'||(select count(*) from public.s35_order_lines where order_item_id=prueba.id('l2')) from public.get_portal_order_items(prueba.id('pa')) where item_id=prueba.id('l2')),'3/0');
+select public.s35_update_order_item_with_destination(prueba.id('l2'),5,1,null,null,'fayuca_restock');
+select prueba.falla('error al pasar a habitual',format('select public.s35_update_order_item_with_destination(%L,-1,1,null,null,''regular'')',prueba.id('l2')),'.');
+select prueba.igual('el error conserva etiqueta y cantidad',(select destination from public.s35_order_lines where order_item_id=prueba.id('l2'))||'/'||(select quantity from public.get_portal_order_items(prueba.id('pa')) where item_id=prueba.id('l2')),'fayuca_restock/5');
 select prueba.soy('b');
 select prueba.falla('B no etiqueta renglón de A',format('select public.s35_set_order_destination(%L,''regular'')',prueba.id('l2')),'otra cuenta');
 select prueba.falla('B no lee destinos de A',format('select * from public.s35_my_order_destinations(%L)',prueba.id('pa')),'no autorizado');
@@ -148,6 +156,39 @@ select prueba.igual('B no ve ventas de A',(select count(*)::text from public.s35
 select prueba.soy('admin');
 insert into prueba.ids select 'k4',gen_random_uuid();
 select public.s35_register_payment(prueba.id('fa'),200,prueba.id('k4')); select public.s35_register_payment(prueba.id('fa'),200,prueba.id('k4'));
+
+-- Resumen "Mi Fayuca" y devolución de piezas no vendidas.
+select prueba.igual('admin consulta cualquier resumen',public.s35_my_fayuca_summary(prueba.id('fa'))->>'name','Fayuca A');
+select prueba.igual('admin sin Fayuca propia',public.s35_my_fayuca_summary()::text,null);
+select prueba.soy('a');
+insert into prueba.ids values('r3',public.s35_reserve_central(prueba.id('fa'),prueba.id('perf2'),4,gen_random_uuid()));
+select prueba.igual('resumen: cuentas',(select concat_ws('/',j->>'sold',j->>'charged',j->>'paid',j->>'debt') from public.s35_my_fayuca_summary() j),'2/500.00/200.00/300.00');
+select prueba.igual('resumen: existencias, apartado y central',(select concat_ws('/',j->'stock'->0->>'available',jsonb_array_length(j->'stock'),j->'reservations'->0->>'pending',(select x->>'available' from jsonb_array_elements(j->'central') x where x->>'name'='perf2')) from public.s35_my_fayuca_summary() j),'5/1/4/46');
+select prueba.igual('resumen: venta y abono recientes',(select count(*) filter(where x->>'kind'='fayuca_sale' and (x->>'amount')::numeric=500)||'/'||count(*) filter(where x->>'kind'='payment' and (x->>'amount')::numeric=200) from jsonb_array_elements(public.s35_my_fayuca_summary()->'recent') x),'1/1');
+select prueba.igual('resumen sin claves privadas',(public.s35_my_fayuca_summary()::text ~ 'CP1|CP2|UP3')::text,'false');
+select public.s35_release_central_reservation(prueba.id('r3'));
+select prueba.falla('distribuidor no registra devoluciones',format('select public.s35_admin_return_stock(%L,%L,1,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'administrador');
+select prueba.soy('b');
+select prueba.falla('B no consulta el resumen de A',format('select public.s35_my_fayuca_summary(%L)',prueba.id('fa')),'no autorizada');
+select prueba.soy('admin');
+insert into prueba.ids values('k5',gen_random_uuid());
+insert into prueba.ids values('d1',public.s35_admin_return_stock(prueba.id('fa'),prueba.id('perf1'),1,prueba.id('k5'),'Prueba'));
+select prueba.igual('devolución repetida es la misma',public.s35_admin_return_stock(prueba.id('fa'),prueba.id('perf1'),1,prueba.id('k5'))::text,prueba.id('d1')::text);
+select prueba.igual('devolución vuelve al central y no toca deuda',prueba.central('perf1')||' '||(public.s35_my_fayuca_summary(prueba.id('fa'))->'stock'->0->>'available')||' '||(public.s35_my_fayuca_summary(prueba.id('fa'))->>'debt'),'94/0 4 300.00');
+select prueba.falla('clave de devolución reutilizada',format('select public.s35_admin_return_stock(%L,%L,2,%L)',prueba.id('fa'),prueba.id('perf1'),prueba.id('k5')),'ya fue utilizada');
+select prueba.falla('no devuelve más de lo que hay',format('select public.s35_admin_return_stock(%L,%L,5,gen_random_uuid())',prueba.id('fa'),prueba.id('perf1')),'suficientes');
+select public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca A','consignment',false,40);
+select prueba.igual('suspendida: puede devolver',(public.s35_admin_return_stock(prueba.id('fa'),prueba.id('perf1'),1,gen_random_uuid()) is not null)::text,'true');
+select prueba.soy('a');
+select prueba.igual('suspendida: el dueño sigue viendo su resumen',(select concat_ws('/',j->>'enabled',j->>'debt') from public.s35_my_fayuca_summary() j),'false/300.00');
+select prueba.igual('el dueño consulta sus devoluciones',(select count(*)::text from public.s35_returns),'2');
+select prueba.soy('b');
+select prueba.igual('B no ve devoluciones de A',(select count(*)::text from public.s35_returns),'0');
+select prueba.soy('admin');
+select public.s35_admin_save_fayuca(prueba.id('a'),'Fayuca A','consignment',true,40);
+-- Dos piezas de regreso en la Fayuca para la prueba de ventas simultáneas del final.
+select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fa'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf1'),'quantity',2)),gen_random_uuid()));
+
 select prueba.igual('abono parcial sin duplicar',(select sum(amount_mxn)::text from public.s35_payments),'200.00');
 select prueba.falla('abono no excede saldo',format('select public.s35_register_payment(%L,301,gen_random_uuid())',prueba.id('fa')),'excede');
 select prueba.falla('no regresa a pendientes lo ya vendido','select prueba.entrega(''l2'','''',7,false)','suficientes');
@@ -174,6 +215,7 @@ select prueba.falla('propio: regresar exige conciliar el pago','select prueba.ca
 -- Inventario propio por transferencia.
 insert into prueba.ids values('fs',public.s35_admin_save_fayuca(prueba.id('sin'),'Fayuca S','owned',true));
 select prueba.falla('propio: primera caja de 29',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid(),''PAGO'')',prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',29))),'30');
+select prueba.falla('propio: devolver exige conciliación',format('select public.s35_admin_return_stock(%L,%L,1,gen_random_uuid())',prueba.id('fo'),prueba.id('perf3')),'conciliación');
 select prueba.falla('propio: exige pago',format('select public.s35_admin_transfer_stock(%L,%L,gen_random_uuid())',prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30))),'pago');
 select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',30)),gen_random_uuid(),'PAGO-1'));
 select count(*) from unnest(public.s35_admin_transfer_stock(prueba.id('fs'),jsonb_build_array(jsonb_build_object('perfume_id',prueba.id('perf2'),'quantity',2)),gen_random_uuid(),'PAGO-2'));

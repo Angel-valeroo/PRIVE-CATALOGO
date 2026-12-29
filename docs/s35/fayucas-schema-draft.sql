@@ -121,6 +121,7 @@ CREATE TABLE public.s35_payments (
 -- Cada entrega S35 es un asiento definitivo. Su clave permanece aunque
 -- el módulo de entregas archive y borre sus registros logísticos.
 CREATE INDEX s35_receipts_source_idx ON public.s35_receipts(delivery_source_key, fayuca_id);
+CREATE INDEX s35_receipts_order_item_idx ON public.s35_receipts(order_item_id);
 CREATE TABLE public.s35_transfer_batches (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  fayuca_id uuid NOT NULL REFERENCES public.s35_fayucas(id) ON DELETE RESTRICT,
