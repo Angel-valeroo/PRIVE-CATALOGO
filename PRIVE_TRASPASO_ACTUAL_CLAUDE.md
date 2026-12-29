@@ -419,3 +419,15 @@ Guardar este archivo en la rama de trabajo (raíz del repositorio) y entregarlo 
 6. **Siguiente paso exacto:** decidir si se autoriza publicar el código del Site privado en su repositorio configurado aunque esté en `main`, dejando claro que sería solo el contenido del Site de pruebas y no un deploy de producción; si no se autoriza, cambiar la configuración del Site a `codex/site-s33-sync-2026-12-29` y después desplegar. Cuando el Site esté actualizado, abrir desde iPhone: `/fayucas/?vista=admin`, `/fayucas/?vista=distribuidor&cuenta=s33-demo-user` y `/inventario/?vista=distribuidor&cuenta=s33-demo-user`.
 
 **Estado actual:** S35 como fuente de verdad · Site privado pendiente de publicar esta corrección · producción no publicada · Supabase no migrado · Netlify no usado.
+
+
+## Site privado S35 nuevo publicado — 2026-12-29 10:55
+
+1. **Qué se hizo:** como el Site anterior estaba fijado a `main`, se creó un Site privado independiente para S35 y se cargó la demo local actualizada. El nuevo Site conserva Mi Fayuca, inventario/apartados, entregas, abonos, historial, tema claro/oscuro y anulación/corrección de ventas con datos locales.
+2. **Qué falta:** probar el nuevo enlace desde Safari en iPhone con la cuenta autorizada y reportar ajustes. Los PDF/Excel de producción todavía deben separar Fayuca antes del lanzamiento.
+3. **Qué se decidió:** este Site es el entorno oficial de pruebas S35. El Site antiguo queda sin tocar. No se usa Netlify, no se publica producción, no se modifica `main) del catálogo y no se migra Supabase.
+4. **Qué pruebas se realizaron:** el flujo oficial de Sites preparó y publicó el repositorio con `status: succeeded`. Pasaron los `node --check` de los scripts demo S35 y `git diff --check). El navegador remoto llegó al acceso de ChatGPT, pero no pudo entrar sin la sesión autorizada; Safari debe hacer la prueba final.
+5. **Qué errores o bloqueadores existen:** queda pendiente la validación manual en iPhone. La seguridad/RLS y transacciones reales de Supabase siguen pendientes.
+6. **Siguiente paso exacto:** abrir `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` y probar `/fayucas/?vista=admin`, `/fayucas/?vista=distribuidor&cuenta=s33-demo-user` e `/inventario/?vista=distribuidor&cuenta=s33-demo-user`.
+
+**Site S35:** `https://prive-s35-pruebas-privadas.selectmeringue8.chatgpt.site` · **Proyecto:** `appgprj_6b33e4c456f88191a8ee25dba6184031` · **Commit del Site:** `2ebb4c67f2fc535a5df3aefc69ccb74a46f350b5` · **Deploy:** exitoso · **Producción:** no publicada.
