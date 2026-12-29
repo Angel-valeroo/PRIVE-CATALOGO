@@ -58,7 +58,8 @@ BEGIN
   IF NOT EXISTS(SELECT 1 FROM public.s35_receipts
    WHERE id=v_receipt AND fayuca_id=p_fayuca_id AND order_item_id=v_order_item
      AND delivery_source_key=v_delivery_key AND quantity=p_quantity
-     AND delivery_item_id=p_delivery_item_id) THEN
+     AND delivery_item_id=p_delivery_item_id
+     AND reservation_id IS NOT DISTINCT FROM p_reservation_id) THEN
    RAISE EXCEPTION 'Idempotencia: operación diferente con la misma clave';
   END IF;
   RETURN v_receipt;
@@ -109,8 +110,8 @@ BEGIN
  DO UPDATE SET on_hand=public.s35_inventory.on_hand+EXCLUDED.on_hand,updated_at=now();
 
  INSERT INTO public.s35_receipts(fayuca_id,order_item_id,delivery_item_id,
-  delivery_source_key,perfume_id,quantity,actor_id,idempotency_key)
- VALUES(p_fayuca_id,v_order_item,p_delivery_item_id,v_delivery_key,
+  reservation_id,delivery_source_key,perfume_id,quantity,actor_id,idempotency_key)
+ VALUES(p_fayuca_id,v_order_item,p_delivery_item_id,p_reservation_id,v_delivery_key,
   v_perfume,p_quantity,v_actor,p_request_id)
  RETURNING id INTO v_receipt;
  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref,description)
