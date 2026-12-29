@@ -2,6 +2,14 @@
 
 **Estado:** desarrollo aislado, NO publicar ni ejecutar en producción. Rama: `s35-fayucas-integracion-segura`.
 
+## Panel real de lectura (rama aislada)
+- `admin/fayucas-s35.html` conserva estilo S35 V6, tema claro/oscuro, filtros y KPIs.
+- Consulta datos del proyecto Supabase con sesión de admin activa; rechaza una sesión no admin.
+- **No hay datos de demostración**, operaciones de escritura ni enlace en navegación principal.
+- Si las tablas S35 no existen, muestra error de indisponibilidad; no inventa existencias.
+- KPIs resumidos en navegador a partir de tablas RLS: el conteo semanal usa últimos siete días, no inicio de semana comercial; revisar definición antes del lanzamiento.
+- Requiere probar RLS, paginación y rendimiento para conjuntos grandes, así como cuentas con perfiles de distribuidores; aún no se ha verificado en navegador real.
+
 ## Archivos incorporados
 - `docs/s35/fayucas-schema-draft.sql`: tablas nuevas, relaciones, restricciones, lectura bajo RLS y sin escrituras directas desde clientes.
 - `docs/s35/fayucas-rpc-draft.sql`: ventas y abonos con `auth.uid()`, comprobación de rol, bloqueo transaccional e idempotencia.
@@ -65,6 +73,7 @@
 - [ ] Permisos de alta/baja, sustituciones, stock extra y resurtidos.
 - [ ] Corte lunes/viernes, reportes y claves privadas no sufren regresiones.
 - [ ] Panel móvil iPhone Safari, tema oscuro/claro, navegación y accesibilidad.
+- [ ] Comprobar el nuevo panel de lectura con cuenta admin, distribuidor y sesión expirada; validar datos, RLS, totales y estados de error.
 - [ ] Verificar hosting real de `www.perfumeriaprive.com`, deploy de prueba distinto del oficial, y rollback.
 
 **No confundir:** agregar borradores de SQL a una rama NO equivale a probar el sistema ni a lanzarlo.
