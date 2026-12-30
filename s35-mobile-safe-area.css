@@ -1,11 +1,33 @@
-/* S35.5 — barras seguras para iPhone y gestos de interacción.
-   El zoom con dos dedos permanece disponible; se bloquea únicamente el doble toque. */
+/* S35.6 — iPhone safe areas and sharp, inset app chrome. */
 html,button,a,[role="button"]{touch-action:manipulation}
-html{-webkit-text-size-adjust:100%}
-.s32-public .s32-header{position:sticky!important;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top))!important;background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html[data-s33-theme="dark"] .s32-public .s32-header{background:rgba(12,23,37,.9)!important}
-.s32-subpage .new-hero-nav,.s32-subpage .top-back,.s32-directory .dist-top{position:sticky;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html[data-s33-theme="dark"] .s32-subpage .new-hero-nav,html[data-s33-theme="dark"] .s32-subpage .top-back,html[data-s33-theme="dark"] .s32-directory .dist-top{background:rgba(12,23,37,.9)}
-.prive-portal .portal-topbar,.prive-admin .topbar,body:has(>.header-inner)>header{position:sticky;top:0;z-index:1000;padding-top:max(8px,env(safe-area-inset-top));background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html[data-s33-theme="dark"] .prive-portal .portal-topbar,html[data-s33-theme="dark"] .prive-admin .topbar,html[data-theme="dark"] body:has(>.header-inner)>header{background:rgba(12,23,37,.9)}
-.prive-portal .portal-topbar,.prive-admin .topbar{margin-top:calc(-1 * max(8px,env(safe-area-inset-top)))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.s32-public .s32-header,.s32-subpage .new-hero-nav,.s32-subpage .top-back,.s32-directory .dist-top,.prive-portal .portal-topbar,.prive-admin .topbar,body:has(>.header-inner)>header{position:sticky!important;top:0;z-index:1000;isolation:isolate;padding-top:max(8px,env(safe-area-inset-top))!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.s32-public .s32-header::before,.s32-subpage .new-hero-nav::before,.s32-subpage .top-back::before,.s32-directory .dist-top::before,.prive-portal .portal-topbar::before,.prive-admin .topbar::before,body:has(>.header-inner)>header::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:env(safe-area-inset-top) 0 0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);background:color-mix(in srgb,var(--s32-bg,#f7fafc) 92%,transparent);-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+html[data-s33-theme="dark"] .s32-public .s32-header::before,html[data-s33-theme="dark"] .s32-subpage .new-hero-nav::before,html[data-s33-theme="dark"] .s32-subpage .top-back::before,html[data-s33-theme="dark"] .s32-directory .dist-top::before,html[data-s33-theme="dark"] .prive-portal .portal-topbar::before,html[data-s33-theme="dark"] .prive-admin .topbar::before,html[data-theme="dark"] body:has(>.header-inner)>header::before{border-bottom-color:rgba(145,191,218,.16);background:rgba(10,22,35,.92)}
+.prive-admin .s29-topbar,.prive-portal #adminOrderHeader{position:relative!important}
+.prive-admin .s29-topbar .s29-brand,.prive-portal #adminOrderHeader .s29-brand{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;margin:0!important;z-index:2;pointer-events:none}
+.prive-admin .s29-topbar .s29-brand small{display:block}
+.prive-admin .s29-topbar>*:not(.s29-brand),.prive-portal #adminOrderHeader>*:not(.s29-brand){position:relative;z-index:3}
+html[data-s33-theme="dark"] :is(.s32-public,.prive-portal,.prive-admin) :is(input[type="search"],input[type="text"],select){background-color:color-mix(in srgb,var(--s33-stage,#142538) 78%,transparent)!important;background-image:none!important}
+html[data-theme="dark"] body:has(>.header-inner) :is(input[type="search"],input[type="text"],select){background-color:#102033!important;background-image:none!important}
+.s32-public .s32-header>*,.s32-subpage .new-hero-nav>*,.s32-directory .dist-top>*,.prive-portal .portal-topbar>*,.prive-admin .topbar>*,body:has(>.header-inner)>header>*{filter:none!important}
+
+/* Night mode: top chrome and search use the same surface as their container;
+   no extra black strip is painted behind them. Cards lower on the page keep
+   their intended contrast. */
+html[data-s33-theme="dark"] .s32-public .s32-header button,
+html[data-s33-theme="dark"] .s32-public .s32-header .s32-brand,
+html[data-s33-theme="dark"] .prive-admin .s29-topbar .s29-icon-button,
+html[data-s33-theme="dark"] .prive-portal #adminOrderHeader .s29-icon-button,
+html[data-theme="dark"] body:has(>.header-inner)>header :is(.back,#theme,.brand){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html[data-s33-theme="dark"] .s32-public .search-box,
+html[data-s33-theme="dark"] .s32-public .toolbar,
+html[data-s33-theme="dark"] .prive-portal :is(.search-box,.catalog-search-dock),
+html[data-s33-theme="dark"] .prive-admin :is(.toolbar,.search-box){background:var(--s32-stage,#1b262d)!important;background-image:none!important;box-shadow:none!important}
+html[data-s33-theme="dark"] .s32-public .s32-header::before,
+html[data-s33-theme="dark"] .prive-admin .topbar::before,
+html[data-s33-theme="dark"] .prive-portal .portal-topbar::before{background:color-mix(in srgb,var(--s32-stage,#1b262d) 94%,transparent)}
+
+/* Prevent Safari's synthetic double-tap zoom while preserving pinch zoom and
+   normal text selection. */
+html{touch-action:manipulation}

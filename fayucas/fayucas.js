@@ -27,7 +27,7 @@ const detail=S.dialog('detailDialog','','<div id="detailContent"></div>','');
 function openDetail(id){shopId=id;renderDetail();S.show(detail)}
 function renderDetail(){const f=shop(shopId);if(!f)return detail.close();$('detailDialogTitle').textContent=f.name;const wrap=$('detailContent'),status=el('div','detail-status'),grid=el('div','action-grid');status.append(badge(f),mode(f));
  const go=fn=>()=>{detail.close();fn()};
- if(f.enabled)grid.append(tile('📦','Enviar stock','Del almacén PRIVÉ a esta Fayuca',go(()=>S.stock.openSend({fayuca:f.id})),'restock'),tile('🛍️','Vender','Marcar perfumes vendidos',go(()=>openSale(f.id)),'sell'));
+ if(f.enabled)grid.append(tile('📦','Enviar stock','Del almacén PRIVÉ a esta Fayuca',go(()=>S.stock.openSend({fayuca:f.id})),'restock'),tile('➕','Stock directo','Agregar sin descontar el almacén PRIVÉ',go(()=>S.stock.openDirect({fayuca:f.id})),'swap'),tile('🛍️','Vender','Marcar perfumes vendidos',go(()=>openSale(f.id)),'sell'));
  if(f.debt>0)grid.append(tile('💵','Abonar','Registrar dinero recibido',go(()=>openPayment(f.id)),'pay'));
  if(!f.owned)grid.append(tile('↩️','Devolver','Piezas sin vender que regresan',go(()=>openReturn(f.id)),'swap'));
  wrap.replaceChildren(el('p','muted',f.owner),status,...(f.enabled?[]:[el('p','suspended','Suspendida: no puede vender ni recibir stock. Sí puedes cobrar su adeudo y recoger piezas.')]),strip(f),grid,historyGroup(f),S.group('⚙️  Configuración',[btn('✏️ Editar Fayuca',go(()=>openShop(f.id)))]),inventory(f))}

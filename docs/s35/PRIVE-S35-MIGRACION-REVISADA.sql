@@ -1507,4 +1507,44 @@ REVOKE ALL ON FUNCTION public.s35_admin_return_stock(uuid,uuid,integer,uuid,text
 REVOKE ALL ON FUNCTION public.s35_my_fayuca_summary(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.s35_admin_return_stock(uuid,uuid,integer,uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.s35_my_fayuca_summary(uuid) TO authenticated;
+
+-- ===== S35.6 · stock directo a Fayuca =====
+-- No descuenta s35_inventory central, no crea entrega ni pedido. Se registra
+-- como entrada externa para que la venta, devolución e historial sigan usando
+-- el mismo inventario de la Fayuca sin mezclarlo con el almacén PRIVÉ.
+CREATE OR REPLACE FUNCTION public.s35_admin_add_direct_fayuca_stock(
+ p_fayuca_id uuid, p_lines jsonb, p_request_id uuid, p_note text DEFAULT NULL
+) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE
+ v_user uuid:=auth.uid(); v_f public.s35_fayucas%ROWTYPE; v_line jsonb;
+ v_perfume uuid; v_qty integer; v_total integer:=0; v_note text:=nullif(btrim(p_note),'');
+BEGIN
+ PERFORM public.assert_active_admin();
+ IF p_request_id IS NULL OR jsonb_typeof(p_lines)<>'array' OR jsonb_array_length(p_lines)=0
+   OR jsonb_array_length(p_lines)>150 OR length(v_note)>500 THEN
+  RAISE EXCEPTION 'Captura de stock directo inválida';
+ END IF;
+ SELECT * INTO v_f FROM public.s35_fayucas WHERE id=p_fayuca_id FOR UPDATE;
+ IF NOT FOUND OR NOT v_f.enabled THEN RAISE EXCEPTION 'La Fayuca no está habilitada'; END IF;
+ IF EXISTS(SELECT 1 FROM public.s35_movements WHERE kind='fayuca_receipt' AND external_ref=p_request_id::text) THEN
+  RETURN (SELECT coalesce(sum(quantity),0) FROM public.s35_movements WHERE kind='fayuca_receipt' AND external_ref=p_request_id::text);
+ END IF;
+ FOR v_line IN SELECT value FROM jsonb_array_elements(p_lines)
+ LOOP
+  v_perfume:=(v_line->>'perfume_id')::uuid; v_qty:=(v_line->>'quantity')::integer;
+  IF v_qty IS NULL OR v_qty<1 OR v_qty>9999 OR NOT EXISTS(SELECT 1 FROM public.perfumes WHERE id=v_perfume) THEN
+   RAISE EXCEPTION 'Perfume o cantidad inválidos';
+  END IF;
+  INSERT INTO public.s35_inventory(fayuca_id,perfume_id,on_hand,reserved)
+   VALUES(p_fayuca_id,v_perfume,v_qty,0)
+   ON CONFLICT (fayuca_id,perfume_id) DO UPDATE
+   SET on_hand=public.s35_inventory.on_hand+EXCLUDED.on_hand,updated_at=now();
+  INSERT INTO public.s35_movements(fayuca_id,perfume_id,kind,quantity,actor_id,external_ref,description)
+   VALUES(p_fayuca_id,v_perfume,'fayuca_receipt',v_qty,v_user,p_request_id::text,coalesce(v_note,'Stock directo externo'));
+  v_total:=v_total+v_qty;
+ END LOOP;
+ RETURN v_total;
+END $$;
+REVOKE ALL ON FUNCTION public.s35_admin_add_direct_fayuca_stock(uuid,jsonb,uuid,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.s35_admin_add_direct_fayuca_stock(uuid,jsonb,uuid,text) TO authenticated;
 COMMIT;
