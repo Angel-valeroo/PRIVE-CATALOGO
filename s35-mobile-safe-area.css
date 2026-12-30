@@ -96,3 +96,24 @@ html[data-s33-theme="dark"] .s32-public .s32-themed-banner{
 /* Regla estructural: una vista oculta nunca puede ser reactivada por estilos de layout. */
 .prive-portal #adminOrderHeader[hidden],
 .prive-portal #adminOrderDock[hidden]{display:none!important;visibility:hidden!important}
+
+/* S35.15 — El Asesor no debe reservar un hueco flexible antes de sus acciones.
+   El diálogo ya es desplazable; los pasos y la barra inferior deben medir su
+   contenido real para que no aparezca una franja vacía antes del dock. */
+.s32-public #advisorDialog .advisor-shell,
+.s32-public #advisorDialog.is-results .advisor-shell{min-height:0!important}
+.s32-public #advisorDialog .advisor-steps:not([hidden]){flex:0 0 auto!important}
+.s32-public #advisorDialog .advisor-step.is-active{flex:0 0 auto!important}
+.s32-public #advisorDialog .advisor-actions{margin:18px 0 0!important}
+
+/* El fondo del diálogo debe cubrir también el área inferior del viewport en
+   modo noche; así el dock no deja una franja clara al terminar el contenido. */
+html[data-s33-theme="dark"] body.s32-public.advisor-open,
+html[data-s33-theme="dark"] body.s32-public:has(#advisorDialog[open]),
+html[data-s33-theme="dark"] #advisorDialog[open],
+html[data-s33-theme="dark"] #advisorDialog[open]::backdrop{background:#0b1420!important;background-color:#0b1420!important}
+html[data-s33-theme="dark"] #advisorDialog[open]{min-height:100dvh!important}
+
+/* Acceso visible al stock para el distribuidor autenticado. */
+html[data-s33-theme="dark"] .prive-portal .s35-stock-entry-link{background:linear-gradient(135deg,#17364a,#14293a)!important;border-color:#3c7898!important;color:#edf7fc!important}
+html[data-s33-theme="dark"] .prive-portal .s35-stock-entry-link small{color:#b6d4e3!important}
