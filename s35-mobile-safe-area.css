@@ -65,3 +65,7 @@ html[data-s33-theme="dark"] body.s32-directory .search-box{background:color-mix(
 
 /* El avatar de cuenta vive en el dock/menú; nunca debe superponerse al logotipo. */
 .prive-portal #adminOrderHeader #s31HeaderAccount{display:none!important;visibility:hidden!important}
+
+/* Regla estructural: una vista oculta nunca puede ser reactivada por estilos de layout. */
+.prive-portal #adminOrderHeader[hidden],
+.prive-portal #adminOrderDock[hidden]{display:none!important;visibility:hidden!important}
