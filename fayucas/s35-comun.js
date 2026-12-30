@@ -28,7 +28,8 @@ const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',mi
 const pieces=n=>n+(n===1?' pieza':' piezas');
 const date=v=>new Date(v).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'});
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const matches=(p,q)=>norm(q).split(/\s+/).filter(Boolean).every(t=>norm([p.name,p.designer,p.category].join(' ')).includes(t));
+// La clave solo se carga para administración; no se expone al distribuidor.
+const matches=(p,q)=>norm(q).split(/\s+/).filter(Boolean).every(t=>norm([p.name,p.designer,p.category,p.code].join(' ')).includes(t));
 const sum=(rows,fn)=>rows.reduce((total,row)=>total+Number(fn(row)),0);
 let toastTimer;
 function notify(text){$('toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',5000)}
@@ -89,7 +90,7 @@ async function load(){
  if(!profile||profile.status!=='active'||!['admin','distributor'].includes(profile.role))throw Object.assign(Error('Tu cuenta no tiene acceso a esta sección.'),{auth:true});
  const admin=profile.role==='admin';
  const [perfumes,shops,inventory,sales,payments,cancelled,batches,transfers,receipts,undone,returns,reservations,profiles,entries,summary]=await Promise.all([
-  all('perfumes','id,name,designer,category,image_url','name.asc,id.asc'),
+  all('perfumes',admin?'id,name,designer,category,image_url,code':'id,name,designer,category,image_url','name.asc,id.asc'),
   all('s35_fayucas','id,distributor_id,display_name,ownership_mode,enabled,capacity','display_name.asc,id.asc'),
   all('s35_inventory','fayuca_id,perfume_id,on_hand,reserved','id.asc'),
   all('s35_sales','id,fayuca_id,perfume_id,quantity,unit_cost_mxn,actor_id,created_at','created_at.desc,id.asc'),
