@@ -545,6 +545,7 @@
   // La acción Apartar se mantiene protegida por la Fayuca habilitada y por Supabase.
   function s35ShowStockMenu(visible) {
     document.querySelectorAll('[data-s35-stock-available]').forEach(link => { link.hidden = !visible; });
+    document.querySelectorAll('[data-s35-stock-entry]').forEach(link => { link.hidden = !visible; });
   }
 
   function s35DestinationControl(item, editable) {
@@ -948,6 +949,7 @@
   function s31RenderBrowse() {
     const catalogPage=state.s31Page==='catalog'||Boolean(state.search.trim()||state.category!=='all');
     $('#adminHomeDiscovery').hidden=catalogPage;$('#s30Categories').hidden=catalogPage;$('#s30CatalogResults').hidden=!catalogPage;
+    document.querySelectorAll('[data-s35-stock-entry]').forEach(entry=>{entry.hidden=state.profile?.role!=='distributor'||!catalogPage});
     const title=$('#adminCatalogTitle');title.textContent=state.search.trim()?'Resultados':state.category;title.hidden=!state.search.trim()&&state.category==='all';
     if(!els.appView.hidden){state.s31Page=catalogPage?'catalog':'home';s31SetTab(state.s31Page);}
   }
