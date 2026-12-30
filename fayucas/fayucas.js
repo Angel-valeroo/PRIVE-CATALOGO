@@ -23,10 +23,12 @@ function renderAdmin(){const list=data.fayucas,shown=list.filter(f=>S.norm(f.nam
  for(const f of shown){const card=el('article','account-card'),b=btn('',()=>openDetail(f.id),'account-open'),i=el('div','info');i.append(el('span','name',f.name),el('span','muted',(f.owner?f.owner+' · ':'')+pieces(f.count)+(f.capacity?' de '+f.capacity:'')+' en stock'),el('span','account-debt',f.owned?'Inventario propio':'Por pagar: '+money(f.debt)));b.append(el('span','account-avatar',f.name.trim()[0].toUpperCase()),i,badge(f),el('span','chevron','›'));card.append(b);rows.append(card)}}
 
 // ---- Detalle de una Fayuca (administración)
-const detail=S.dialog('detailDialog','','<div id="detailContent"></div>','');
-function openDetail(id){shopId=id;renderDetail();S.show(detail)}
-function renderDetail(){const f=shop(shopId);if(!f)return detail.close();$('detailDialogTitle').textContent=f.name;const wrap=$('detailContent'),status=el('div','detail-status'),grid=el('div','action-grid');status.append(badge(f),mode(f));
- const go=fn=>()=>{detail.close();fn()};
+const detailView=$('detailView');
+function detailOpen(){return !detailView.hidden}
+function closeDetail(){detailView.hidden=true;$('admin').hidden=!admin;$('seller').hidden=admin;document.title='PRIVÉ · Fayucas'}
+function openDetail(id,push=true){shopId=id;renderDetail();detailView.hidden=false;$('admin').hidden=true;$('seller').hidden=true;document.title='PRIVÉ · '+(shop(id)?.name||'Fayuca');if(push)window.history.pushState({fayuca:id},'',`/fayucas/?fayuca=${encodeURIComponent(id)}`);window.scrollTo({top:0,behavior:'auto'})}
+function renderDetail(){const f=shop(shopId);if(!f)return closeDetail();$('detailViewTitle').textContent=f.name;const wrap=$('detailContent'),status=el('div','detail-status'),grid=el('div','action-grid');status.append(badge(f),mode(f));
+ const go=fn=>()=>{closeDetail();fn()};
  if(f.enabled)grid.append(tile('📦','Enviar stock','Del almacén PRIVÉ a esta Fayuca',go(()=>S.stock.openSend({fayuca:f.id})),'restock'),tile('➕','Stock directo','Agregar sin descontar el almacén PRIVÉ',go(()=>S.stock.openDirect({fayuca:f.id})),'swap'),tile('🛍️','Vender','Marcar perfumes vendidos',go(()=>openSale(f.id)),'sell'));
  if(f.debt>0)grid.append(tile('💵','Abonar','Registrar dinero recibido',go(()=>openPayment(f.id)),'pay'));
  if(!f.owned)grid.append(tile('↩️','Devolver','Piezas sin vender que regresan',go(()=>openReturn(f.id)),'swap'));
@@ -86,14 +88,14 @@ returnBox.querySelector('form').onsubmit=e=>{e.preventDefault();const f=shop(sho
 // ---- Historiales
 const history=S.dialog('historyDialog','Ventas y abonos','<div id="historyContent"></div>','task-dialog');
 const ledger=(title,when,amount,kind,items=[],note)=>{const r=el('article','ledger-row'),head=el('div','panel-head'),left=el('div','info');left.append(el('b','',title),el('span','muted',S.date(when)));head.append(left,el('span','amount '+kind,amount));r.append(head);if(items.length){const box=el('div','ledger-items');box.append(...items.map(t=>el('span','',t)));r.append(box)}if(note)r.append(el('p','muted',note));return r};
-function openHistory(id){shopId=id;tab='sales';if(detail.open)detail.close();renderHistory();S.show(history)}
+function openHistory(id){shopId=id;tab='sales';if(detailOpen())closeDetail();renderHistory();S.show(history)}
 function renderHistory(){const f=shop(shopId),wrap=$('historyContent'),tabs=el('div','ledger-tabs'),rows=el('div','rows');for(const [key,label] of [['sales','Ventas'],['payments','Abonos']]){const b=btn(label,()=>{tab=key;renderHistory()});b.setAttribute('aria-pressed',String(tab===key));tabs.append(b)}
  if(tab==='sales')for(const s of f.sales){const cost=s.quantity*Number(s.unit_cost_mxn),r=ledger(s.quantity===1?'1 pieza vendida':s.quantity+' piezas vendidas',s.created_at,money(s.quantity*PRICE.retail),s.void?'voided':'out',[s.quantity+' × '+S.perfume(s.perfume_id).name,cost?'Deuda generada: '+money(cost):'Sin deuda · Inventario propio']);
   if(s.void)r.append(el('span','pill bad','Anulada: '+s.void.reason));else if(admin)r.append(btn('Anular venta',()=>openVoid(s)));rows.append(r)}
  else for(const p of f.payments)rows.append(ledger('Abono a PRIVÉ',p.created_at,money(p.amount_mxn),'in',[],p.reference));
  if(!rows.children.length)rows.append(empty(tab==='sales'?'Todavía no hay ventas registradas.':'Todavía no hay abonos registrados.'));wrap.replaceChildren(el('p','muted',f.name),finance(f),tabs,rows)}
 const deliveries=S.dialog('deliveriesDialog','Entregas y devoluciones','<div id="deliveriesContent"></div>','task-dialog');
-function openDeliveries(id){shopId=id;if(detail.open)detail.close();const f=shop(id),line=t=>t.quantity+' × '+S.perfume(t.perfume_id).name;
+function openDeliveries(id){shopId=id;if(detailOpen())closeDetail();const f=shop(id),line=t=>t.quantity+' × '+S.perfume(t.perfume_id).name;
  const list=[...f.batches.map(b=>({at:b.created_at,row:ledger('📦 Stock recibido de PRIVÉ',b.created_at,'+'+S.sum(b.lines,l=>l.quantity),'in',b.lines.map(line),b.paid_reference&&'Pago: '+b.paid_reference)})),...f.receipts.map(r=>{const row=ledger('🚚 Entrega de pedido',r.created_at,'+'+r.quantity,r.void?'voided':'in',[line(r)],r.payment_reference&&'Pago: '+r.payment_reference);if(r.void)row.append(el('span','pill bad','Revertida: '+r.void.reason));return {at:r.created_at,row}}),...f.returns.map(r=>({at:r.created_at,row:ledger('↩️ Devolución a PRIVÉ',r.created_at,'−'+r.quantity,'out',[line(r)],r.note)}))].sort((a,b)=>new Date(b.at)-new Date(a.at));
  const rows=el('div','rows');rows.append(...(list.length?list.map(x=>x.row):[empty('Todavía no hay entregas registradas.')]));$('deliveriesContent').replaceChildren(el('p','muted gap-top',f.name),rows);S.show(deliveries)}
 const voidBox=S.dialog('voidDialog','Anular venta','<p id="voidDescription"></p><div data-body><label for="voidReason">Motivo obligatorio</label><input id="voidReason" maxlength="240" autocomplete="off" placeholder="Explica la corrección"></div><p class="error" role="alert"></p><button class="primary full" type="submit" id="saveVoid">Confirmar anulación</button>','');
@@ -101,7 +103,8 @@ let voiding=null;
 function openVoid(s){voiding=s;const cost=s.quantity*Number(s.unit_cost_mxn);voidBox.querySelector('form').reset();voidBox.querySelector('[role=alert]').textContent='';$('voidDescription').textContent=`${s.quantity} × ${S.perfume(s.perfume_id).name}. Las piezas vuelven a la Fayuca${cost?` y se descuentan ${money(cost)} del adeudo`:''}. No se borra el registro.`;S.show(voidBox)}
 voidBox.querySelector('form').onsubmit=e=>{e.preventDefault();const reason=$('voidReason').value.trim(),id=voiding.id;S.submit(e.target,async()=>{if(reason.length<3)throw Error('Escribe el motivo de la anulación.');await S.rpc('s35_admin_cancel_sale',{p_sale_id:id,p_reason:reason});return 'Venta anulada: las piezas volvieron a la Fayuca.'})};
 
-$('newFayuca').onclick=()=>openShop();$('sendAny').onclick=()=>S.stock.openSend();$('accountSearch').oninput=renderAdmin;
-S.start(()=>{admin=data.role==='admin';$('admin').hidden=!admin;$('seller').hidden=admin;$('role').textContent=admin?'Administración':'Distribuidor';$('back').href=admin?'/inventario/':'/portal/';$('description').textContent=admin?'Envía stock, registra ventas y cobra a tus distribuidores.':'';
- if(admin)renderAdmin();else renderSeller();S.stock.refresh();if(detail.open)renderDetail();if(history.open)renderHistory();if(saleBox.open)renderSale()}).then(()=>{if(admin)return S.stock.resume()}).catch(e=>S.notify(e.message));
+$('newFayuca').onclick=()=>openShop();$('sendAny').onclick=()=>S.stock.openSend();$('accountSearch').oninput=renderAdmin;$('detailBack').onclick=()=>window.history.back();
+window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('fayuca');if(id&&admin){openDetail(id,false)}else if(detailOpen())closeDetail()});
+S.start(()=>{admin=data.role==='admin';$('role').textContent=admin?'Administración':'Distribuidor';$('back').href=admin?'/inventario/':'/portal/';$('description').textContent=admin?'Envía stock, registra ventas y cobra a tus distribuidores.':'';
+ const requested=new URLSearchParams(location.search).get('fayuca');if(admin&&requested&&shop(requested))openDetail(requested,false);else{closeDetail();if(admin){$('admin').hidden=false;renderAdmin()}else{$('admin').hidden=true;$('seller').hidden=false;renderSeller()}}S.stock.refresh();if(history.open)renderHistory();if(saleBox.open)renderSale()}).then(()=>{if(admin)return S.stock.resume()}).catch(e=>S.notify(e.message));
 })();

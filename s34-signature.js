@@ -53,8 +53,8 @@
   document.querySelectorAll('.s33-theme-switch').forEach(b=>{if(!b.querySelector('.s33-sun svg'))b.querySelector('.s33-sun')?.insertAdjacentHTML('beforeend',svg('sun'));if(!b.querySelector('.s33-moon svg'))b.querySelector('.s33-moon')?.insertAdjacentHTML('beforeend',svg('moon'));for(const s of b.querySelectorAll('span'))if(s.querySelector('svg'))for(const n of [...s.childNodes])if(n.nodeType===3)n.remove()});
   const advisor=document.getElementById('advisorDialog');
   if(advisor){let step=0;new MutationObserver(()=>{const next=Number(advisor.querySelector('.advisor-step.is-active')?.dataset.step);if(Number.isFinite(next)&&next!==step){advisor.style.setProperty('--sig-direction',next>step?'24px':'-24px');step=next}}).observe(advisor.querySelector('#advisorSteps'),{subtree:true,attributes:true,attributeFilter:['class']})}
-  const hero=document.querySelector('.s32-public .s32-header');
-  if(hero)feedback(hero.querySelector('.s32-brand'),[{opacity:.55,translate:'0 6px',letterSpacing:'.18em'},{opacity:1,translate:'0 0',letterSpacing:'.115em'}],{duration:700,easing:'cubic-bezier(.19,1,.22,1)'});
+  // The wordmark is permanent app chrome. It must not animate with blur or
+  // opacity because Safari may retain that compositor layer after scrolling.
   const selector='.s32-rail,.s32-advisor-cta,.s32-categories';
   if('IntersectionObserver'in window&&!reduced.matches&&!navigator.connection?.saveData&&!document.querySelector('script[src*="s34-home-motion.js"]')){
    const io=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;io.unobserve(entry.target);feedback(entry.target,[{opacity:.62,translate:'0 15px'},{opacity:1,translate:'0 0'}],{duration:450,easing:'cubic-bezier(.19,1,.22,1)'})}},{threshold:.12});

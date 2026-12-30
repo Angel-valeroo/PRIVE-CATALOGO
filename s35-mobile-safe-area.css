@@ -5,7 +5,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 /* Keep content below the iPhone status area without painting a black strip. */
 :is(.s32-public .s32-header,.s32-subpage .new-hero-nav,.s32-subpage .top-back,
     .s32-directory .dist-top,.prive-portal .portal-topbar,.prive-admin .topbar,
-    body:has(>.header-inner)>header){position:sticky!important;top:0;z-index:1000;isolation:isolate;padding-top:max(8px,env(safe-area-inset-top))!important;background:transparent!important;border-top:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    body:has(>.header-inner)>header){position:relative!important;top:auto!important;z-index:10;isolation:auto;padding-top:max(8px,env(safe-area-inset-top))!important;background:transparent!important;border-top:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :is(.s32-public .s32-header,.s32-subpage .new-hero-nav,.s32-subpage .top-back,
     .s32-directory .dist-top,.prive-portal .portal-topbar,.prive-admin .topbar,
     body:has(>.header-inner)>header)::before{display:none!important;content:none!important}
@@ -16,7 +16,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 html[data-s33-theme="dark"] .s32-public .s32-header :is(button,.s32-brand){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 
 /* Admin and portal: centered brand with controls kept at the edges. */
-.prive-admin .s29-topbar,.prive-portal #adminOrderHeader{position:sticky!important;display:flex!important;align-items:center!important;min-height:58px;gap:8px;padding:0 0 8px!important;margin-bottom:8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.prive-admin .s29-topbar,.prive-portal #adminOrderHeader{position:relative!important;top:auto!important;display:flex!important;align-items:center!important;min-height:58px;gap:8px;padding:0 0 8px!important;margin-bottom:8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .prive-admin .s29-topbar .s29-brand,.prive-portal #adminOrderHeader .s29-brand{position:absolute!important;left:50%!important;top:calc(50% - 4px)!important;transform:translate(-50%,-50%)!important;width:max-content!important;margin:0!important;z-index:2;pointer-events:none;display:grid;place-items:center;text-align:center}
 .prive-admin .s29-topbar .s29-brand small{display:block}
 .prive-admin .s29-topbar>*:not(.s29-brand),.prive-portal #adminOrderHeader>*:not(.s29-brand){position:relative;z-index:3}
@@ -52,3 +52,5 @@ html[data-s33-theme="dark"] body.s32-public .search-box,
 html[data-s33-theme="dark"] body.prive-portal .search-box,
 html[data-s33-theme="dark"] body.prive-admin .search-box,
 html[data-s33-theme="dark"] body.s32-directory .search-box{background:color-mix(in srgb,var(--s33-panel,#152435) 72%,transparent)!important;background-image:none!important;border-radius:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 18px rgba(0,0,0,.08)!important}
+/* Chrome is never a blur target. */
+:is(.s32-public .s32-header,.prive-admin .s29-topbar,.prive-portal #adminOrderHeader,body:has(>.header-inner)>header) :is(.s32-brand,.s29-brand,.brand){filter:none!important;-webkit-filter:none!important;opacity:1!important;animation:none!important}

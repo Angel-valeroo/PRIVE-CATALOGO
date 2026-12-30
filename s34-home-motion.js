@@ -68,7 +68,7 @@
       if(next==='gate')markDisplay();
       if(next==='client'){
         // No transforms on the header, dock, search or any full-screen dialog.
-        motion(document.querySelector('.s32-brand'),[{opacity:.4,scale:.84,translate:'0 9px'},{opacity:1,scale:1,translate:'0 0'}],550);
+        // Keep the wordmark crisp; motion belongs to page content, not chrome.
         reveal(document.querySelector('.s32-categories'),12,380);
         watch(document.querySelectorAll('.s32-feature, #openAdvisor'));
         watchCampaign(rail,refresh);
