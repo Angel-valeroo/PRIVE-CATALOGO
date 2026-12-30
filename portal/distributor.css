@@ -50,7 +50,7 @@
 .s31-distributor .s31-metrics svg{width:30px;height:30px;color:#16658c}
 .s31-distributor .s31-metrics strong{font-size:clamp(21px,5.7vw,31px);line-height:1;font-weight:800;color:#17212a;overflow-wrap:anywhere}
 .s31-distributor .s31-metrics span{font-size:12px;color:#344c5b}
-.s31-distributor :is(button,a):focus-visible{outline:2px solid #16658c;outline-offset:2px}
+.s31-distributor :is(button,a):focus-visible{outline:2px solid #16658c;outline-offset:2px}.s31-distributor .s35-stock-entry-link{background:linear-gradient(135deg,#173b53,#1d526e);border-color:#4f8eac;color:#f1fbff;box-shadow:0 12px 26px rgba(0,0,0,.16)}.s31-distributor .s35-stock-entry-link small{color:#b9d8e6}.s31-distributor .s35-stock-entry-icon{background:#255c78}.s31-distributor .s35-stock-entry-arrow{color:#8ce1ff}
 @media(min-width:700px){.s31-distributor .s31-account-page{gap:18px}.s31-distributor .s31-account-card{padding:22px}.s31-distributor .s31-profile{padding-block:18px}.s31-distributor .s31-metrics>div{padding:19px}}
 @media(max-width:359px){.s31-distributor .s31-dock .s29-tab{font-size:10px!important}.s31-distributor .s31-profile{gap:8px}.s31-distributor .s31-initials{width:46px;height:46px;font-size:19px}.s31-distributor .s31-profile h1{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.s31-distributor .s31-account-page{animation:none}}
