@@ -66,6 +66,33 @@ html[data-s33-theme="dark"] body.s32-directory .search-box{background:color-mix(
 /* El avatar de cuenta vive en el dock/menú; nunca debe superponerse al logotipo. */
 .prive-portal #adminOrderHeader #s31HeaderAccount{display:none!important;visibility:hidden!important}
 
+/* S35.12: el botón de cuenta administrativa no forma parte del chrome de
+   Distribuidores/Fayucas. Si se deja visible, se dibuja detrás del wordmark
+   centrado al cambiar de panel. La cuenta sigue disponible desde el menú. */
+.prive-admin .s29-topbar #appAccountBtn,
+.prive-admin .s29-topbar .s29-avatar,
+.prive-portal #adminOrderHeader .s29-avatar{display:none!important;visibility:hidden!important}
+
+/* S35.12: el banner conserva la misma escena al cambiar de tema. Día y noche
+   son dos artes completos del mismo mosaico; no se aplica filtro sobre la
+   imagen ni se sustituye la escena por otra categoría. */
+.s32-public .s32-themed-banner{
+  background-image:url('/assets/s32-campaign-scenarios.webp')!important;
+  background-size:300% 200%!important;
+  background-repeat:no-repeat!important;
+}
+.s32-public .s32-themed-banner[data-theme="men"]{background-position:0% 0%!important}
+.s32-public .s32-themed-banner[data-theme="women"]{background-position:50% 0%!important}
+.s32-public .s32-themed-banner[data-theme="unisex"]{background-position:100% 0%!important}
+.s32-public .s32-themed-banner[data-theme="favorites"]{background-position:0% 100%!important}
+.s32-public .s32-themed-banner[data-theme="sweet"]{background-position:50% 100%!important}
+.s32-public .s32-themed-banner[data-theme="winter"]{background-position:100% 100%!important}
+html[data-s33-theme="dark"] .s32-public .s32-themed-banner{
+  background-image:url('/assets/s32-campaign-scenarios-night.webp')!important;
+  background-size:300% 200%!important;
+  background-repeat:no-repeat!important;
+}
+
 /* Regla estructural: una vista oculta nunca puede ser reactivada por estilos de layout. */
 .prive-portal #adminOrderHeader[hidden],
 .prive-portal #adminOrderDock[hidden]{display:none!important;visibility:hidden!important}
