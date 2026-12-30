@@ -16,11 +16,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/operational-ui.css?v=35.4">
-  <link rel="stylesheet" href="./portal.css?v=29.2">
+  <link rel="stylesheet" href="./portal.css?v=35.13">
   <link rel="stylesheet" href="../admin/app-shell.css?v=29.3">
   <link rel="stylesheet" href="../admin/premium-pages.css?v=35.4">
   <link rel="stylesheet" href="../admin/light-app.css?v=35.4">
-  <link rel="stylesheet" href="./distributor.css?v=31.1">
+  <link rel="stylesheet" href="./distributor.css?v=35.13">
   <link rel="stylesheet" href="./s35-fayucas.css?v=35.8">
   <link rel="stylesheet" href="/s33-search.css?v=33.0">
   <link rel="stylesheet" href="./s33-portal-fixes.css?v=33.0">
@@ -129,6 +129,7 @@
         </div>
       </div>
 
+      <section class="s35-stock-entry" data-s35-stock-entry aria-label="Stock disponible" hidden><a href="/inventario/?return=catalogo" class="s35-stock-entry-link"><span class="s35-stock-entry-icon" aria-hidden="true">📦</span><span><strong>Stock disponible</strong><small>Perfumes para entrega inmediata</small></span><span class="s35-stock-entry-arrow" aria-hidden="true">→</span></a></section>
       <div id="s30Categories" class="s30-categories" hidden aria-label="Explorar por categoría">
         <button type="button" data-s30-category="Caballero"><span class="s30-category-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="43" r="17"/><path d="M33 31 54 10M38 10h16v16"/></svg></span><strong>Caballero</strong></button>
         <button type="button" data-s30-category="Dama"><span class="s30-category-icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="25" r="17"/><path d="M32 42v17M22 51h20"/></svg></span><strong>Dama</strong></button>
@@ -421,7 +422,7 @@
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
   <script src="../image-resilience.js?v=27.0" defer></script>
-  <script src="./portal.js?v=35.4" defer></script>
+  <script src="./portal.js?v=35.13" defer></script>
   <script src="/s33-search.js?v=33.0" defer></script>
 </body>
 </html>
