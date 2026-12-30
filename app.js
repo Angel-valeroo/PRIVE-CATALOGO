@@ -851,6 +851,10 @@ function closePerfume(updateHash = true, options = {}) {
     history.pushState({}, "", url.pathname + url.search);
   }
 }
+window.PriveCatalogAPI = {
+  getPerfumeById: id => state.perfumes.find(perfume => String(perfume.id) === String(id)) || null,
+  openPerfume: perfume => openPerfume(perfume)
+};
 function createCatalogCard(perfume, index) {
   const card = elements.template.content.cloneNode(true);
   const article = card.querySelector(".perfume-card");
@@ -2265,6 +2269,7 @@ async function init(){
     // individuales queda únicamente como respaldo si el bundle no existe.
     const production = await loadProductionCatalog();
     state.perfumes = production.perfumes;
+    window.dispatchEvent(new Event("prive-catalog-ready"));
     try {
       const urlQuery = readSearchFromUrl();
       const savedQuery = sessionStorage.getItem(SEARCH_SESSION_KEY);
@@ -2287,6 +2292,7 @@ async function init(){
       try {
         const production = await loadProductionCatalog();
         state.perfumes = production.perfumes;
+        window.dispatchEvent(new Event("prive-catalog-ready"));
         populateFilters();
         render();
         syncSearchInputs(state.query);
@@ -2418,3 +2424,4 @@ function updatePriveThemeColor() {
 window.addEventListener("scroll", updatePriveThemeColor, { passive: true });
 window.addEventListener("pageshow", () => window.setTimeout(updatePriveThemeColor, 80));
 updatePriveThemeColor();
+
