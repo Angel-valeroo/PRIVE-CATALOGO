@@ -541,6 +541,12 @@
     document.querySelectorAll('[data-s35-fayuca]').forEach(link => { link.hidden = !visible; });
   }
 
+  // El stock disponible se puede consultar por cualquier distribuidor activo.
+  // La acción Apartar se mantiene protegida por la Fayuca habilitada y por Supabase.
+  function s35ShowStockMenu(visible) {
+    document.querySelectorAll('[data-s35-stock-available]').forEach(link => { link.hidden = !visible; });
+  }
+
   function s35DestinationControl(item, editable) {
     if (!state.s35.enabled || state.s35.orderId !== state.order?.order_id) return '';
     const destination = state.s35.destinations.get(item.item_id) || 'regular';
@@ -909,10 +915,12 @@
   function setDistributorLayout(enabled) {
     document.body.classList.toggle('s31-distributor',enabled);
     for(const id of s31OnlyIds)$('#'+id).hidden=!enabled;
+    // La cuenta ya está disponible desde el dock/menú; no debe ocupar el centro del encabezado.
+    $('#s31HeaderAccount').hidden=true;
     document.querySelectorAll('[data-s31-admin-only]').forEach(el=>el.hidden=enabled);
     $('#s31DrawerRole').textContent=enabled?'Distribuidor':'Administrador · Distribuidor';
     $('#adminMenuHome span').textContent=enabled?'Inicio':'Inicio · agregar perfumes';
-    $('#s31AccountPage').hidden=true;$('#s31StatsPage').hidden=true;s35ShowFayucaMenu(false);
+    $('#s31AccountPage').hidden=true;$('#s31StatsPage').hidden=true;s35ShowFayucaMenu(false);s35ShowStockMenu(enabled);
     if(!enabled){state.s31Page=null;return;}
     // Legacy class is purely visual. Authorization still checks profile.role.
     document.body.classList.add('s29-admin-order');
