@@ -62,3 +62,6 @@ html[data-s33-theme="dark"] body.s32-directory .search-box{background:color-mix(
 .s32-public .s32-header>.s32-brand{display:block!important;filter:none!important;-webkit-filter:none!important;opacity:1!important;transform:none!important;text-shadow:none!important;mix-blend-mode:normal!important;z-index:2!important}
 .s32-public .s32-header>.s32-brand::before,.s32-public .s32-header>.s32-brand::after{content:none!important;display:none!important}
 .s32-public .s32-header>.s32-brand svg{display:none!important}
+
+/* El avatar de cuenta vive en el dock/menú; nunca debe superponerse al logotipo. */
+.prive-portal #adminOrderHeader #s31HeaderAccount{display:none!important;visibility:hidden!important}
