@@ -739,3 +739,7 @@
 - El catálogo público deja de consultar `data/prive-catalog.json` y `data/core/*` en tiempo de ejecución.
 - Perfumes nuevos con `profile_status=basic` siguen funcionando con ficha en preparación hasta ser enriquecidos.
 - Se incrementa versión de caché de `app.js`/`styles.css` a 12.3.
+
+
+## 2026-12-30 — S35.16 Safari y Stock disponible público
+- Se corrigió el shell móvil para Safari y se publicó la vista pública de Stock disponible, sincronizada con el stock central de solo lectura.
