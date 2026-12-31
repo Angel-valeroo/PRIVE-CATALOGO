@@ -3,7 +3,7 @@
 (() => {
 const S=window.S35,{$,el,btn,tile,stat,empty,pieces}=S,data=S.data;
 const returnUrl=new URLSearchParams(location.search).get('return')==='catalogo'?'/portal/?entrada=pedido&vista=catalogo':'/portal/';
-$('#back').href=returnUrl;
+$('back').href=returnUrl;
 let admin=false,category='',status='all',limit=24,historyLimit=30;
 const myShop=()=>admin?null:data.fayucas.find(f=>f.enabled);
 function chips(id,values,get,set){for(const [value,label] of values){const b=btn(label,()=>{set(value);limit=24;for(const k of $(id).children)k.setAttribute('aria-pressed',String(k===b));renderStock()},'');b.setAttribute('aria-pressed',String(get()===value));$(id).append(b)}}
