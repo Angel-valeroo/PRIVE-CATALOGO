@@ -136,7 +136,7 @@ body.s32-public,body.s32-subpage{min-height:100svh!important;padding-bottom:calc
 html[data-s33-theme=dark] body.s32-public,html[data-s33-theme=dark] body.s32-subpage{background:#0b1420!important}html[data-s33-theme=dark] .s35-public-stock-entry{border-color:#31566b;background:linear-gradient(135deg,#142a38,#172333);color:#e3edf5;box-shadow:none}html[data-s33-theme=dark] .s35-public-stock-entry__icon{background:#1c455c}html[data-s33-theme=dark] .s35-public-stock-entry small{color:#9ab3c3}html[data-s33-theme=dark] .s35-public-stock__head h2{color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock__head p:last-child{color:#a0b6c5}html[data-s33-theme=dark] .s35-public-stock__summary{background:#152a35;color:#a0b6c5}html[data-s33-theme=dark] .s35-public-stock__summary strong{color:#72d1f2}html[data-s33-theme=dark] .s35-public-stock__search,html[data-s33-theme=dark] .s35-public-stock__filters button{background:#142536;border-color:#31566b;color:#b7cad6}html[data-s33-theme=dark] .s35-public-stock__search input{color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock-card{border-color:#31566b;background:#142536;color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock-card__image{background:#1d4258}html[data-s33-theme=dark] .s35-public-stock-card__copy small,html[data-s33-theme=dark] .s35-public-stock__loading,html[data-s33-theme=dark] .s35-public-stock__empty{color:#9ab3c3}
 @media(max-width:360px){.s35-public-stock__filters button{font-size:11px}.s35-public-stock-card__copy{padding:8px}.s35-public-stock-card__copy strong{font-size:13px}}
 
-/* S35.17 — Safari: overlays in one stable flow. */
+/* S35.18 — Safari: overlays in one stable flow. */
 html.prive-access-locked,
 html.prive-access-locked body{width:100%!important;min-height:100%!important;background:#07090d!important;overflow:hidden!important}
 #priveAccessGate{position:fixed!important;inset:0!important;width:100%!important;height:auto!important;min-height:100svh!important;max-height:none!important;box-sizing:border-box!important;display:grid!important;align-content:start!important;justify-items:center!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;background-color:#07090d!important;background-attachment:fixed!important}
@@ -155,3 +155,39 @@ body.prive-operational{min-height:100svh!important}
 body.prive-operational .portal-shell{min-height:100svh!important;box-sizing:border-box;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 body.prive-operational .auth-view{min-height:calc(100svh - 120px)!important;padding-bottom:calc(44px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
 body.prive-operational .auth-card{margin-bottom:18px}
+
+/* S35.18 — stock público: acceso desde menú, sección de inicio y tarjetas por género. */
+.s35-public-stock-home-section .s32-rail{display:flex!important;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
+.s35-public-stock-home-section .s32-rail::-webkit-scrollbar{display:none}
+.s35-public-stock-home-section .s32-rail .s35-public-stock-card{flex:0 0 min(72vw,230px);scroll-snap-align:start;animation:s32appear .35s ease both}
+.s35-public-stock-home-section header button{border:0;background:none;color:var(--s32-blue,#16799d);font:750 13px var(--s32-serif);cursor:pointer}
+.s35-public-stock-home-section header h2{font-size:clamp(20px,5vw,27px)!important}
+.s35-public-stock-card--dama{border-color:#8c3e5d!important;background:#f6e8ee!important;color:#4b1c31!important}
+.s35-public-stock-card--dama .s35-public-stock-card__image{background:#ead0dc!important}
+.s35-public-stock-card--dama .s35-public-stock-card__copy small{color:#7a4960!important}
+.s35-public-stock-card--dama .s35-public-stock-card__gender{background:#8c3e5d!important;color:#fff!important}
+.s35-public-stock-card--caballero{border-color:#284d67!important;background:#162b3e!important;color:#edf5fb!important}
+.s35-public-stock-card--caballero .s35-public-stock-card__image{background:#20455d!important}
+.s35-public-stock-card--caballero .s35-public-stock-card__copy small{color:#a9c0ce!important}
+.s35-public-stock-card--caballero .s35-public-stock-card__gender{background:#2d6385!important;color:#fff!important}
+.s35-public-stock-card--unisex{border-color:#9aa1a8!important;background:#e1e3e5!important;color:#263039!important}
+.s35-public-stock-card--unisex .s35-public-stock-card__image{background:#cbd0d4!important}
+.s35-public-stock-card--unisex .s35-public-stock-card__copy small{color:#5a646b!important}
+.s35-public-stock-card--unisex .s35-public-stock-card__gender{background:#737b82!important;color:#fff!important}
+.s35-public-stock-card__gender{display:inline-block!important;margin-top:2px;padding:4px 7px;border-radius:8px;font:700 10px/1.1 var(--s32-serif)!important}
+
+/* Elimina las franjas heredadas del acceso, compra con confianza y asesor en ambos modos. */
+#priveAccessGate::before,.prive-trust-notice::before,.prive-trust-notice::after{display:none!important;content:none!important}
+html.prive-access-locked #priveAccessGate,html.prive-trust-open .prive-trust-notice{background-image:none!important;background-attachment:initial!important}
+html[data-s33-theme="light"].prive-access-locked,html[data-s33-theme="light"].prive-access-locked body,html[data-s33-theme="light"].prive-trust-open,html[data-s33-theme="light"].prive-trust-open body{background:#f4f9fc!important;color:#142b3a!important}
+html[data-s33-theme="light"].prive-access-locked #priveAccessGate,html[data-s33-theme="light"] .prive-trust-notice{background:#f4f9fc!important;color:#142b3a!important}
+html[data-s33-theme="light"] .prive-trust-card{background:#fff!important;color:#142b3a!important;border-color:#d5e3ea!important;box-shadow:0 12px 40px rgba(34,76,106,.12)!important}
+html[data-s33-theme="light"] .prive-trust-warning{background:#fdf1eb!important;color:#713524!important}
+html[data-s33-theme="light"] .prive-trust-primary{background:#14668b!important;color:#fff!important}
+html[data-s33-theme="light"] .prive-trust-secondary{background:#eef5f8!important;color:#14668b!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--dama{border-color:#77315d!important;background:#321725!important;color:#f5dce7!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--dama .s35-public-stock-card__image{background:#49243a!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--caballero{border-color:#31566b!important;background:#142536!important;color:#e3edf5!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--caballero .s35-public-stock-card__image{background:#1d4258!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--unisex{border-color:#68727a!important;background:#3b4248!important;color:#f0f3f5!important}
+html[data-s33-theme="dark"] .s35-public-stock-card--unisex .s35-public-stock-card__image{background:#596168!important}
