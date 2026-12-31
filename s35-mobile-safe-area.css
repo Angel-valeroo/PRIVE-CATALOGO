@@ -146,6 +146,20 @@ html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.s29-tab,.s
 html[data-s33-theme="light"] body.prive-operational.prive-portal .s29-tab.is-active{background:#e3f2f8!important;color:#176b8e!important}
 html[data-s33-theme="light"] body.prive-operational.prive-portal .s35-stock-entry-link{background:linear-gradient(135deg,#eaf7fb,#f7fbfc)!important;border-color:#b9d7e4!important;color:#17384a!important}
 
+/* S35.25 — todas las vistas S29/S31 deben cambiar el lienzo completo en modo día. */
+html[data-s33-theme="light"] body.prive-portal,
+html[data-s33-theme="light"] body.prive-portal .portal-shell,
+html[data-s33-theme="light"] body.prive-portal::before{
+  background:#f4f8fb!important;background-image:none!important;color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-portal :is(#adminOrderHeader,.s29-order-topbar){background:#fff!important;border-color:#d5e2e8!important;color:#17212a!important}
+html[data-s33-theme="light"] body.prive-portal :is(.s29-brand,.s29-icon-button){color:#17212a!important}
+html[data-s33-theme="light"] body.prive-portal .s31-account-page{color:#17212a!important}
+html[data-s33-theme="light"] body.prive-portal .s31-profile p,
+html[data-s33-theme="light"] body.prive-portal .s31-profile small{color:#536875!important}
+html[data-s33-theme="light"] body.prive-portal .s31-account-card{background:#fff!important;border-color:#d5e2e8!important;color:#17212a!important}
+html[data-s33-theme="light"] body.prive-portal .s31-account-links .s29-menu-row{background:#fff!important;color:#17212a!important;border-color:#d5e2e8!important}
+
 /* S35.16 — Safari uses the small viewport while its bottom toolbar is visible. */
 html:has(body.s32-public),html:has(body.s32-subpage),body.s32-public,body.s32-subpage{min-height:100%;background:var(--s32-paper,#fff)!important}
 body.s32-public,body.s32-subpage{min-height:100svh!important;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
