@@ -260,3 +260,37 @@ html[data-s33-theme="light"] body.prive-portal :is(.s29-dock,.s29-drawer),
 html[data-theme="light"] body.prive-portal :is(.s29-dock,.s29-drawer){
   background:#fff!important;border-color:#d5e2e8!important;color:#17212a!important;
 }
+
+/* S35.28 — el panel administrativo también es prive-operational. La regla
+   genérica de safe-area se declara después de light-app.css y no debe volver
+   oscuro el lienzo del admin mientras sus tarjetas permanecen claras. */
+html[data-s33-theme="light"] body.prive-operational.prive-admin,
+html[data-theme="light"] body.prive-operational.prive-admin,
+html[data-s33-theme="light"] body.s29-admin,
+html[data-theme="light"] body.s29-admin{
+  background:#f4f8fb!important;
+  background-image:none!important;
+  color:#17212a!important;
+  color-scheme:light!important;
+}
+html[data-s33-theme="light"] body.prive-admin .admin-shell,
+html[data-theme="light"] body.prive-admin .admin-shell{
+  background:transparent!important;
+  color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-admin .s29-topbar,
+html[data-theme="light"] body.prive-admin .s29-topbar{
+  background:#fff!important;
+  border-color:#d5e2e8!important;
+  color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-admin .s29-topbar :is(.s29-brand,.s29-brand>span,.s29-brand small,.s29-icon-button),
+html[data-theme="light"] body.prive-admin .s29-topbar :is(.s29-brand,.s29-brand>span,.s29-brand small,.s29-icon-button){
+  color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-admin :is(.s29-dock,.s29-drawer),
+html[data-theme="light"] body.prive-admin :is(.s29-dock,.s29-drawer){
+  background:#fff!important;
+  border-color:#d5e2e8!important;
+  color:#17212a!important;
+}
