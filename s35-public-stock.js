@@ -76,12 +76,14 @@
     empty.hidden = filtered.length !== 0;
   }
 
-  async function load() {
+  async function load(force = false) {
+    if (force) request = null;
     if (request) return request;
     request = fetch(`${API}/rest/v1/rpc/get_public_available_stock`, {
       method: "POST",
       headers: { apikey: KEY, "Content-Type": "application/json" },
-      body: "{}"
+      body: "{}",
+      cache: "no-store"
     }).then(response => {
       if (!response.ok) throw new Error(`Stock público respondió ${response.status}`);
       return response.json();
@@ -110,7 +112,7 @@
     }
     if (enabled) {
       window.scrollTo({ top: 0, behavior: "auto" });
-      await load();
+      await load(true);
     }
   }
 
@@ -125,6 +127,9 @@
   window.addEventListener("prive-catalog-ready", () => {
     if (previewRail) load();
     if (body.dataset.publicStock === "true") render();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && body.dataset.publicStock === "true") load(true);
   });
   const params = new URLSearchParams(location.search);
   if (params.get("stock") === "available") setMode(true, false);
