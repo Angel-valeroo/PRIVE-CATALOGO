@@ -237,3 +237,26 @@ html[data-s33-theme="dark"] .s35-public-stock-card--caballero{border-color:#3156
 html[data-s33-theme="dark"] .s35-public-stock-card--caballero .s35-public-stock-card__image{background:#1d4258!important}
 html[data-s33-theme="dark"] .s35-public-stock-card--unisex{border-color:#68727a!important;background:#3b4248!important;color:#f0f3f5!important}
 html[data-s33-theme="dark"] .s35-public-stock-card--unisex .s35-public-stock-card__image{background:#596168!important}
+
+/* S35.27 — override final: el lienzo del portal debe seguir el modo día después de todas las capas heredadas. */
+html[data-s33-theme="light"],html[data-theme="light"]{
+  background:#f4f8fb!important;color:#17212a!important;color-scheme:light!important;
+}
+html[data-s33-theme="light"] body.prive-portal,
+html[data-theme="light"] body.prive-portal,
+html[data-s33-theme="light"] body.prive-portal::before,
+html[data-theme="light"] body.prive-portal::before{
+  background:#f4f8fb!important;background-image:none!important;color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-portal .portal-shell,
+html[data-theme="light"] body.prive-portal .portal-shell{
+  background:transparent!important;color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-portal :is(#adminOrderHeader,.s29-order-topbar),
+html[data-theme="light"] body.prive-portal :is(#adminOrderHeader,.s29-order-topbar){
+  background:#fff!important;border-color:#d5e2e8!important;color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-portal :is(.s29-dock,.s29-drawer),
+html[data-theme="light"] body.prive-portal :is(.s29-dock,.s29-drawer){
+  background:#fff!important;border-color:#d5e2e8!important;color:#17212a!important;
+}
