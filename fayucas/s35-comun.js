@@ -91,8 +91,8 @@ async function load(){
  const profile={id:user.id,role,status:'active'};
  if(!['admin','distributor'].includes(role))throw Object.assign(Error('Tu cuenta no tiene acceso a esta sección.'),{auth:true});
  const admin=profile.role==='admin';
- const [perfumes,shops,inventory,sales,payments,cancelled,batches,transfers,receipts,undone,returns,reservations,profiles,entries,summary]=await Promise.all([
-  all('perfumes',admin?'id,name,designer,category,image_url,code':'id,name,designer,category,image_url','name.asc,id.asc'),
+ const [perfumes,shops,inventory,sales,payments,cancelled,batches,transfers,receipts,undone,returns,reservations,profiles,entries,summary,keys]=await Promise.all([
+  all('perfumes','id,name,designer,category,image_url','name.asc,id.asc'),
   all('s35_fayucas','id,distributor_id,display_name,ownership_mode,enabled,capacity','display_name.asc,id.asc'),
   all('s35_inventory','fayuca_id,perfume_id,on_hand,reserved','id.asc'),
   all('s35_sales','id,fayuca_id,perfume_id,quantity,unit_cost_mxn,actor_id,created_at','created_at.desc,id.asc'),
@@ -107,9 +107,12 @@ async function load(){
   // Los nombres operativos no deben bloquear la carga del stock; se consultan de forma secundaria en las vistas que los necesitan.
   admin?[]:[],
   admin?all('s35_central_entries','id,perfume_id,mode,quantity,previous_on_hand,new_on_hand,note,created_at','created_at.desc,id.asc'):[],
-  admin?null:rpc('s35_my_fayuca_summary',{})
+  admin?null:rpc('s35_my_fayuca_summary',{}),
+  admin?all('perfume_keys','perfume_id,code','code.asc'):[]
  ]);
- const byId=new Map(perfumes.map(p=>[p.id,p]));
+ const keyById=new Map(keys.map(k=>[k.perfume_id,k.code]));
+ const catalog=perfumes.map(p=>({...p,code:keyById.get(p.id)||''}));
+ const byId=new Map(catalog.map(p=>[p.id,p]));
  for(const p of [...(summary?.stock||[]),...(summary?.central||[])])if(!byId.has(p.perfume_id))byId.set(p.perfume_id,{id:p.perfume_id,name:p.name,designer:p.designer||'',category:''});
  const names=new Map(profiles.map(p=>[p.id,p.alias||p.full_name||'Distribuidor'])),voids=new Map(cancelled.map(v=>[v.sale_id,v])),reversed=new Map(undone.map(v=>[v.receipt_id,v]));
  const active=reservations.filter(r=>r.status==='active').map(r=>({...r,pending:r.quantity-r.fulfilled_quantity}));
@@ -125,7 +128,7 @@ async function load(){
   ...receipts.map(t=>({...t,icon:'🚚',title:'Entregado por pedido',delta:-t.quantity,detail:shopName.get(t.fayuca_id)})),
   ...undone.map(t=>({...t,icon:'↩️',title:'Entrega revertida',delta:t.quantity,detail:shopName.get(t.fayuca_id),note:t.reason})),
   ...returns.map(t=>({...t,icon:'↩️',title:'Devolución recibida',delta:t.quantity,detail:shopName.get(t.fayuca_id)}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- Object.assign(data,{role:profile.role,user:user.id,perfumes,byId,fayucas,reservations:active,moves:admin?moves:[],central:new Map(inventory.filter(r=>r.fayuca_id===null).map(r=>[r.perfume_id,r])),
+ Object.assign(data,{role:profile.role,user:user.id,perfumes:catalog,byId,fayucas,reservations:active,moves:admin?moves:[],central:new Map(inventory.filter(r=>r.fayuca_id===null).map(r=>[r.perfume_id,r])),
   distributors:profiles.filter(p=>p.role==='distributor'&&(p.status==='active'||shops.some(f=>f.distributor_id===p.id))).map(p=>({id:p.id,name:names.get(p.id)})).sort((a,b)=>a.name.localeCompare(b.name,'es'))});
 }
 function problem(e){const box=$('status');box.hidden=false;box.replaceChildren(empty(e.message));box.firstChild.append(document.createElement('br'),e.auth?link('Iniciar sesión','/portal/','button primary'):btn('Reintentar',()=>reload(),'primary'))}
