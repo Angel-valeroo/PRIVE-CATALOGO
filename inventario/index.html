@@ -13,7 +13,7 @@
 <section id="reservationPanel" hidden><h2>🔖 Apartados activos</h2><div id="reservations" class="rows"></div></section>
 <section id="historyPanel" hidden><h2>🕘 Historial de movimientos</h2><div id="history" class="rows"></div><button type="button" class="secondary full gap-top" id="historyMore" hidden>Ver más movimientos</button></section>
 </div></main><div id="toast" role="status" aria-live="polite"></div>
-<script src="/image-resilience.js?v=27.0"></script><script src="/fayucas/s35-almacen.js?v=35.13"></script><script src="/inventario/inventory.js?v=35.23"></script><script>
+<script src="/image-resilience.js?v=27.0"></script><script src="/fayucas/s35-almacen.js?v=35.13"></script><script src="/inventario/inventory.js?v=35.24"></script><script>
 window.addEventListener('error',e=>{const box=document.getElementById('status');if(box?.textContent.includes('Cargando')){box.hidden=false;box.innerHTML='<div class="empty">No se pudo iniciar el stock.<br><small>'+String(e.message||'Error de JavaScript')+'</small><br><button class="primary" type="button" onclick="location.reload()">Reintentar</button></div>'}});
 window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('status');if(box?.textContent.includes('Cargando')){box.hidden=false;box.innerHTML='<div class="empty">No se pudo cargar el stock.<br><small>'+String(e.reason?.message||e.reason||'Error de conexión')+'</small><br><button class="primary" type="button" onclick="location.reload()">Reintentar</button></div>'}});
 </script></body></html>
