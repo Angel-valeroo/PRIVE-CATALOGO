@@ -87,8 +87,9 @@ const perfume=id=>data.byId.get(id)||{id,name:'Perfume fuera de catálogo',desig
 const stockOf=id=>{const r=data.central.get(id);return {physical:r?.on_hand||0,reserved:r?.reserved||0,available:(r?.on_hand||0)-(r?.reserved||0)}};
 async function load(){
  const user=await call('/auth/v1/user');
- const [profile]=await call('/rest/v1/profiles?select=id,role,status&id=eq.'+encodeURIComponent(user.id));
- if(!profile||profile.status!=='active'||!['admin','distributor'].includes(profile.role))throw Object.assign(Error('Tu cuenta no tiene acceso a esta sección.'),{auth:true});
+ const role=await rpc('current_user_role',{});
+ const profile={id:user.id,role,status:'active'};
+ if(!['admin','distributor'].includes(role))throw Object.assign(Error('Tu cuenta no tiene acceso a esta sección.'),{auth:true});
  const admin=profile.role==='admin';
  const [perfumes,shops,inventory,sales,payments,cancelled,batches,transfers,receipts,undone,returns,reservations,profiles,entries,summary]=await Promise.all([
   all('perfumes',admin?'id,name,designer,category,image_url,code':'id,name,designer,category,image_url','name.asc,id.asc'),
@@ -103,7 +104,8 @@ async function load(){
   all('s35_receipt_reversals','id,receipt_id,fayuca_id,perfume_id,quantity,reason,created_at','created_at.desc,id.asc'),
   all('s35_returns','id,fayuca_id,perfume_id,quantity,note,created_at','created_at.desc,id.asc'),
   all('s35_reservations','id,fayuca_id,perfume_id,quantity,fulfilled_quantity,created_at,status','created_at.asc,id.asc'),
-  admin?all('profiles','id,full_name,alias,role,status','id.asc'):[],
+  // Los nombres operativos no deben bloquear la carga del stock; se consultan de forma secundaria en las vistas que los necesitan.
+  admin?[]:[],
   admin?all('s35_central_entries','id,perfume_id,mode,quantity,previous_on_hand,new_on_hand,note,created_at','created_at.desc,id.asc'):[],
   admin?null:rpc('s35_my_fayuca_summary',{})
  ]);
