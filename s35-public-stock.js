@@ -5,6 +5,7 @@
   const entries = [...document.querySelectorAll("[data-public-stock-open]")];
   const defaultView = document.getElementById("publicCatalogDefault");
   const grid = document.getElementById("publicStockGrid");
+  const previewRail = document.getElementById("publicStockPreviewRail");
   const search = document.getElementById("publicStockSearch");
   const empty = document.getElementById("publicStockEmpty");
   const pieces = document.getElementById("publicStockPieces");
@@ -23,10 +24,12 @@
   };
   const imageUrl = value => String(value || "").startsWith("http") ? value : `/${String(value || "").replace(/^\//, "")}`;
 
-  function card(row) {
+  function card(row, openDetail = true) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "s35-public-stock-card";
+    const gender = normalize(row.category);
+    const genderClass = gender === "dama" ? "dama" : gender === "caballero" ? "caballero" : "unisex";
+    button.className = `s35-public-stock-card s35-public-stock-card--${genderClass}`;
     button.setAttribute("aria-label", `Ver ficha de ${row.name}`);
     const stage = document.createElement("span");
     stage.className = "s35-public-stock-card__image";
@@ -41,18 +44,27 @@
     copy.querySelector("strong").textContent = row.name;
     copy.querySelector("small").textContent = row.designer || "PRIVÉ";
     copy.querySelector("em").textContent = row.category || "Unisex";
+    copy.querySelector("em").className = `s35-public-stock-card__gender s35-public-stock-card__gender--${genderClass}`;
     copy.querySelector("b").textContent = `${row.available} ${row.available === 1 ? "disponible" : "disponibles"}`;
     button.append(stage, copy);
     const bind = window.PriveImages?.bind;
     if (bind) bind(img, imageUrl(row.image_url));
     else img.src = imageUrl(row.image_url);
     button.addEventListener("click", () => {
+      if (!openDetail) return setMode(true);
       const perfume = window.PriveCatalogAPI?.getPerfumeById(row.perfume_id) || {
         id: row.perfume_id, name: row.name, designer: row.designer, category: row.category, image_url: row.image_url
       };
       window.PriveCatalogAPI?.openPerfume(perfume);
     });
     return button;
+  }
+
+  function renderPreview() {
+    if (!previewRail) return;
+    const previewRows = rows.filter(row => Number(row.available || 0) > 0).slice(0, 8);
+    previewRail.replaceChildren(...previewRows.map(row => card(row, false)));
+    if (!previewRows.length) previewRail.innerHTML = '<p class="s32-loading">No hay perfumes disponibles en este momento.</p>';
   }
 
   function render() {
@@ -75,6 +87,7 @@
       return response.json();
     }).then(data => {
       rows = Array.isArray(data) ? data : [];
+      renderPreview();
       render();
     }).catch(error => {
       console.warn("PRIVÉ: no se pudo cargar el stock público", error);
@@ -109,7 +122,11 @@
     filters.forEach(item => item.classList.toggle("is-active", item === button));
     render();
   }));
-  window.addEventListener("prive-catalog-ready", () => { if (body.dataset.publicStock === "true") render(); });
+  window.addEventListener("prive-catalog-ready", () => {
+    if (previewRail) load();
+    if (body.dataset.publicStock === "true") render();
+  });
   const params = new URLSearchParams(location.search);
   if (params.get("stock") === "available") setMode(true, false);
+  if (previewRail && document.readyState !== "loading") load();
 })();
