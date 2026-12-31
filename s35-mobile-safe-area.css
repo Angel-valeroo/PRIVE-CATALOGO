@@ -136,10 +136,22 @@ body.s32-public,body.s32-subpage{min-height:100svh!important;padding-bottom:calc
 html[data-s33-theme=dark] body.s32-public,html[data-s33-theme=dark] body.s32-subpage{background:#0b1420!important}html[data-s33-theme=dark] .s35-public-stock-entry{border-color:#31566b;background:linear-gradient(135deg,#142a38,#172333);color:#e3edf5;box-shadow:none}html[data-s33-theme=dark] .s35-public-stock-entry__icon{background:#1c455c}html[data-s33-theme=dark] .s35-public-stock-entry small{color:#9ab3c3}html[data-s33-theme=dark] .s35-public-stock__head h2{color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock__head p:last-child{color:#a0b6c5}html[data-s33-theme=dark] .s35-public-stock__summary{background:#152a35;color:#a0b6c5}html[data-s33-theme=dark] .s35-public-stock__summary strong{color:#72d1f2}html[data-s33-theme=dark] .s35-public-stock__search,html[data-s33-theme=dark] .s35-public-stock__filters button{background:#142536;border-color:#31566b;color:#b7cad6}html[data-s33-theme=dark] .s35-public-stock__search input{color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock-card{border-color:#31566b;background:#142536;color:#e3edf5}html[data-s33-theme=dark] .s35-public-stock-card__image{background:#1d4258}html[data-s33-theme=dark] .s35-public-stock-card__copy small,html[data-s33-theme=dark] .s35-public-stock__loading,html[data-s33-theme=dark] .s35-public-stock__empty{color:#9ab3c3}
 @media(max-width:360px){.s35-public-stock__filters button{font-size:11px}.s35-public-stock-card__copy{padding:8px}.s35-public-stock-card__copy strong{font-size:13px}}
 
+/* S35.17 — Safari: overlays in one stable flow. */
+html.prive-access-locked,
+html.prive-access-locked body{width:100%!important;min-height:100%!important;background:#07090d!important;overflow:hidden!important}
+#priveAccessGate{position:fixed!important;inset:0!important;width:100%!important;height:auto!important;min-height:100svh!important;max-height:none!important;box-sizing:border-box!important;display:grid!important;align-content:start!important;justify-items:center!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;background-color:#07090d!important;background-attachment:fixed!important}
+#priveAccessGate .prive-entry-shell{margin:auto!important}
+html.prive-trust-open,
+html.prive-trust-open body{width:100%!important;min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;background-color:#07090d!important;background-image:linear-gradient(135deg,#07090d 0%,#0a1019 48%,#05070a 100%)!important;background-attachment:fixed!important;background-size:cover!important}
+.prive-trust-notice{position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;min-height:100svh!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow:visible!important;padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;background:transparent!important}
+.prive-trust-card{width:min(100%,540px)!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important;margin:auto 0!important}
+.s35-public-stock-entry--home{margin:0 0 18px}
+html[data-s33-theme="dark"] .s35-public-stock-entry--home{background:linear-gradient(135deg,#142a38,#172333);border-color:#31566b;color:#e3edf5}
+html[data-s33-theme="dark"] .s35-public-stock-entry--home small{color:#9ab3c3}
+
 /* Operational portal/login: do not let Safari's visible toolbar cover the card. */
 html:has(body.prive-operational),body.prive-operational{min-height:100%;background:var(--op-bg,#07090d)!important}
 body.prive-operational{min-height:100svh!important}
 body.prive-operational .portal-shell{min-height:100svh!important;box-sizing:border-box;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
 body.prive-operational .auth-view{min-height:calc(100svh - 120px)!important;padding-bottom:calc(44px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
 body.prive-operational .auth-card{margin-bottom:18px}
-
