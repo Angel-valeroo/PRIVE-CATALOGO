@@ -118,6 +118,34 @@ html[data-s33-theme="dark"] #advisorDialog[open]{min-height:100dvh!important}
 html[data-s33-theme="dark"] .prive-portal .s35-stock-entry-link{background:linear-gradient(135deg,#17364a,#14293a)!important;border-color:#3c7898!important;color:#edf7fc!important}
 html[data-s33-theme="dark"] .prive-portal .s35-stock-entry-link small{color:#b6d4e3!important}
 
+/* S35.23 — el portal operativo también debe tener un día real. */
+html[data-s33-theme="light"] body.prive-operational.prive-portal{
+  --bg:#f4f8fb;--panel:#fff;--panel-2:#f1f5f7;--panel2:#f1f5f7;
+  --text:#17212a;--muted:#536875;--gold:#176b8e;--gold2:#125b7d;
+  --line:#d5e2e8;--line-gold:#b7d6e4;--op-gold:#176b8e;
+  --op-gold-bright:#125b7d;--op-surface:#fff;--op-surface-raised:#f1f5f7;
+  --op-border:#d5e2e8;--op-secondary:#536875;--op-success:#18764c;
+  --op-warning:#995509;--op-danger:#b42332;
+  color-scheme:light;background:#f4f8fb!important;color:#17212a!important;
+}
+html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.portal-brand,.welcome-row h1,.auth-card h1,.cart-sheet-head h2,.editor-modal h2,.confirm-modal h2){color:#17212a!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.portal-topbar,.portal-notice,.status-card,.order-overview,.perfume-card,.cart-item,.portal-history-card,.history-detail-item){border-color:#d5e2e8!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.portal-notice,.order-overview){background:#edf6fa!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .status-card{background:#eef9f3!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .ghost-btn{background:#fff!important;color:#17212a!important;border-color:#c8d8e0!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .search-field input{background:#f7fafb!important;color:#17212a!important;border-color:#c8d8e0!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .filter-pill{background:#f0f5f7!important;color:#304b5a!important;border-color:#c8d8e0!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .filter-pill.is-active{background:#176b8e!important;color:#fff!important;border-color:#176b8e!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .perfume-card{background:#fff!important;color:#17212a!important;box-shadow:0 4px 16px rgba(28,65,83,.08)}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .perfume-image-wrap{background:linear-gradient(145deg,#e8f0f4,#f7f9fa)!important;border-color:#dfe8ec!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .perfume-copy h2{color:#17212a!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .perfume-designer{color:#536875!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .add-order-btn{background:#eaf4f8!important;color:#176b8e!important;border-color:#b7d6e4!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.s29-dock,.s29-drawer){background:#fff!important;color:#17212a!important;border-color:#d5e2e8!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal :is(.s29-tab,.s29-menu-row){color:#304b5a!important;background:#f4f7f9!important;border-color:#d5e2e8!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .s29-tab.is-active{background:#e3f2f8!important;color:#176b8e!important}
+html[data-s33-theme="light"] body.prive-operational.prive-portal .s35-stock-entry-link{background:linear-gradient(135deg,#eaf7fb,#f7fbfc)!important;border-color:#b9d7e4!important;color:#17384a!important}
+
 /* S35.16 — Safari uses the small viewport while its bottom toolbar is visible. */
 html:has(body.s32-public),html:has(body.s32-subpage),body.s32-public,body.s32-subpage{min-height:100%;background:var(--s32-paper,#fff)!important}
 body.s32-public,body.s32-subpage{min-height:100svh!important;padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
